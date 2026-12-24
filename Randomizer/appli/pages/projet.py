@@ -1,56 +1,118 @@
-"""Aider le projet : le mode relevé et ses liens, puis le soutien au créateur d'origine (page Ko-fi). Les barres d'avancement ont été retirées (Jojo, 22/12/2026 : tous les
-relevés d'objets sont faits) ; le mode relevé reste, il peut encore servir. Les crédits ont leur propre page (credits.py)."""
+"""Aider le projet (refaite pour la Linux Edition, ViliHun609, 24/12/2026) : signaler un problème d'abord, puis le soutien
+au créateur d'origine (page Ko-fi), puis les autres façons d'aider. Les barres d'avancement ont été retirées (Jojo, 22/12/2026 :
+tous les relevés d'objets sont faits) ; le mode relevé reste, replié : il peut encore servir. Les crédits ont leur propre
+page (credits.py)."""
 import tkinter as tk
 import webbrowser
+from pathlib import Path
+from tkinter import filedialog
+from urllib.parse import urlencode
 
-from .. import systeme
+from .. import rapport, systeme
+from ..animations import Depliant, FlecheDetails
 from ..credits_donnees import AUTEURS
+from ..reglages import Reglage
 from ..theme import C
-from ..widgets import Bouton, Carte, Defilable, Flux, Interrupteur, Texte
+from ..widgets import Bouton, Carte, Defilable, Flux, Interrupteur, Pastille, Texte, journal
 from . import Page
 
 
 class Projet(Page):
-    sous = None
+    sous = "aide_sous"
 
     def construire(self):
-        P, t = self.P, self.t
-        zone = Defilable(self)
-        zone.pack(fill="both", expand=True)
-        c = zone.interieur
-        c.columnconfigure(0, weight=1)
+        self.zone = Defilable(self)
+        self.zone.pack(fill="both", expand=True)
+        c = self.zone.interieur
+        self.texte_rapport = None
+        self.probleme(c)
+        self.soutien(c)
+        self.autres(c)
 
-        gauche = tk.Frame(c, bg=C["fond"])
-        gauche.grid(row=0, column=0, sticky="nsew")
-        r = Carte(gauche, P, t("carte_releve"))
+    # ------------------------------------------------------------------ signaler un problème
+    def probleme(self, parent):
+        P, t = self.P, self.t
+        r = Carte(parent, P, t("aide_probleme"))
         r.pack(fill="x")
-        Texte(r.corps, P, t("releve_intro"), fg=C["doux"]).pack(fill="x")
-        ligne = tk.Frame(r.corps, bg=C["panneau"])
-        ligne.pack(fill="x", pady=(12, 4))
-        self.releve = tk.BooleanVar(self, self.app.etat.releve)
-        self.inter = Interrupteur(ligne, self.releve)
-        self.inter.pack(side="right")
-        self.libelle_releve = tk.Label(ligne, text=t("releve_case"), font=P(10, "bold"), fg=C["texte"], bg=C["panneau"])
-        self.libelle_releve.pack(side="left")
-        self.releve.trace_add("write", lambda *_: self.basculer_releve())
-        # pas de mode relevé avec une seed installée (Jojo et Nefer, 17/12/2026 : une seed d'une autre difficulté,
-        # restée dans le jeu, coupait la note des objets ramassés) : il faut d'abord retirer la seed
-        self.note_seed = Texte(r.corps, P, t("releve_seed_installee"), fg=C["danger"], taille=9)
-        self.note_seed.pack(fill="x", pady=(0, 4))
-        self.note_seed.pack_forget()
-        self._apres_ligne = ligne
-        Texte(r.corps, P, t("releve_prevention"), fg=C["ambre"], taille=9).pack(fill="x")
-        for etape in ("etape1", "etape2", "etape3", "etape4", "etape5", "releve_saccade"):
-            Texte(r.corps, P, t(etape), fg=C["discret"], taille=9).pack(fill="x", pady=1)
-        b = Flux(r.corps)
-        b.pack(fill="x", pady=(12, 0))
+        Texte(r.corps, P, t("aide_probleme_court")).pack(fill="x")
+        # étape de l'Accueil pas finie : souvent la vraie cause
+        self.accueil = tk.Frame(r.corps, bg=C["panneau"])
+        Bouton(self.accueil, P, t("qdv_aller_accueil"), lambda: self.app.afficher("accueil")).pack(side="right",
+                                                                                                padx=(14, 0))
+        Texte(self.accueil, P, t("aide_accueil"), fg=C["ambre"], taille=9).pack(side="left", fill="x", expand=True)
+        self.boutons = b = Flux(r.corps, 8)
+        b.pack(fill="x", pady=(14, 0))
+        self.b_preparer = Bouton(b, P, t("aide_preparer"), self.preparer, genre="primaire")
         Bouton(b, P, t("journal_du_jeu"), lambda: self.journal(False))
         Bouton(b, P, t("journal_emplacement"), lambda: self.journal(True), icone_="dossier")
-        # bouton normal (Nico, 16/12/2026 : en « fantome », sans fond à côté des deux autres, il paraissait grisé)
-        Bouton(b, P, t("signaler_github"), lambda: webbrowser.open(systeme.URL_DEPOT + "/issues"), icone_="lien")
         b.placer()
-        self.soutien(gauche)
+        self.pli = Depliant(r.corps)
+        self.pli.pack(fill="x")
+        c = self.pli.corps
+        Texte(c, P, t("aide_relire"), fg=C["texte"]).pack(fill="x", pady=(16, 8))
+        j = journal(c, P, hauteur=14)
+        j.configure(bg=C["fond"])
+        j.pack(fill="x")
+        self.apercu = j.texte
+        self.apercu.configure(bg=C["fond"], padx=12, pady=10)
+        b = Flux(c, 8)
+        b.pack(fill="x", pady=(12, 0))
+        Bouton(b, P, t("aide_github"), self.signaler, genre="primaire", icone_="lien")
+        Bouton(b, P, t("aide_copier"), self.copier, icone_="copier")
+        Bouton(b, P, t("aide_fichier"), self.enregistrer, icone_="dossier")
+        Bouton(b, P, t("aide_fermer"), lambda: self.pli.ouvrir(False), genre="fantome")
+        Texte(c, P, t("aide_compte"), fg=C["discret"], taille=9).pack(fill="x", pady=(10, 0))
 
+    def preparer(self):
+        self.b_preparer.actif(False)
+        app = self.app
+        app.executer(rapport.preparer, self._rapport_pret, app.etat, app.prefs.tout(), app.langue,
+                     tuple(getattr(app, "erreurs", ())))
+
+    def _rapport_pret(self, texte):
+        self.b_preparer.actif(True)
+        if isinstance(texte, Exception):
+            return self.app.toast(str(texte), "danger")
+        self.texte_rapport = texte
+        self.b_preparer.texte(self.t("aide_refaire"))
+        self.b_preparer.genre_("secondaire")
+        self.boutons.placer()
+        self.apercu.configure(state="normal")
+        self.apercu.delete("1.0", "end")
+        self.apercu.insert("1.0", texte)
+        self.apercu.configure(state="disabled")
+        self.apercu.yview_moveto(0)
+        self.pli.ouvrir(True, fin=lambda: self.zone.montrer(self.boutons, self.pli))
+
+    def copier(self):
+        systeme.copier_texte(self.app, self.texte_rapport)
+        self.app.toast(self.t("aide_copie"), "ok")
+
+    def signaler(self):
+        """Rapport copié, puis nouvelle discussion GitHub avec les questions déjà écrites : le joueur colle et envoie."""
+        systeme.copier_texte(self.app, self.texte_rapport)
+        corps = ("**What happened?**\n\n\n**What did you expect?**\n\n\n**How can it be done again?**\n\n\n"
+                 "**Report** (paste it between the two lines, with Ctrl+V)\n```\n\n```\n")
+        webbrowser.open(f"{systeme.URL_DEPOT}/issues/new?" + urlencode({"body": corps}))
+        self.app.toast(self.t("aide_copie_github"), "ok")
+
+    def enregistrer(self):
+        chemin = filedialog.asksaveasfilename(title=self.t("aide_fichier"), initialfile="randomizer_report.txt",
+                                              defaultextension=".txt", filetypes=[("Text", "*.txt")])
+        if chemin:
+            try:
+                Path(chemin).write_text(self.texte_rapport, encoding="utf-8")
+            except OSError as e:
+                return self.app.toast(str(e), "danger")
+            self.app.toast(self.t("aide_enregistre"), "ok")
+
+    def journal(self, emplacement):
+        j = Path(self.app.etat.dossier or ".") / "randomizer_journal.txt"
+        if not j.exists():
+            return self.app.toast(self.t("pas_de_journal"), "alerte")
+        systeme.montrer_fichier(j) if emplacement else systeme.ouvrir(j)
+
+    # ------------------------------------------------------------------ soutien
     def soutien(self, parent):
         """Dons au créateur du randomizer (Jojo / Michiyo), pas au responsable de cette version."""
         P, t = self.P, self.t
@@ -73,8 +135,61 @@ class Projet(Page):
         Bouton(s.corps, P, t("soutenir_kofi"), lambda: webbrowser.open(systeme.URL_KOFI), genre="primaire",
                icone_="cafe").pack(anchor="w")
 
+    # ------------------------------------------------------------------ autres façons d'aider
+    def autres(self, parent):
+        P, t = self.P, self.t
+        a = Carte(parent, P, t("aide_autres"))
+        a.pack(fill="x", pady=(14, 0))
+        l = Reglage(a.corps, self, "aide_traduire", "aide_traduire_court", premier=True)
+        l.pack(fill="x")
+        Bouton(l.controle, P, t("aide_traduire_bouton"), lambda: webbrowser.open(f"{systeme.URL_DEPOT}/issues"),
+               icone_="lien").pack()
+        # mode relevé : replié, seulement pour ceux qui veulent compléter les relevés d'ennemis
+        tk.Frame(a.corps, bg=C["bord"], height=1).pack(fill="x")
+        tete = tk.Frame(a.corps, bg=C["panneau"])
+        tete.pack(fill="x", pady=(9, 0))
+        self.etat_releve = Pastille(tete, P)
+        self.etat_releve.pack(side="right")
+        tk.Label(tete, text=t("carte_releve"), font=P(11, "bold"), fg=C["texte"], bg=C["panneau"]).pack(side="left")
+        self.fleche = FlecheDetails(tete, P, t("details"), self._deplier_releve)
+        self.fleche.pack(side="left", padx=(8, 0))
+        Texte(a.corps, P, t("aide_releve_court")).pack(fill="x", pady=(2, 0))
+        self.pli_releve = Depliant(a.corps)
+        self.pli_releve.pack(fill="x")
+        c = self.pli_releve.corps
+        ligne = tk.Frame(c, bg=C["panneau"])
+        ligne.pack(fill="x", pady=(14, 4))
+        self.releve = tk.BooleanVar(self, self.app.etat.releve)
+        self.inter = Interrupteur(ligne, self.releve)
+        self.inter.pack(side="left")
+        self.libelle_releve = tk.Label(ligne, text=t("releve_case"), font=P(10, "bold"), fg=C["texte"], bg=C["panneau"])
+        self.libelle_releve.pack(side="left", padx=(10, 0))
+        self.releve.trace_add("write", lambda *_: self.basculer_releve())
+        # pas de mode relevé avec une seed installée (Jojo et Nefer, 17/12/2026 : une seed d'une autre difficulté,
+        # restée dans le jeu, coupait la note des objets ramassés) : il faut d'abord retirer la seed
+        self.note_seed = Texte(c, P, t("releve_seed_installee"), fg=C["danger"], taille=9)
+        self._apres_ligne = ligne
+        Texte(c, P, t("releve_prevention"), fg=C["ambre"], taille=9).pack(fill="x", pady=(0, 6))
+        for etape in ("etape1", "etape2", "etape3", "etape4", "aide_etape5", "releve_saccade"):
+            Texte(c, P, t(etape), taille=9).pack(fill="x", pady=1)
+        self._peindre_releve(self.app.etat.releve)
+
+    def _deplier_releve(self, oui):
+        self.pli_releve.ouvrir(oui, fin=lambda: oui and self.zone.montrer(self.fleche, self.pli_releve))
+
+    def _peindre_releve(self, actif):
+        self.etat_releve.regler(self.t("aide_releve_oui" if actif else "aide_releve_non"), "alerte" if actif else "neutre")
+        if actif and not self.fleche.ouvert:              # en marche : il bloque « Générer », on doit le voir
+            self.fleche.basculer()
+
     # ------------------------------------------------------------------ relevé
     def etat_change(self, e):
+        fini = e.pret and e.version_ok and e.lancement is not False
+        if fini:
+            self.accueil.pack_forget()
+        elif not self.accueil.winfo_manager():
+            self.accueil.pack(fill="x", pady=(12, 0), before=self.boutons)
+        self._peindre_releve(e.releve)
         if hasattr(self, "releve") and self.releve.get() != e.releve:
             self._sans_ecrire = True
             self.releve.set(e.releve)
@@ -109,13 +224,5 @@ class Projet(Page):
             return
         self.app.toast(self.t("releve_active" if actif else "releve_desactive").split("\n")[0], "ok")
         self.app.actualiser_etat()
-
-    def journal(self, emplacement):
-        from pathlib import Path
-        j = Path(self.app.etat.dossier or ".") / "randomizer_journal.txt"
-        if not j.exists():
-            return self.app.toast(self.t("pas_de_journal"), "alerte")
-        systeme.montrer_fichier(j) if emplacement else systeme.ouvrir(j)
-
 
 PAGE = Projet

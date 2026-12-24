@@ -155,9 +155,8 @@ new game, the difficulty is your answer to “What is your play style?”:
 
 </details>
 
-Still stuck? [Open an issue](https://github.com/ViliHun609/Resident-Evil-HD-Remaster-Randomizer/issues) and attach
-`randomizer_journal.txt` (**Open the log** button). Add the seed, your options, your distro and Proton version, and what
-happened.
+Still stuck? In the app, open **Help the project** and click **Prepare a report**. It gathers the versions, settings and logs
+without personal details. Read it, then **Copy and open GitHub**: paste it there and say what happened.
 
 ## Help the project
 
@@ -228,6 +227,8 @@ simple installation, and a lighter, clearer app.
 | 2026‑12‑24 | **My seed**, rebuilt: seed summary, “Find an item” with “Found” ticks, “Check a room”, filters in the spoiler, progress saved for each seed, animations, search shortcuts |
 | 2026‑12‑24 | **Quality of Life**: one short sentence per setting. Save stays in view, and each unsaved setting shows its previous value and can be undone. Settings are locked while the game runs, and the refresh rate chosen in the game is kept |
 | 2026‑12‑24 | **Archipelago**, rebuilt: numbered steps that tick themselves, one player name, clear messages next to the field to fix, and a warning before a solo seed is replaced. A Play tab shows progress, players and the latest items, and the log includes what happened during the game |
+| 2026‑12‑24 | **Help the project**, rebuilt: “Prepare a report” gathers what is needed to find a problem, without personal details, and shows it before you share it. Survey mode is folded away |
+| 2026‑12‑24 | **Moving between pages**: the red marker slides along the sidebar, and pages roll in |
 | 2026‑12‑24 | **New look**: Lucide icons, JetBrains Mono for titles and numbers, and nothing cut off in narrow windows |
 | 2026‑12‑24 | **Lighter**: seasonal themes, music, voice clips and unused controller code removed. The Linux app went from about 67 MB to 20 MB |
 | 2026‑12‑24 | **Discord**: showing your game is off by default, and the PC app asks once at first start |

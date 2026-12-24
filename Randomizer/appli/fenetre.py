@@ -12,7 +12,8 @@ import webbrowser
 from tkinter import font as tkfont, ttk
 
 from . import i18n, systeme, theme
-from .theme import C
+from .animations import animer
+from .theme import C, melange
 from .widgets import (Bouton, Defilable, EtiquetteIcone, Infobulle, Pastille, case_icone, image_icone, logo_steam,
                       logo_steam_officiel, pixels_icone)
 
@@ -123,6 +124,12 @@ class Application(tk.Tk):
         except queue.Empty:
             pass
         self.after(30, self._lire_file)
+
+    def report_callback_exception(self, *erreur):
+        """Erreur dans l'interface : écrite dans le terminal comme d'habitude, et gardée pour le rapport de problème."""
+        import traceback
+        self.erreurs = (getattr(self, "erreurs", []) + ["".join(traceback.format_exception(*erreur))])[-5:]
+        super().report_callback_exception(*erreur)
 
     def quand_metier_pret(self, fonction):
         """Appelle fonction() dès que generateur_seed est chargé (tout de suite s'il l'est déjà)."""
@@ -316,6 +323,10 @@ class Application(tk.Tk):
         tk.Label(noms, text="Randomizer", font=P(15, "bold", titre=True), fg=C["texte"], bg=C["rail"]).pack(anchor="w")
 
         self.entrees, self.bulles_rail = {}, []
+        # trait rouge de la page choisie : un seul, qui glisse d'une entrée à l'autre et les éclaire au passage
+        # (idée de ViliHun609, 24/12/2026)
+        self.trait_rail, self.trait_y, self.trait_tour = tk.Frame(rail, bg=C["accent"], width=3), None, 0
+        self.eclat, self.survolee = {}, None             # part éclairée de chaque entrée (0 à 1), entrée sous la souris
         for nom in PAGES:
             ligne = tk.Frame(rail, bg=C["rail"], cursor="hand2")
             ligne.pack(fill="x", padx=12, pady=1)
@@ -332,9 +343,10 @@ class Application(tk.Tk):
             lib.pack(side="left", fill="x", expand=True)
             for w in (ligne, ic, case, lib, cadenas):
                 w.bind("<ButtonRelease-1>", lambda _, n=nom: self.afficher(n))
-                w.bind("<Enter>", lambda _, n=nom: self._peindre_entree(n, True))
-                w.bind("<Leave>", lambda _, n=nom: self._peindre_entree(n, False))
+                w.bind("<Enter>", lambda _, n=nom: self._survoler_entree(n))
+                w.bind("<Leave>", lambda _: self._survoler_entree(None))
             self.entrees[nom] = (ligne, barre, ic, lib, cadenas)
+            ligne.bind("<Configure>", lambda _: self.after_idle(self._poser_trait), add="+")
             self.bulles_rail.append((Infobulle(ic, P, "", cote="droite"), self.t(TITRES[nom])))
 
         # pied de la barre : « Ajouter à Steam » (une action, présentée comme une entrée), puis les réglages
@@ -630,14 +642,15 @@ class Application(tk.Tk):
                 self.toast(i18n.sans_pastille(self.t("badge_origine" if self.etat.trouve else "badge_jeu_introuvable")),
                            "alerte")
                 nom = "accueil"
-        if self.page in self.pages:
-            self.pages[self.page].pack_forget()
-        self.page = nom
+        avant, self.page = self.page, nom
         if nom not in self.pages:
             from . import pages
             self.pages[nom] = pages.creer(nom, self.zone, self)
             self.pages[nom].etat_change(self.etat)
-        self.pages[nom].pack(fill="both", expand=True)
+        if avant in self.pages and avant != nom:
+            self.pages[avant].place_forget()
+        glisse = avant in self.pages and avant != nom and self.racine.winfo_viewable()
+        self.pages[nom].place(x=0, y=0, relwidth=1, relheight=1)
         self.pages[nom].a_l_affichage()
         self.titre.configure(text=self.t(TITRES[nom]))
         self.icone_titre.icone(nom)
@@ -647,24 +660,85 @@ class Application(tk.Tk):
             self.sous_titre.pack(fill="x", pady=(2, 0))
         elif not sous:
             self.sous_titre.pack_forget()           # pas de ligne vide sous le titre
-        for n in PAGES:
-            self._peindre_entree(n, False)
+        self._peindre_rail()
+        if glisse:
+            self._entrer(nom, 1 if PAGES.index(nom) > PAGES.index(avant) else -1)
+            self._glisser_trait(nom)
+        elif avant != nom:
+            self._poser_trait()
 
-    def _peindre_entree(self, nom, survol):
+    # ---- animations du changement de page (ViliHun609, 24/12/2026)
+    def _entrer(self, nom, sens):
+        """La page arrive dans le sens du trait rouge (d'en bas quand on descend dans la barre) ; son titre s'allume."""
+        page, pas = self.pages[nom], round(42 * float(self.tk.call("tk", "scaling")) / 1.333)
+
+        def image(t):
+            if self.page == nom:                         # sinon : une autre page a été choisie entre-temps
+                page.place_configure(y=round(sens * pas * (1 - t)))
+                self.titre.configure(fg=melange(C["fond"], C["texte"], t))
+                self.icone_titre.configure(fg=melange(C["fond"], C["accent"], round(t * 8) / 8))
+                self.sous_titre.configure(fg=melange(C["fond"], C["discret"], t))
+        page.place_configure(y=sens * pas)
+        self.update_idletasks()                          # le premier dessin, le plus long, n'entre pas dans la durée
+        animer(self.racine, 210, image)
+
+    def _cible_trait(self, nom):
+        ligne = self.entrees[nom][0]
+        return ligne.winfo_x(), ligne.winfo_y(), ligne.winfo_y() + ligne.winfo_height()
+
+    def _poser_trait(self):
+        """Sans animation : premier affichage, barre réduite ou dépliée."""
+        if self.page in self.entrees and self.trait_rail.winfo_exists():
+            self.trait_tour += 1
+            self._dessiner_trait(*self._cible_trait(self.page)[1:])
+
+    def _glisser_trait(self, nom):
+        depart = self.trait_y or self._cible_trait(nom)[1:]
+        but, self.trait_tour = self._cible_trait(nom)[1:], self.trait_tour + 1
+        tour, descend = self.trait_tour, but[0] > depart[0]
+
+        def image(t):
+            if self.trait_tour == tour:                  # le bord de devant part plus vite : le trait s'étire
+                vite, lent = 1 - (1 - t) ** 1.7, t ** 1.7
+                haut, bas = (lent, vite) if descend else (vite, lent)
+                self._dessiner_trait(depart[0] + (but[0] - depart[0]) * haut, depart[1] + (but[1] - depart[1]) * bas)
+        animer(self.racine, 260, image)
+
+    def _dessiner_trait(self, haut, bas):
+        self.trait_y = haut, bas
+        self.trait_rail.place(x=self._cible_trait(self.page)[0], y=round(haut), width=3, height=max(1, round(bas - haut)))
+        self.trait_rail.lift()
+        for nom, (ligne, *_) in self.entrees.items():    # chaque entrée s'éclaire selon ce que le trait en couvre
+            h = max(1, ligne.winfo_height())
+            part = max(0, min(bas, ligne.winfo_y() + h) - max(haut, ligne.winfo_y())) / h
+            if bas - haut > h:
+                part *= h / (bas - haut)                 # trait étiré sur plusieurs entrées : elles se partagent la lumière
+            part = round(part * 8) / 8                   # 8 teintes : chaque icône teintée est gardée en mémoire
+            if self._bloquee(nom) and nom != self.page:
+                part = 0
+            if part != self.eclat.get(nom):
+                self.eclat[nom] = part
+                self._peindre_entree(nom)
+
+    def _survoler_entree(self, nom):
+        avant, self.survolee = self.survolee, nom
+        for n in {avant, nom} - {None}:
+            self._peindre_entree(n)
+
+    def _peindre_entree(self, nom):
         ligne, barre, ic, lib, cadenas = self.entrees[nom]
-        choisi = nom == self.page
-        bloque = self._bloquee(nom)
-        fond = C["panneau"] if choisi else (C["panneau"] if survol else C["rail"])
-        for w in (ligne, ic, ic.case, lib, cadenas):
+        part, bloque = self.eclat.get(nom, 0), self._bloquee(nom)
+        fond = C["panneau"] if nom == self.survolee else melange(C["rail"], C["panneau"], part)
+        for w in (ligne, barre, ic, ic.case, lib, cadenas):
             w.configure(bg=fond)
-        barre.configure(bg=C["accent"] if choisi else fond)
-        ic.configure(fg=C["accent"] if choisi else (C["grise"] if bloque else C["doux"]))
-        lib.configure(fg=C["texte"] if choisi else (C["grise"] if bloque else C["doux"]))
+        repos = C["grise"] if bloque else C["doux"]
+        ic.configure(fg=melange(repos, C["accent"], part))
+        lib.configure(fg=melange(repos, C["texte"], part))
         cadenas.icone("cadenas" if bloque else None)
 
     def _peindre_rail(self):
         for n in PAGES:
-            self._peindre_entree(n, False)
+            self._peindre_entree(n)
 
     def _peindre_entete(self):
         e, t = self.etat, self.t

@@ -65,6 +65,7 @@ FICHIERS = {
     "Randomizer/appli/fenetre.py": "Randomizer/appli/fenetre.py",
     "Randomizer/appli/i18n.py": "Randomizer/appli/i18n.py",
     "Randomizer/appli/liste.py": "Randomizer/appli/liste.py",
+    "Randomizer/appli/rapport.py": "Randomizer/appli/rapport.py",
     "Randomizer/appli/reglages.py": "Randomizer/appli/reglages.py",
     "Randomizer/appli/suivi_archipelago.py": "Randomizer/appli/suivi_archipelago.py",
     "Randomizer/appli/modele.py": "Randomizer/appli/modele.py",

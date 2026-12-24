@@ -59,6 +59,7 @@ Importing survey logs: `python Randomizer/importer_journal.py journal.txt --pers
 - No themes, music or decoration in this fork (removed on purpose; don't bring them back when merging upstream).
 - Icons are white Lucide PNGs in `Randomizer/icones/` (96 px), tinted by `widgets.image_icone()` / `EtiquetteIcone`. JetBrains Mono (`Randomizer/polices/`) is loaded for this process only by `theme.charger_polices()`, with system fonts as fallback.
 - Discord activity is off unless the player says yes: `systeme.discord_a_demander()` / `appliquer_discord()`, asked once by the PC app.
+- `appli/rapport.py` builds the problem report and strips personal details (`nettoyer`): anything new added to it must go through that. The app never sends it.
 - Bundled files are found through `systeme.ressource()`: next to the program first, then the copy embedded by PyInstaller.
 - `--archipelago` on either entry point runs the invisible Archipelago client that the DLL starts with the game.
 

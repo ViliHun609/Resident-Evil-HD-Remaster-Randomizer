@@ -10,7 +10,8 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
 - [x] My seed: rebuilt, with animations
 - [x] Quality of Life: shorter texts, clearer layout, safer saving
 - [x] Archipelago: rebuilt as numbered steps, with a live Play tab
-- [ ] Help the project
+- [x] Help the project: problem report first, survey mode folded away
+- [x] Sliding red marker in the sidebar, pages that roll in
 - [ ] Credits
 - [ ] Use the My seed animations (tabs, folding, fades) on the other pages where they help
 - [ ] Retake the README pictures of the pages that changed

@@ -969,6 +969,99 @@ NOUVEAUX = {
         "Show the game's log file",
         "ゲームのログファイルを表示",
         "显示游戏日志文件"),
+    # page Aider le projet (ViliHun609, 24/12/2026)
+    "aide_sous": trois(
+        "Report a problem, or help make the randomizer better",
+        "問題の報告、またはランダマイザーの改善に協力",
+        "反馈问题，或帮助改进随机器"),
+    "aide_probleme": trois(
+        "Something is not working?",
+        "うまく動きませんか？",
+        "遇到问题了吗？"),
+    "aide_probleme_court": trois(
+        "Prepare a report: it gathers what is needed to find the cause. You see everything before anything is sent.",
+        "レポートを作成すると、原因を調べるのに必要な情報がまとまります。送る前に、内容をすべて確認できます。",
+        "生成一份报告：它会汇总查找原因所需的信息。发送之前，你可以看到全部内容。"),
+    "aide_accueil": trois(
+        "A step on the Home page is not finished. That may be the cause.",
+        "「ホーム」ページに完了していない手順があります。それが原因かもしれません。",
+        "主页上有一个步骤尚未完成，这可能就是原因。"),
+    "aide_preparer": trois(
+        "Prepare a report",
+        "レポートを作成",
+        "生成报告"),
+    "aide_refaire": trois(
+        "Prepare it again",
+        "もう一度作成",
+        "重新生成"),
+    "aide_relire": trois(
+        "Your personal folder, user name, e-mail and server addresses were removed. Have a quick look before you share it.",
+        "個人フォルダー、ユーザー名、メールアドレス、サーバーのアドレスは削除されています。共有する前に、ざっと確認してください。",
+        "个人文件夹、用户名、电子邮件和服务器地址已被移除。分享之前请快速看一遍。"),
+    "aide_github": trois(
+        "Copy and open GitHub",
+        "コピーして GitHub を開く",
+        "复制并打开 GitHub"),
+    "aide_copier": trois(
+        "Copy only",
+        "コピーのみ",
+        "仅复制"),
+    "aide_fichier": trois(
+        "Save as a file",
+        "ファイルに保存",
+        "保存为文件"),
+    "aide_fermer": trois(
+        "Close",
+        "閉じる",
+        "关闭"),
+    "aide_compte": trois(
+        "GitHub is the website where the project lives. You need a free account there, and what you post is public.",
+        "GitHub はこのプロジェクトを公開しているサイトです。無料のアカウントが必要で、投稿は誰でも見られます。",
+        "GitHub 是托管本项目的网站。你需要一个免费账号，发布的内容是公开的。"),
+    "aide_copie": trois(
+        "Report copied.",
+        "レポートをコピーしました。",
+        "报告已复制。"),
+    "aide_copie_github": trois(
+        "Report copied. Paste it on the GitHub page with Ctrl+V.",
+        "レポートをコピーしました。GitHub のページに Ctrl+V で貼り付けてください。",
+        "报告已复制。请在 GitHub 页面上按 Ctrl+V 粘贴。"),
+    "aide_enregistre": trois(
+        "Report saved.",
+        "レポートを保存しました。",
+        "报告已保存。"),
+    "aide_autres": trois(
+        "Other ways to help",
+        "ほかの協力方法",
+        "其他帮助方式"),
+    "aide_traduire": trois(
+        "Translations",
+        "翻訳",
+        "翻译"),
+    "aide_traduire_court": trois(
+        "Do you speak Japanese or Chinese? Tell us what sounds wrong.",
+        "日本語や中国語が分かる方は、不自然な表現を教えてください。",
+        "如果你会日语或中文，请告诉我们哪里读起来不自然。"),
+    "aide_traduire_bouton": trois(
+        "Suggest a correction",
+        "修正を提案",
+        "提出修改建议"),
+    "aide_releve_court": trois(
+        "Records which enemies are in each room while you play, to complete the missing lists.",
+        "プレイ中に各部屋の敵を記録し、足りないリストを補います。",
+        "在你游玩时记录每个房间的敌人，以补全缺失的列表。"),
+    "aide_etape5": trois(
+        "5.  Prepare a report at the top of this page and send it with the whole game log, your character and difficulty.",
+        "5.  このページの上部でレポートを作成し、ゲームのログ全体、キャラクター、難易度と一緒に送ってください。",
+        "5.  在本页顶部生成报告，并连同完整的游戏日志、角色和难度一起发送。"),
+    "aide_releve_oui": trois(
+        "On",
+        "オン",
+        "开"),
+    "aide_releve_non": trois(
+        "Off",
+        "オフ",
+        "关"),
     "langue": ("Langue", "Language", "言語", "Idioma", "Idioma", "Язык", "语言", "Sprache", "Lingua"),
 }
 
