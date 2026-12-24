@@ -136,8 +136,8 @@ new game, the difficulty is your answer to “What is your play style?”:
 | **Help the project** | Survey enemies for the project, support the original creator |
 
 **Saves** gives you more than 8 slots: make a set for the randomizer, and your normal saves stay untouched in the other one.
-Start it with a copy of your saves to keep your unlocked extras. This page is new and **not tested in the real game yet**: make a
-backup first. If Steam brings old saves back, open “Fix a Steam Cloud problem” on the page.
+Start it with a copy of your saves to keep your unlocked extras. If Steam brings old saves back, open
+“Fix a Steam Cloud problem” on the page. After a random game, the app reminds you to back up your new saves.
 
 <p align="center"><img src="images/appli_sauvegardes_en.png" alt="Saves: two save sets and the list of backups" width="720"></p>
 
@@ -236,8 +236,9 @@ simple installation, and a lighter, clearer app.
 | 2026‑12‑24 | **Archipelago**, rebuilt: numbered steps that tick themselves, one player name, clear messages next to the field to fix, and a warning before a solo seed is replaced. A Play tab shows progress, players and the latest items, and the log includes what happened during the game |
 | 2026‑12‑24 | **Help the project**, rebuilt: “Prepare a report” gathers what is needed to find a problem, without personal details, and shows it before you share it. Survey mode is folded away |
 | 2026‑12‑24 | **Animations**: the red marker slides along the sidebar, pages roll in, the sidebar glides open and closed, messages slide in and out, buttons change colour softly, and tabs and notices glide on every page |
-| 2026‑12‑24 | **Saves page**: back up the game's saves and switch between sets of 8 slots, with a warning when the set and the seed don't match, and steps for Steam Cloud problems. *Not tested in the real game yet* |
-| 2026‑12‑24 | **Game running**: on Linux, a screen recorder or another program that only mentions the game no longer locks the app. *Not tested with the real game yet* |
+| 2026‑12‑24 | **Saves page**: back up the game's saves and switch between sets of 8 slots, with a warning when the set and the seed don't match, and steps for Steam Cloud problems |
+| 2026‑12‑25 | **Backup reminder**: Home and Saves say when the saves of a random game have no backup yet, with a button to make one |
+| 2026‑12‑24 | **Game running**: on Linux, a screen recorder or another program that only mentions the game no longer locks the app. |
 | 2026‑12‑24 | **Credits**, rebuilt: tiles that fit any window width, a link to the original project, and thanks for the tools and fonts used |
 | 2026‑12‑24 | **New look**: Lucide icons, JetBrains Mono for titles and numbers, and nothing cut off in narrow windows |
 | 2026‑12‑24 | **Lighter**: seasonal themes, music, voice clips and unused controller code removed. The Linux app went from about 67 MB to 20 MB |

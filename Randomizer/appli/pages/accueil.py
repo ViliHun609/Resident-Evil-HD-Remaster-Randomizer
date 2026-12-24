@@ -4,10 +4,10 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, ttk
 
-from .. import i18n, systeme
+from .. import i18n, sauvegardes, systeme
 from ..animations import Depliant, animer
 from ..theme import C, melange
-from ..widgets import Bouton, badge, Defilable, Infobulle, Pastille, Texte, dialogue
+from ..widgets import Bouton, badge, Carte, Defilable, Infobulle, Pastille, Texte, dialogue
 from . import Page
 
 
@@ -25,6 +25,14 @@ class Accueil(Page):
         c = zone.interieur
         if systeme.SOUS_WINE:
             Texte(c, P, t("alerte_proton"), fg=C["ambre"], gras=True).pack(fill="x", pady=(0, 12))
+        # partie aléatoire pas encore copiée : le rappel apparaît ici dès que le jeu est fermé (ViliHun609, 25/12/2026)
+        self.pli_rappel = Depliant(c)
+        self.pli_rappel.pack(fill="x")
+        rappel = Carte(self.pli_rappel.corps, P, ton="alerte")
+        rappel.pack(fill="x", pady=(0, 12))
+        Texte(rappel.corps, P, t("sauv_rappel"), fg=C["texte"]).pack(fill="x")
+        Bouton(rappel.corps, P, t("sauv_copier"), self.copier_sauvegardes, icone_="sauvegardes").pack(anchor="w",
+                                                                                                    pady=(12, 0))
         etapes = tk.Frame(c, bg=C["fond"])
         etapes.pack(fill="x")
         etapes.columnconfigure(0, weight=1)
@@ -88,7 +96,29 @@ class Accueil(Page):
             self.note_lancement.pack(fill="x")
 
     # ------------------------------------------------------------------ état
+    def a_l_affichage(self):
+        self._rappeler()
+
+    def _rappeler(self):
+        e = self.app.etat
+        try:
+            oui = not e.tourne and sauvegardes.a_copier(e)
+        except sauvegardes.Erreur:
+            oui = False                                         # la page Sauvegardes le dira
+        self.pli_rappel.ouvrir(oui)
+
+    def copier_sauvegardes(self):
+        try:
+            s = sauvegardes.ouvrir()
+            if s:
+                s.sauvegarder()
+                self.app.toast(self.t("sauv_fait_copie"), "ok")
+        except sauvegardes.Erreur as e:
+            self.app.toast(self.t(str(e)), "danger")
+        self._rappeler()
+
     def etat_change(self, e):
+        self._rappeler()
         t = self.t
         self._etape("jeu", e.trouve, Path(e.dossier).name if e.trouve else i18n.sans_pastille(
             t("badge_jeu_introuvable")).split(":")[0], "ok" if e.trouve else "danger")

@@ -12,7 +12,7 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
 - [x] Archipelago: rebuilt as numbered steps, with a live Play tab
 - [x] Help the project: problem report first, survey mode folded away
 - [x] Animations: red marker, pages, sidebar, small messages, buttons
-- [x] Saves page: backups and save sets (untested in the real game, see below)
+- [x] Saves page: backups and save sets (sets and empty sets tested in the real game on 2026-12-25)
 - [x] Credits: tiles that follow the window's width
 - [x] Use the My seed animations (tabs, folding, fades) on the other pages where they help
 - [x] Retake the README pictures of the pages that changed
@@ -26,13 +26,10 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
 
 ## To test
 
-Waiting for a test in the real game (untested until then):
-
-- [ ] Saves page: backup, switch, restore, empty set
-- [ ] Settings lock while the game runs and unlock after it closes, also with a screen recorder open
-
-Also:
-
+- [x] Saves page in the real game: switching sets, and an empty set with the Steam Cloud steps (2026-12-25)
+- [x] Settings lock while the game runs and unlock after it closes (2026-12-25)
+- [x] Saves page in the real game: restoring a backup, and an empty set kept with Steam Cloud on again (2026-12-25)
+- [ ] The backup reminder after a real random game
 - [ ] A real game with this fork's DLL
 - [ ] A real Steam Deck
 - [ ] Windows
@@ -54,12 +51,12 @@ Rules:
 
 To do:
 
-- [ ] First switch with real saves
+- [x] First switch with real saves
 - [ ] Same page in the Steam Deck app (it makes no automatic backup before a seed either)
 - [x] Empty sets: Steam downloads its cloud copy when the save file is missing (seen in Steam's log). The app now warns
   before the launch, and keeps the first empty file the game makes, so the next empty sets do not need this
-- [ ] Try an empty set with Steam Cloud off, then turn it on again
-- [ ] What Steam Cloud does after a switch between two sets that differ
+- [x] Try an empty set with Steam Cloud off, then turn it on again
+- [x] Steam Cloud after a switch between two sets that differ: the set in use is kept (2026-12-25)
 
 Later, separate project: more than 8 slots inside the game (its code and save menu would have to change).
 

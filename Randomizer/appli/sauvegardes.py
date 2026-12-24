@@ -340,6 +340,19 @@ def avant_seed():
         s.sauvegarder("seed")
 
 
+def a_copier(etat, s=None):
+    """Vrai si les sauvegardes d'une partie aléatoire n'ont encore aucune copie de sécurité (demandé par ViliHun609,
+    25/12/2026 : on oublie facilement de les copier)."""
+    s = s or ouvrir()
+    if not s or not (s.active["hasard"] or etat.seed and etat.dll in ("ok", "ancienne")):
+        return False
+    contenu = s._lire_jeu()
+    if contenu is None or emplacements_pris(contenu) == 0:
+        return False
+    sha = empreinte(contenu)
+    return not any(c["sha"] == sha for c in s.copies)
+
+
 def desaccord(etat):
     """Ce qui n'irait pas si on lançait le jeu : « vide » (Steam va remettre les anciennes sauvegardes), série et seed qui
     ne vont pas ensemble (« normale », « hasard »), ou None. Seulement pour ceux qui ont plusieurs séries."""

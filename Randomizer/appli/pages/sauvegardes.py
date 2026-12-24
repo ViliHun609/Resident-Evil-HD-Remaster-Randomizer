@@ -32,6 +32,7 @@ class Sauvegardes(Page):
         self.texte_avis.pack(fill="x")
         self.b_revider = Bouton(self.avis.corps, P, t("sauv_revider"),
                                 lambda: self.agir(self.s.revider, "sauv_fait_revider"))
+        self.b_rappel = Bouton(self.avis.corps, P, t("sauv_copier"), self.copier, icone_="sauvegardes")
         # --- les sauvegardes du moment
         self.carte = m = Carte(c, P, t("sauv_actuelles"))
         m.pack(fill="x")
@@ -44,8 +45,6 @@ class Sauvegardes(Page):
         self.b_copier = Bouton(b, P, t("sauv_copier"), self.copier, genre="primaire", icone_="sauvegardes")
         Bouton(b, P, t("sauv_dossier"), self.ouvrir_dossier, icone_="dossier")
         b.placer()
-        # à retirer quand la page aura été essayée dans le vrai jeu (ViliHun609, 24/12/2026)
-        Texte(m.corps, P, t("sauv_non_teste"), fg=C["ambre"], taille=9).pack(fill="x", pady=(12, 0))
         # --- séries
         self.carte_series = r = Carte(c, P, t("sauv_series"))
         r.pack(fill="x", pady=(14, 0))
@@ -175,23 +174,26 @@ class Sauvegardes(Page):
         if tourne:
             self._avis("sauv_avis_jeu")
         elif e["revenue"]:
-            self._avis("sauv_avis_nuage", True)
+            self._avis("sauv_avis_nuage", self.b_revider)
         elif plusieurs and e["attend"]:
             self._avis("sauv_avis_vide")
         elif plusieurs and joue and not self.s.active["hasard"]:
             self._avis("sauv_avis_normale")
         elif plusieurs and etat.trouve and not joue and self.s.active["hasard"]:
             self._avis("sauv_avis_hasard")
+        elif sauvegardes.a_copier(etat, self.s):
+            self._avis("sauv_rappel", self.b_rappel)
         else:
             self._avis(None)
 
-    def _avis(self, cle, revider=False):
+    def _avis(self, cle, bouton=None):
         if cle:                                                 # sinon : l'ancien texte reste pendant qu'il se replie
             self.texte_avis.configure(text=self.t(cle, serie=self.nom_de(self.s.active)))
-            if revider:
-                self.b_revider.pack(anchor="w", pady=(12, 0))
-            else:
-                self.b_revider.pack_forget()
+            for b in (self.b_revider, self.b_rappel):
+                if b is bouton:
+                    b.pack(anchor="w", pady=(12, 0))
+                else:
+                    b.pack_forget()
         self.pli_avis.ouvrir(bool(cle))
 
     def _ligne(self, parent, titre, texte, premier, ton=None, neuve=False):

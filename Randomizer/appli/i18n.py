@@ -1367,10 +1367,6 @@ NOUVEAUX = {
         'Emptied again. The previous saves were backed up',
         'もう一度空にしました。以前のセーブはバックアップ済みです',
         '已重新清空，之前的存档已备份'),
-    "sauv_non_teste": trois(
-        'New page, not tested in the real game yet. Keep a backup before you try the sets.',
-        '新しいページです。実際のゲームではまだテストされていません。セットを試す前にバックアップを作成してください。',
-        '新页面，尚未在实际游戏中测试。试用存档组之前请先备份。'),
     "sauv_nuage_titre": trois(
         'Fix a Steam Cloud problem',
         'Steamクラウドの問題を解決',
@@ -1399,6 +1395,10 @@ NOUVEAUX = {
         'Switch to the set whose saves you want in the cloud, then turn Steam Cloud on again. If Steam asks, choose the files on this computer.',
         'クラウドに保存したいセットに切り替えてから、Steamクラウドをオンに戻します。Steamに聞かれたら、このコンピューターのファイルを選んでください。',
         '切换到你想保存在云端的存档组，然后重新开启 Steam 云。如果 Steam 询问，请选择此电脑上的文件。'),
+    "sauv_rappel": trois(
+        "Your random game has saves that aren't backed up yet. Back them up now, so you can't lose them by accident.",
+        'ランダマイザーのセーブがまだバックアップされていません。誤って失わないよう、今すぐバックアップしてください。',
+        '你的随机游戏有尚未备份的存档。请立即备份，以免意外丢失。'),
     "credits_original": trois(
         'Original project',
         '元のプロジェクト',
