@@ -5,7 +5,8 @@ from pathlib import Path
 from tkinter import filedialog, ttk
 
 from .. import i18n, systeme
-from ..theme import C
+from ..animations import Depliant, animer
+from ..theme import C, melange
 from ..widgets import Bouton, badge, Defilable, Infobulle, Pastille, Texte, dialogue
 from . import Page
 
@@ -50,7 +51,10 @@ class Accueil(Page):
         # 1. Jeu : dossier
         _, _, _, corps, actions = self.cartes["jeu"]
         ttk.Entry(corps, textvariable=self.app.dossier_jeu, font=P(10)).pack(fill="x")
-        self.alerte_version = Texte(corps, P, "", fg=C["ambre"])
+        self.pli_version = Depliant(corps)
+        self.pli_version.pack(fill="x")
+        self.alerte_version = Texte(self.pli_version.corps, P, "", fg=C["ambre"])
+        self.alerte_version.pack(fill="x", pady=(8, 0))
         Bouton(actions, P, t("parcourir"), self.choisir_dossier, icone_="dossier").pack(side="left")
         # 2. DLL
         _, _, _, corps, actions = self.cartes["dll"]
@@ -90,9 +94,7 @@ class Accueil(Page):
             t("badge_jeu_introuvable")).split(":")[0], "ok" if e.trouve else "danger")
         if e.trouve and not e.version_ok:
             self.alerte_version.configure(text=t("badge_version"))
-            self.alerte_version.pack(fill="x", pady=(8, 0))
-        else:
-            self.alerte_version.pack_forget()
+        self.pli_version.ouvrir(e.trouve and not e.version_ok)
         textes_dll = {"ok": ("badge_installe", "ok"), "ancienne": ("badge_dll_ancienne", "alerte"),
                       "etrangere": ("badge_autre_dll", "danger"), "absente": ("badge_origine", "alerte")}
         cle, ton = textes_dll[e.dll]
@@ -129,7 +131,12 @@ class Accueil(Page):
         # badge dessiné et lissé (coche verte quand l'étape est faite, numéro sinon)
         numero.configure(text="" if fait else str([c for c, _ in ETAPES].index(cle) + 1),
                          image=badge(26, C["panneau"], C["ok_fond"] if fait else C["carte"], C["ok"] if fait else None))
-        carte.configure(highlightbackground=C["ok_fond"] if fait else C["bord"])
+        avant, carte.fait = getattr(carte, "fait", None), fait
+        if avant is False and fait and carte.winfo_viewable():  # étape qui vient d'être finie : son cadre s'allume
+            animer(carte, 900, lambda x: carte.fait and carte.configure(
+                highlightbackground=melange(C["ok"], C["ok_fond"], x)))
+        else:
+            carte.configure(highlightbackground=C["ok_fond"] if fait else C["bord"])
 
     # ------------------------------------------------------------------ actions
     def choisir_dossier(self):

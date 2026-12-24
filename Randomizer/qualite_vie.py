@@ -259,6 +259,12 @@ def _bhd_dans_la_liste():
         return None
 
 
+# bhd.exe comme nom de fichier entier, dans une ligne de commande de /proc (arguments séparés par des octets nuls). Un
+# programme qui ne fait que citer le jeu ne compte pas : gpu-screen-recorder a « app:bhd.exe » dans sa liste
+# d'applications à enregistrer, et tout restait verrouillé (ViliHun609, 24/12/2026).
+_BHD_EN_COURS = re.compile(rb'(?:^|[\\/"\0])bhd\.exe(?:$|["\s\0])', re.IGNORECASE)
+
+
 def jeu_lance():
     """Vrai si bhd.exe tourne (le jeu réécrit config.ini en quittant : on n'y touche pas pendant ce temps)."""
     try:
@@ -271,7 +277,7 @@ def jeu_lance():
             return "bhd.exe" in sortie.lower()
         for proc in Path("/proc").glob("[0-9]*/cmdline"):
             try:
-                if b"bhd.exe" in proc.read_bytes().lower():
+                if _BHD_EN_COURS.search(proc.read_bytes()):
                     return True
             except OSError:
                 pass

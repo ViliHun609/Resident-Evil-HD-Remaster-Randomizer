@@ -36,7 +36,10 @@ class Projet(Page):
         r.pack(fill="x")
         Texte(r.corps, P, t("aide_probleme_court")).pack(fill="x")
         # étape de l'Accueil pas finie : souvent la vraie cause
-        self.accueil = tk.Frame(r.corps, bg=C["panneau"])
+        self.pli_accueil = Depliant(r.corps)
+        self.pli_accueil.pack(fill="x")
+        self.accueil = tk.Frame(self.pli_accueil.corps, bg=C["panneau"])
+        self.accueil.pack(fill="x", pady=(12, 0))
         Bouton(self.accueil, P, t("qdv_aller_accueil"), lambda: self.app.afficher("accueil")).pack(side="right",
                                                                                                 padx=(14, 0))
         Texte(self.accueil, P, t("aide_accueil"), fg=C["ambre"], taille=9).pack(side="left", fill="x", expand=True)
@@ -185,10 +188,7 @@ class Projet(Page):
     # ------------------------------------------------------------------ relevé
     def etat_change(self, e):
         fini = e.pret and e.version_ok and e.lancement is not False
-        if fini:
-            self.accueil.pack_forget()
-        elif not self.accueil.winfo_manager():
-            self.accueil.pack(fill="x", pady=(12, 0), before=self.boutons)
+        self.pli_accueil.ouvrir(not fini)
         self._peindre_releve(e.releve)
         if hasattr(self, "releve") and self.releve.get() != e.releve:
             self._sans_ecrire = True

@@ -17,9 +17,9 @@ from .theme import C, melange
 from .widgets import (Bouton, Defilable, EtiquetteIcone, Infobulle, Pastille, case_icone, image_icone, logo_steam,
                       logo_steam_officiel, pixels_icone)
 
-PAGES = ("accueil", "generer", "seed", "qualite", "archipelago", "projet", "credits")
+PAGES = ("accueil", "generer", "seed", "sauvegardes", "qualite", "archipelago", "projet", "credits")
 TITRES = {"accueil": "nav_accueil", "generer": "onglet_generer", "seed": "nav_seed", "qualite": "onglet_qualite",
-          "archipelago": "onglet_archipelago", "projet": "onglet_aide", "credits": "credits"}
+          "sauvegardes": "sauv_titre", "archipelago": "onglet_archipelago", "projet": "onglet_aide", "credits": "credits"}
 VERROUILLEES = {"generer", "seed"}                 # seulement avec la DLL installée et à jour
 VERIF_MAJ_MS = 10 * 60 * 1000
 
@@ -836,10 +836,29 @@ class Application(tk.Tk):
         if systeme.jeu_lance():
             self.toast(self.t("jeu_deja_lance"), "alerte")
             return
+        if not self._serie_convient():
+            return
         import qualite_vie
         systeme.ouvrir("steam://rungameid/" + qualite_vie.ID_STEAM)
         self.toast(self.t("lancer_jeu") + "…", "ok")
         self.after(8000, self.actualiser_etat)
+
+    def _serie_convient(self):
+        """Série de sauvegardes et seed qui ne vont pas ensemble : on prévient avant de lancer, sans rien changer."""
+        from . import sauvegardes
+        try:
+            cas = sauvegardes.desaccord(self.etat)
+            serie = cas and (sauvegardes.ouvrir().active["nom"] or self.t("sauv_normale"))
+        except sauvegardes.Erreur:
+            return True                                        # la page Sauvegardes le dira
+        if not cas:
+            return True
+        from .widgets import dialogue
+        if dialogue(self, self.t("sauv_lancer_titre"), self.t("sauv_avis_" + cas, serie=serie), self.t("sauv_lancer"),
+                    self.t("sauv_voir")):
+            return True
+        self.afficher("sauvegardes")
+        return False
 
     def _guetter_fin_du_jeu(self):
         """Jeu lancé : vérifie toutes les 3 s s'il tourne encore ; à sa fermeture, l'état est relu et le bouton

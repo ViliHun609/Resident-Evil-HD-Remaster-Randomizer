@@ -10,10 +10,10 @@ from .. import systeme
 from .. import modele
 from ..i18n import NOUVEAUX
 from ..modele import DIFFICULTES, DIFFICULTES_DISPO, PRESETS, SECTIONS, TOUTES, VIEILLES_CLES
-from ..animations import Depliant, FlecheDetails
+from ..animations import Depliant, FlecheDetails, Onglets, animer
 from ..theme import C, DIFFICULTE_COULEURS, TONS, melange
-from ..widgets import (Barre, Bouton, Carte, Case, Defilable, Flux, Infobulle, Interrupteur, Pastille, Segment,
-                       Texte, demander_texte, dialogue, ecrire, image_rond, journal)
+from ..widgets import (Barre, Bouton, Carte, Case, Defilable, Flux, Infobulle, Interrupteur, Pastille, Texte,
+                        demander_texte, dialogue, ecrire, image_rond, journal)
 from . import Page
 
 
@@ -162,7 +162,7 @@ class Generer(Page):
         # partie étaient en colonnes sous Chris et Jill : on croyait que chacun avait le sien (ViliHun609, 24/12/2026)
         self._titre_choix(carte.corps, "choix_type")
         self.type_partie = tk.StringVar(self, "ufp" if m.ufp else "nouvelle")
-        Segment(carte.corps, P, (("nouvelle", t("partie_nouvelle")), ("ufp", t("partie_ufp"))), self.type_partie,
+        Onglets(carte.corps, P, (("nouvelle", t("partie_nouvelle")), ("ufp", t("partie_ufp"))), self.type_partie,
                 self._changer_type).pack(anchor="w")
         self._titre_choix(carte.corps, "choix_difficulte")
         self.note_partie = Texte(carte.corps, P, "", fg=C["doux"], taille=10)
@@ -513,7 +513,7 @@ class Generer(Page):
         for n, (cle, ident) in enumerate(nombres):
             Case(grille, P, t(cle), m.ennemis_coches[ident], actif=pret).grid(
                 row=par_colonne + n, column=0, sticky="w", padx=(0, 16), pady=(12 if not n else 4, 0))
-            Segment(grille, P, choix, m.ennemis_nombres[ident], petit=True).grid(
+            Onglets(grille, P, choix, m.ennemis_nombres[ident], petit=True).grid(
                 row=par_colonne + n, column=1, columnspan=3, sticky="w", pady=(12 if not n else 4, 0))
 
     @staticmethod
@@ -647,19 +647,35 @@ class Generer(Page):
         self.statut.configure(text=texte.split("\n")[0], fg=TONS.get(ton, C["discret"]) if ton else C["discret"])
 
     def montrer_section(self, cle):
-        """N'affiche que la section choisie ; son onglet s'allume en rouge."""
-        self.m.section_active = cle
+        """N'affiche que la section choisie ; son onglet s'allume en rouge, et elle arrive du côté de cet onglet."""
+        avant, self.m.section_active = getattr(self, "section_vue", None), cle
+        self.section_vue = cle
+        ordre = list(self.onglets_sections)
+        glisse = avant in ordre and avant != cle and self.winfo_viewable()
         for k, carte in self.sections.items():
             if k == cle:
                 carte.pack(fill="x")
             else:
                 carte.pack_forget()
-        for k, onglet in self.onglets_sections.items():
-            choisi = k == cle
-            onglet.configure(bg=C["accent_fond"] if choisi else C["carte"],
-                             highlightbackground=C["accent"] if choisi else C["bord"],
-                             highlightcolor=C["accent"] if choisi else C["bord"])
+        def peindre(x):
+            if self.section_vue != cle:                        # un autre onglet a été choisi entre-temps
+                return
+            for k, onglet in self.onglets_sections.items():
+                part = x if k == cle else 1 - x if k == avant else 0
+                bord = melange(C["bord"], C["accent"], part)
+                onglet.configure(bg=melange(C["carte"], C["accent_fond"], part), highlightbackground=bord,
+                                 highlightcolor=bord)
         self.zone.toile.yview_moveto(0)
+        if not glisse:
+            return peindre(1)
+        carte, sens = self.sections[cle], 1 if ordre.index(cle) > ordre.index(avant) else -1
+
+        def image(x):
+            peindre(x)
+            if self.section_vue == cle:                        # décalée d'un côté, rognée par la zone
+                d = round(36 * (1 - x))
+                carte.pack_configure(padx=(d, 0) if sens > 0 else (0, d))
+        animer(self, 190, image)
 
     def _liste_presets(self):
         """Entrées du menu : aucun, les préréglages de l'appli, ceux du joueur (★), puis « + Enregistrer… »."""
@@ -984,6 +1000,12 @@ class Generer(Page):
         arguments = m.arguments()
 
         def travail():
+            if installer:                                 # copie automatique ; un échec n'empêche pas la seed
+                from .. import sauvegardes
+                try:
+                    sauvegardes.avant_seed()
+                except (sauvegardes.Erreur, OSError):
+                    messages.append(textes.Msg(None, t("sauv_echec_seed")))
             return self.gen.produire(graine, m.vars["armes"].get(), donnees, systeme.DOSSIER_SEEDS, installer,
                                      app.etat.dossier or None, messages.append, langue=app.langue,
                                      dire_spoiler=spoiler.append, messages_differes=True, **arguments)

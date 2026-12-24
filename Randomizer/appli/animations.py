@@ -42,13 +42,13 @@ def animer(widget, duree, dessiner, fin=None):
 class Onglets(tk.Frame):
     """Comme widgets.Segment (une valeur parmi quelques-unes), avec un trait rouge qui glisse sous l'onglet choisi."""
 
-    def __init__(self, parent, P, choix, variable, commande=None):
+    def __init__(self, parent, P, choix, variable, commande=None, petit=False):
         super().__init__(parent, bg=C["carte"], padx=3, pady=3)
         self.variable, self.commande, self.boutons = variable, commande, {}
         self.bloques = ()                                # valeurs grisées, impossibles à choisir
         for valeur, texte in choix:
-            b = tk.Label(self, text=texte, font=P(10, "bold"), padx=16, pady=6, cursor="hand2", bg=C["carte"],
-                         fg=C["doux"])
+            b = tk.Label(self, text=texte, font=P(9 if petit else 10, "bold"), padx=12 if petit else 16,
+                         pady=3 if petit else 6, cursor="hand2", bg=C["carte"], fg=C["doux"])
             b.pack(side="left", padx=1)
             b.bind("<ButtonRelease-1>", lambda _, v=valeur: self.choisir(v))
             self.boutons[valeur] = b
@@ -98,6 +98,23 @@ class Onglets(tk.Frame):
             image(1)
         else:
             animer(self, 170, image)
+
+
+def allumer(etiquette, repos, survol, duree=140):
+    """Lien ou titre dont la couleur du texte change en douceur au passage de la souris."""
+    etat = {"part": 0.0, "tour": 0}
+
+    def vers(but):
+        etat["tour"] += 1
+        depart, tour = etat["part"], etat["tour"]
+
+        def image(t):
+            if etat["tour"] == tour:
+                etat["part"] = depart + (but - depart) * t
+                etiquette.configure(fg=melange(repos, survol, etat["part"]))
+        animer(etiquette, duree, image)
+    etiquette.bind("<Enter>", lambda _: vers(1.0), add="+")
+    etiquette.bind("<Leave>", lambda _: vers(0.0), add="+")
 
 
 class Depliant(tk.Frame):

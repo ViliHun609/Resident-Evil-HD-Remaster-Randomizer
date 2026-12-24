@@ -4,7 +4,7 @@ import tkinter as tk
 
 from ..theme import C
 
-MODULES = {"accueil": "accueil", "generer": "generer", "seed": "seed", "qualite": "qualite",
+MODULES = {"accueil": "accueil", "generer": "generer", "seed": "seed", "sauvegardes": "sauvegardes", "qualite": "qualite",
            "archipelago": "archipelago", "projet": "projet", "credits": "credits"}
 
 

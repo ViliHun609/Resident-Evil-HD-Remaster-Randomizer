@@ -1062,6 +1062,359 @@ NOUVEAUX = {
         "Off",
         "オフ",
         "关"),
+    # page Sauvegardes (Linux Edition, 24/12/2026)
+    "sauv_titre": trois(
+        'Saves',
+        'セーブ',
+        '存档'),
+    "sauv_sous": trois(
+        'Back up your saves, and keep separate sets for normal and random games.',
+        'セーブをバックアップし、通常プレイとランダマイザー用のセットを分けて保管します。',
+        '备份存档，并为普通游戏和随机游戏分别保留存档组。'),
+    "sauv_actuelles": trois(
+        'Your saves now',
+        '現在のセーブ',
+        '当前存档'),
+    "sauv_copier": trois(
+        'Back up now',
+        '今すぐバックアップ',
+        '立即备份'),
+    "sauv_dossier": trois(
+        'Open the backup folder',
+        'バックアップフォルダーを開く',
+        '打开备份文件夹'),
+    "sauv_series": trois(
+        'Save sets',
+        'セーブセット',
+        '存档组'),
+    "sauv_series_court": trois(
+        'The game has 8 slots. Each set is its own group of 8, and you choose which one the game uses.',
+        'ゲームのスロットは8個です。セットごとに8個のスロットがあり、ゲームが使うセットを選べます。',
+        '游戏有 8 个存档位。每个存档组各有 8 个，由你选择游戏使用哪一组。'),
+    "sauv_nouvelle": trois(
+        'New set',
+        '新しいセット',
+        '新建存档组'),
+    "sauv_nom": trois(
+        'Name',
+        '名前',
+        '名称'),
+    "sauv_depart": trois(
+        'Start with',
+        '最初の内容',
+        '初始内容'),
+    "sauv_depart_copie": trois(
+        'A copy of my saves',
+        '今のセーブのコピー',
+        '当前存档的副本'),
+    "sauv_depart_vide": trois(
+        'Empty slots',
+        '空のスロット',
+        '空存档位'),
+    "sauv_note_copie": trois(
+        "Keeps your cleared games and unlocked extras. Save over the slots you don't need in this set: the originals stay in the other set.",
+        'クリア済みデータと解放した特典を引き継ぎます。このセットで不要なスロットは上書きできます。元のセーブは別のセットに残ります。',
+        '保留通关存档和已解锁的奖励。可以在此组中覆盖不需要的存档位，原存档仍保留在另一组中。'),
+    "sauv_note_vide": trois(
+        '8 free slots, probably without your unlocked extras. The first time, Steam Cloud has to be off for this game, or Steam puts your previous saves back. The app explains how when you use the set.',
+        '空きスロットが8個あります。解放した特典はおそらく引き継がれません。初回は、このゲームのSteamクラウドをオフにする必要があります。オンのままだと、Steamが以前のセーブを戻します。手順はセットを使うときに表示されます。',
+        '有 8 个空存档位，很可能没有已解锁的奖励。首次使用时必须关闭此游戏的 Steam 云，否则 Steam 会恢复之前的存档。使用该组时会显示操作方法。'),
+    "sauv_hasard": trois(
+        'Random seeds',
+        'ランダム用',
+        '随机种子'),
+    "sauv_hasard_long": trois(
+        'I use this set with random seeds',
+        'このセットをランダムシードで使う',
+        '此存档组用于随机种子'),
+    "sauv_creer": trois(
+        'Create the set',
+        'セットを作成',
+        '创建存档组'),
+    "sauv_nuage": trois(
+        'After a switch, Steam may say that its cloud saves are different. Choose the files on this computer (local files).',
+        '切り替え後、Steamがクラウドのセーブと違うと表示することがあります。このコンピューターのファイル（ローカル）を選んでください。',
+        '切换后，Steam 可能提示云存档不一致。请选择此电脑上的文件（本地文件）。'),
+    "sauv_copies": trois(
+        'Backups',
+        'バックアップ',
+        '备份'),
+    "sauv_copies_court": trois(
+        'Also made automatically before every switch, restore and new seed. The {n} newest automatic ones are kept; yours stay until you delete them.',
+        '切り替え、復元、新しいシードの前にも自動で作成されます。自動バックアップは新しい{n}個を保管し、手動のものは削除するまで残ります。',
+        '每次切换、恢复和安装新种子之前也会自动备份。自动备份保留最新的 {n} 个；手动备份会一直保留，直到你删除。'),
+    "sauv_normale": trois(
+        'My normal game',
+        '通常プレイ',
+        '我的普通游戏'),
+    "sauv_pris": trois(
+        '{n} of 8 slots used',
+        '8個中{n}個のスロットを使用',
+        '已使用 {n}/8 个存档位'),
+    "sauv_vide": trois(
+        'Empty',
+        '空',
+        '空'),
+    "sauv_inconnu": trois(
+        'Slots unknown',
+        'スロット数不明',
+        '存档位未知'),
+    "sauv_derniere": trois(
+        'last saved {date}',
+        '最終セーブ {date}',
+        '上次保存 {date}'),
+    "sauv_aucune": trois(
+        'No saves yet. The game creates them the first time you save.',
+        'セーブはまだありません。ゲームで初めてセーブすると作成されます。',
+        '还没有存档。首次在游戏中保存时会创建。'),
+    "sauv_introuvable": trois(
+        'Saves not available',
+        'セーブを利用できません',
+        '无法使用存档'),
+    "sauv_introuvable_aide": trois(
+        "The game's save folder was not found in Steam. Start the game once, then come back.",
+        'Steam内にゲームのセーブフォルダーが見つかりません。一度ゲームを起動してから戻ってください。',
+        '在 Steam 中找不到游戏的存档文件夹。请先启动一次游戏，然后再回来。'),
+    "sauv_en_service": trois(
+        'In use',
+        '使用中',
+        '使用中'),
+    "sauv_utiliser": trois(
+        'Use this set',
+        'このセットを使う',
+        '使用此组'),
+    "sauv_renommer": trois(
+        'Rename',
+        '名前を変更',
+        '重命名'),
+    "sauv_supprimer": trois(
+        'Delete the set',
+        'セットを削除',
+        '删除存档组'),
+    "sauv_supprimer_copie": trois(
+        'Delete the backup',
+        'バックアップを削除',
+        '删除备份'),
+    "sauv_pas_de_copie": trois(
+        'No backups yet.',
+        'バックアップはまだありません。',
+        '还没有备份。'),
+    "sauv_restaurer": trois(
+        'Restore',
+        '復元',
+        '恢复'),
+    "sauv_toutes": trois(
+        'Show all {n}',
+        '{n}個すべて表示',
+        '显示全部 {n} 个'),
+    "sauv_moins": trois(
+        'Show fewer',
+        '表示を減らす',
+        '收起'),
+    "sauv_raison_main": trois(
+        'made by you',
+        '手動',
+        '手动备份'),
+    "sauv_raison_seed": trois(
+        'before a new seed',
+        '新しいシードの前',
+        '安装新种子前'),
+    "sauv_raison_changement": trois(
+        'before switching',
+        '切り替え前',
+        '切换前'),
+    "sauv_raison_restauration": trois(
+        'before restoring',
+        '復元前',
+        '恢复前'),
+    "sauv_raison_suppression": trois(
+        'deleted set',
+        '削除したセット',
+        '已删除的组'),
+    "sauv_avis_jeu": trois(
+        'The game is running. Close it to back up, switch or restore.',
+        'ゲームが起動中です。バックアップ、切り替え、復元をするには終了してください。',
+        '游戏正在运行。请先关闭游戏，再进行备份、切换或恢复。'),
+    "sauv_avis_nuage": trois(
+        'Steam Cloud put your previous saves back into “{serie}”. Nothing is lost. To get the empty slots, turn off Steam Cloud for this game (Steam > right-click the game > Properties > General), then click the button.',
+        'Steamクラウドが以前のセーブを「{serie}」に戻しました。失われたものはありません。空のスロットを使うには、このゲームのSteamクラウドをオフにして（Steam > ゲームを右クリック > プロパティ > 一般）、ボタンを押してください。',
+        'Steam 云已将之前的存档恢复到“{serie}”。没有丢失任何内容。要使用空存档位，请关闭此游戏的 Steam 云（Steam > 右键点击游戏 > 属性 > 通用），然后点击按钮。'),
+    "sauv_avis_normale": trois(
+        "You're using “{serie}”, but a random seed is installed. Its items would be mixed into this game. Switch sets, or remove the seed on the Home page.",
+        '「{serie}」を使用中ですが、ランダムシードがインストールされています。このゲームにランダムなアイテムが混ざります。セットを切り替えるか、ホームでシードを削除してください。',
+        '你正在使用“{serie}”，但已安装随机种子，随机物品会混入此游戏。请切换存档组，或在主页移除种子。'),
+    "sauv_avis_hasard": trois(
+        "You're using “{serie}”, but no random seed is active. These games need their seed to continue properly.",
+        '「{serie}」を使用中ですが、有効なランダムシードがありません。正しく続けるには、そのゲームのシードが必要です。',
+        '你正在使用“{serie}”，但没有启用随机种子。这些游戏需要对应的种子才能正常继续。'),
+    "sauv_lancer_titre": trois(
+        "Set and seed don't match",
+        'セットとシードが一致しません',
+        '存档组与种子不匹配'),
+    "sauv_lancer": trois(
+        'Launch anyway',
+        'このまま起動',
+        '仍然启动'),
+    "sauv_voir": trois(
+        'Open Saves',
+        'セーブを開く',
+        '打开存档页'),
+    "sauv_utiliser_titre": trois(
+        'Use “{serie}”?',
+        '「{serie}」を使いますか？',
+        '使用“{serie}”？'),
+    "sauv_utiliser_texte": trois(
+        'The saves of “{active}” are put away safely, with a backup. You can switch back at any time.',
+        '「{active}」のセーブはバックアップとともに安全に保管されます。いつでも元に戻せます。',
+        '“{active}”的存档会连同备份一起妥善保存。你可以随时切换回来。'),
+    "sauv_restaurer_titre": trois(
+        'Restore the backup of {date}?',
+        '{date} のバックアップを復元しますか？',
+        '恢复 {date} 的备份？'),
+    "sauv_restaurer_texte": trois(
+        'It comes from “{serie}” and replaces the current saves of “{active}”. These are backed up first.',
+        '「{serie}」のバックアップで、「{active}」の現在のセーブを置き換えます。現在のセーブは先にバックアップされます。',
+        '此备份来自“{serie}”，将替换“{active}”的当前存档。当前存档会先备份。'),
+    "sauv_supprimer_titre": trois(
+        'Delete “{serie}”?',
+        '「{serie}」を削除しますか？',
+        '删除“{serie}”？'),
+    "sauv_supprimer_texte": trois(
+        'Its saves stay in the automatic backups for a while, but the oldest ones are removed over time.',
+        'セーブは自動バックアップにしばらく残りますが、古いものから順に削除されます。',
+        '其存档会在自动备份中保留一段时间，但最旧的备份会逐渐被删除。'),
+    "sauv_supprimer_copie_texte": trois(
+        'The backup of {date} will be gone for good.',
+        '{date} のバックアップは完全に削除されます。',
+        '{date} 的备份将被永久删除。'),
+    "sauv_nom_pris": trois(
+        'Another set already has this name.',
+        'この名前のセットは既にあります。',
+        '已有同名的存档组。'),
+    "sauv_nom_vide": trois(
+        'Give the set a name.',
+        'セットに名前を付けてください。',
+        '请为存档组命名。'),
+    "sauv_fait_copie": trois(
+        'Saves backed up',
+        'セーブをバックアップしました',
+        '存档已备份'),
+    "sauv_fait_creer": trois(
+        '“{serie}” created',
+        '「{serie}」を作成しました',
+        '已创建“{serie}”'),
+    "sauv_fait_utiliser": trois(
+        'The game now uses “{serie}”',
+        'ゲームは「{serie}」を使います',
+        '游戏现在使用“{serie}”'),
+    "sauv_fait_restaurer": trois(
+        'Backup restored',
+        'バックアップを復元しました',
+        '备份已恢复'),
+    "sauv_fait_supprimer": trois(
+        '“{serie}” deleted',
+        '「{serie}」を削除しました',
+        '已删除“{serie}”'),
+    "sauv_fait_supprimer_copie": trois(
+        'Backup deleted',
+        'バックアップを削除しました',
+        '备份已删除'),
+    "sauv_echec_seed": trois(
+        'Your saves could not be backed up before this seed. The seed does not change them, but have a look at the Saves page.',
+        'このシードの前にセーブをバックアップできませんでした。シードはセーブを変更しませんが、セーブページを確認してください。',
+        '安装此种子前未能备份存档。种子不会更改存档，但请查看存档页。'),
+    "sauv_err_jeu": trois(
+        'Close the game first.',
+        '先にゲームを終了してください。',
+        '请先关闭游戏。'),
+    "sauv_err_copie": trois(
+        'The copy failed (disk full or protected?). Your current saves were not changed.',
+        'コピーに失敗しました（空き容量不足または書き込み禁止？）。現在のセーブは変更されていません。',
+        '复制失败（磁盘已满或受保护？）。当前存档未更改。'),
+    "sauv_err_lecture": trois(
+        "The game's save file cannot be read.",
+        'ゲームのセーブファイルを読み込めません。',
+        '无法读取游戏的存档文件。'),
+    "sauv_err_abimee": trois(
+        'This file is damaged or missing, so it was not used. Your current saves were not changed.',
+        'このファイルは破損しているか見つからないため、使用しませんでした。現在のセーブは変更されていません。',
+        '此文件已损坏或丢失，因此未使用。当前存档未更改。'),
+    "sauv_err_index": trois(
+        'The list of sets and backups cannot be read. Nothing was changed. The files are still in the backup folder.',
+        'セットとバックアップの一覧を読み込めません。何も変更していません。ファイルはバックアップフォルダーに残っています。',
+        '无法读取存档组和备份列表。未做任何更改，文件仍在备份文件夹中。'),
+    "sauv_err_absente": trois(
+        'This set or backup no longer exists.',
+        'このセットまたはバックアップはもうありません。',
+        '此存档组或备份已不存在。'),
+    "sauv_err_active": trois(
+        'The set in use cannot be deleted.',
+        '使用中のセットは削除できません。',
+        '无法删除正在使用的存档组。'),
+    "sauv_note_vierge": trois(
+        '8 free slots, probably without your unlocked extras. The app kept an empty save file made by your game, so Steam Cloud can stay on.',
+        '空きスロットが8個あります。解放した特典はおそらく引き継がれません。ゲームが作成した空のセーブファイルを保管しているため、Steamクラウドはオンのままで構いません。',
+        '有 8 个空存档位，很可能没有已解锁的奖励。应用已保留游戏创建的空存档文件，因此可以保持 Steam 云开启。'),
+    "sauv_avis_vide": trois(
+        '“{serie}” is empty. Before you launch the game, turn off Steam Cloud for it (Steam > right-click the game > Properties > General), or Steam puts your previous saves back. Start the game, save once and close it. You can then turn Steam Cloud on again.',
+        '「{serie}」は空です。ゲームを起動する前に、このゲームのSteamクラウドをオフにしてください（Steam > ゲームを右クリック > プロパティ > 一般）。オンのままだと、Steamが以前のセーブを戻します。ゲームを起動し、一度セーブして終了したら、Steamクラウドをオンに戻せます。',
+        '“{serie}”是空的。启动游戏前，请关闭此游戏的 Steam 云（Steam > 右键点击游戏 > 属性 > 通用），否则 Steam 会恢复之前的存档。启动游戏，保存一次后关闭，然后即可重新开启 Steam 云。'),
+    "sauv_revider": trois(
+        'Empty this set again',
+        'このセットをもう一度空にする',
+        '重新清空此组'),
+    "sauv_fait_revider": trois(
+        'Emptied again. The previous saves were backed up',
+        'もう一度空にしました。以前のセーブはバックアップ済みです',
+        '已重新清空，之前的存档已备份'),
+    "sauv_non_teste": trois(
+        'New page, not tested in the real game yet. Keep a backup before you try the sets.',
+        '新しいページです。実際のゲームではまだテストされていません。セットを試す前にバックアップを作成してください。',
+        '新页面，尚未在实际游戏中测试。试用存档组之前请先备份。'),
+    "sauv_nuage_titre": trois(
+        'Fix a Steam Cloud problem',
+        'Steamクラウドの問題を解決',
+        '解决 Steam 云问题'),
+    "sauv_nuage_vide": trois(
+        'If your old saves come back in an empty set',
+        '空のセットに以前のセーブが戻ってしまう場合',
+        '如果旧存档又出现在空存档组中'),
+    "sauv_nuage_1": trois(
+        'In Steam, right-click the game > Properties > General, and turn off Steam Cloud.',
+        'Steamでゲームを右クリック > プロパティ > 一般を開き、Steamクラウドをオフにします。',
+        '在 Steam 中右键点击游戏 > 属性 > 通用，关闭 Steam 云。'),
+    "sauv_nuage_2": trois(
+        'On this page, use the empty set. If your old saves are already in it, click “Empty this set again” at the top.',
+        'このページで空のセットを使用します。すでに以前のセーブが入っている場合は、上部の「このセットをもう一度空にする」を押します。',
+        '在本页使用空存档组。如果其中已有旧存档，请点击顶部的“重新清空此组”。'),
+    "sauv_nuage_3": trois(
+        'Launch the game, save once and close it.',
+        'ゲームを起動し、一度セーブして終了します。',
+        '启动游戏，保存一次，然后关闭。'),
+    "sauv_nuage_4": trois(
+        'Come back here: the set should show 1 of 8 slots used.',
+        'このページに戻ります。セットのスロット使用数が8個中1個になっていれば成功です。',
+        '回到本页：该组应显示 8 个存档位中已使用 1 个。'),
+    "sauv_nuage_5": trois(
+        'Switch to the set whose saves you want in the cloud, then turn Steam Cloud on again. If Steam asks, choose the files on this computer.',
+        'クラウドに保存したいセットに切り替えてから、Steamクラウドをオンに戻します。Steamに聞かれたら、このコンピューターのファイルを選んでください。',
+        '切换到你想保存在云端的存档组，然后重新开启 Steam 云。如果 Steam 询问，请选择此电脑上的文件。'),
+    "credits_original": trois(
+        'Original project',
+        '元のプロジェクト',
+        '原项目'),
+    "credits_equipe": trois(
+        'Who makes it',
+        '制作',
+        '制作人员'),
+    "info_rehdsm": trois(
+        "RE HD Save Manager (wwlckr): the layout of the game's save file, used by the Saves page.",
+        'RE HD Save Manager（wwlckr）：セーブページで使っている、ゲームのセーブファイルの構造。',
+        'RE HD Save Manager（wwlckr）：存档页所用的游戏存档文件结构。'),
+    "info_icones": trois(
+        "Lucide and JetBrains Mono: the app's icons, and the font of its titles and numbers.",
+        'Lucide と JetBrains Mono：アプリのアイコンと、見出しと数字のフォント。',
+        'Lucide 和 JetBrains Mono：应用的图标，以及标题和数字的字体。'),
     "langue": ("Langue", "Language", "言語", "Idioma", "Idioma", "Язык", "语言", "Sprache", "Lingua"),
 }
 
