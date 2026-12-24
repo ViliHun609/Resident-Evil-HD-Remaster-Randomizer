@@ -32,12 +32,15 @@ DEPOT = SORTIE / "depot"
 # source (dans ce dossier)  ->  destination (dans le dépôt)
 FICHIERS = {
     "README.md": "README.md",
+    "TODO.md": "TODO.md",
     "LICENSE": "LICENSE",
     ".gitignore": ".gitignore",
     "install.sh": "install.sh",                           # installation sous Linux
     # les lisez-moi mis dans les archives
     "docs/LISEZ-MOI_windows.txt": "docs/LISEZ-MOI_windows.txt",
     "docs/LISEZ-MOI_linux.txt": "docs/LISEZ-MOI_linux.txt",
+    "docs/archipelago.md": "docs/archipelago.md",
+    "docs/developers.md": "docs/developers.md",
     "docs/README_windows.txt": "docs/README_windows.txt",
     "docs/README_linux.txt": "docs/README_linux.txt",
     "docs/LISEZ-MOI_deck.txt": "docs/LISEZ-MOI_deck.txt",
@@ -109,11 +112,11 @@ FICHIERS = {
     "Randomizer/noms_jeu.py": "Randomizer/noms_jeu.py",
     "images/progression_en.svg": "images/progression_en.svg",
     "images/appli_accueil_en.png": "images/appli_accueil_en.png",
-    "images/appli_cles_en.png": "images/appli_cles_en.png",
     "images/appli_chaos_en.png": "images/appli_chaos_en.png",
     "images/appli_generer_en.png": "images/appli_generer_en.png",
     "images/appli_spoiler_en.png": "images/appli_spoiler_en.png",
-    "images/appli_indices_en.png": "images/appli_indices_en.png",
+    "images/appli_objets_en.png": "images/appli_objets_en.png",
+    "images/appli_ma_seed.gif": "images/appli_ma_seed.gif",
     "images/appli_qualite_en.png": "images/appli_qualite_en.png",
     "images/appli_archipelago_en.png": "images/appli_archipelago_en.png",
     "images/appli_archipelago_jeu_en.png": "images/appli_archipelago_jeu_en.png",

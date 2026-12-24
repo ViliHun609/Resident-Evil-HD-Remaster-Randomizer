@@ -1,13 +1,14 @@
 """Grande liste groupée, dessinée sur une seule toile : seules les lignes visibles existent. Des centaines de lignes avec
 cases et boutons restent fluides (un widget par case en ferait plus de mille).
 Animé : les groupes se déplient, les jauges avancent, les indices et les coches apparaissent en fondu. Un seul minuteur pour
-tous les mouvements, arrêté dès qu'il n'y en a plus."""
+tous les mouvements, arrêté dès qu'il n'y en a plus.
+Un groupe qui se déplie n'est dessiné qu'une fois : ensuite, ce qui le suit est seulement déplacé."""
 import math
 import time
 from bisect import bisect_right
 from tkinter import font as tkfont
 
-from .animations import IMAGE
+from .animations import IMAGE, attente
 from .theme import C, melange
 from .widgets import Defilable, image_case
 
@@ -29,12 +30,15 @@ class Liste(Defilable):
         self.lignes, self.hauts, self.zones = [], [0], []
         self.valeurs, self.mouvements, self.tourne = {}, {}, False     # animations : clé -> valeur, clé -> trajet
         self.pli = self.apres = None               # groupe qui se déplie ou se replie : (clé, début, fin) de ses lignes
+        self.bas_pli = 0                           # bas de la partie visible au début de ce mouvement
+        self.suite = None                          # ce qui glisse : (retrait dessiné, 1re zone, flèche, y de la flèche)
+        self.peint = None                          # partie dessinée : (haut min, haut max, largeur, hauteur)
         self.vide, self.survol, self.polices, self.largeurs = "", None, {}, {}
         self.toile.delete("all")                          # la toile sert à dessiner, pas à porter des widgets
         self.interieur.destroy()
-        self.toile.configure(takefocus=1, highlightthickness=1, highlightbackground=C["bord"], highlightcolor=C["bord"])
+        self.toile.configure(yscrollincrement=1, takefocus=1, highlightthickness=1, highlightbackground=C["bord"], highlightcolor=C["bord"])
         self.toile.bind("<Configure>", lambda _: self._mesurer())
-        self.au_defilement = [self._dessiner]
+        self.au_defilement = [self._defile]
         self.toile.bind("<Motion>", lambda e: self._survoler(e.x, e.y))
         self.toile.bind("<Leave>", lambda _: self._survoler(-1, -1))
         self.toile.bind("<ButtonRelease-1>", self._clic)
@@ -44,6 +48,8 @@ class Liste(Defilable):
     def remplir(self, lignes, vide="", garder=True, pli=None):
         """vide : texte affiché quand il n'y a aucune ligne. garder : reste au même endroit de la liste.
         pli : groupe que le joueur vient d'ouvrir ou de fermer, à animer."""
+        # recliqué en plein mouvement : on repart de là où il en est
+        depart = self.valeurs.get(("pli", pli)) if self.pli and self.pli[0] == pli else None
         self._finir_pli()
         avant, self.vide = self.lignes, vide
         if garder:
@@ -58,8 +64,9 @@ class Liste(Defilable):
                 self.lignes, self.apres = avant, lignes
                 next(l for l in avant if l.get("groupe") == pli)["ouvert"] = False
             self.pli = (pli, *self._bornes(self.lignes, pli))
-            self.valeurs[("pli", pli)] = 0.0 if ouvre else 1.0
-            self._vers(("pli", pli), 1.0 if ouvre else 0.0, 190)
+            self.bas_pli = self.toile.canvasy(0) + self.toile.winfo_height()
+            self.valeurs[("pli", pli)] = depart if depart is not None else 0.0 if ouvre else 1.0
+            self._vers(("pli", pli), 1.0 if ouvre else 0.0, 230)
         self._mesurer()
         if not garder:
             self.toile.yview_moveto(0)
@@ -94,7 +101,7 @@ class Liste(Defilable):
             return
         self.mouvements.pop(cle, None)
         if actuelle != but:
-            self.mouvements[cle] = (time.perf_counter(), actuelle, but, duree)
+            self.mouvements[cle] = (None, actuelle, but, duree)
             if not self.tourne:
                 self.tourne = True
                 self.after(IMAGE, self._image)
@@ -104,20 +111,26 @@ class Liste(Defilable):
             return
         maintenant = time.perf_counter()
         for cle, (debut, depart, but, duree) in list(self.mouvements.items()):
+            if debut is None:                      # le départ compte à partir de la première image, déjà dessinée
+                debut = maintenant - IMAGE / 1000
+                self.mouvements[cle] = (debut, depart, but, duree)
             t = min((maintenant - debut) * 1000 / duree, 1)
-            self.valeurs[cle] = depart + (but - depart) * (1 - (1 - t) ** 3)       # ralentit à l'arrivée
+            # un pli démarre et s'arrête en douceur (il parcourt beaucoup de pixels) ; le reste ralentit à l'arrivée
+            self.valeurs[cle] = depart + (but - depart) * (t * t * (3 - 2 * t) if cle[0] == "pli" else 1 - (1 - t) ** 3)
             if t >= 1:
                 self.valeurs[cle] = but
                 del self.mouvements[cle]
         if self.pli and ("pli", self.pli[0]) not in self.mouvements:
             self._finir_pli()
             self._mesurer()
+        elif self.pli and self.suite and len(self.mouvements) == 1:
+            self._glisser()
         else:
+            self._dessiner()
             if self.pli:
                 self._etendue()
-            self._dessiner()
         if self.mouvements:
-            self.after(IMAGE, self._image)
+            self.after(attente(maintenant), self._image)
         else:
             self.tourne = False
 
@@ -127,14 +140,47 @@ class Liste(Defilable):
             self.valeurs.pop(("pli", self.pli[0]), None)
             if self.apres is not None:
                 self.lignes = self.apres
-            self.pli = self.apres = None
+            self.pli = self.apres = self.suite = None
 
     def _retrait(self):
-        """Hauteur encore cachée du groupe en mouvement."""
+        """Hauteur encore cachée du groupe en mouvement. Il ne parcourt que ce qu'on voit : un groupe de 40 lignes
+        glisserait sinon de 600 pixels par image."""
         if not self.pli:
             return 0
         cle, debut, fin = self.pli
-        return round((self.hauts[fin] - self.hauts[debut]) * (1 - self.valeurs[("pli", cle)]))
+        entier = self.hauts[fin] - self.hauts[debut]
+        visible = min(entier, max(self.bas_pli - self.hauts[debut], 0))
+        return round(entier - visible * self.valeurs[("pli", cle)])
+
+    def _glisser(self):
+        """Image suivante d'un pli : déplace ce qui suit le groupe et tourne la flèche, sans rien redessiner."""
+        ancien, premiere, fleche, y = self.suite
+        retrait = self._retrait()
+        if retrait != ancien:
+            self.toile.move("suite", 0, ancien - retrait)
+            self.zones[premiere:] = [(x0, y0 + ancien - retrait, x1, y1 + ancien - retrait, *z)
+                                     for x0, y0, x1, y1, *z in self.zones[premiere:]]
+        self.toile.coords(fleche, *self._fleche(y, self.valeurs[("pli", self.pli[0])]))
+        self.suite = (retrait, premiere, fleche, y)
+        self._etendue()
+
+    def _defile(self):
+        """La toile a défilé (ou sa hauteur a changé) : rien à refaire si cette partie est déjà dessinée."""
+        t = self.toile
+        if not (self.peint and self.peint[0] <= t.canvasy(0) <= self.peint[1]
+                and self.peint[2:] == (t.winfo_width(), t.winfo_height())):
+            self._dessiner()
+
+    def _barre(self, debut, fin):
+        super()._barre(debut, fin)
+        if self.pli:                               # la barre change de taille en douceur, elle aussi
+            cle, a, b = self.pli
+            total = max(self.hauts[-1] - (self.hauts[b] - self.hauts[a]) * (1 - self.valeurs[("pli", cle)]), 1)
+            haut = self.toile.canvasy(0)
+            self.barre.set(max(haut / total, 0), min((haut + self.toile.winfo_height()) / total, 1))
+
+    def defiler(self, pas):
+        super().defiler(pas * 20)                  # crans d'un pixel, pour qu'un pli en bas de liste ne saute pas
 
     def _etendue(self):
         self.toile.configure(scrollregion=(0, 0, self.toile.winfo_width(), max(self.hauts[-1] - self._retrait(), 1)))
@@ -157,14 +203,14 @@ class Liste(Defilable):
             if "groupe" not in l:
                 l["double"] = self.etroite or self._deborde(l, largeur)
             self.hauts.append(self.hauts[-1] + round(self.pas * (2.3 if "groupe" in l else 2.9 if l["double"] else 1.9)))
-        self._etendue()
         self._dessiner()
+        self._etendue()
 
-    def _long(self, texte, gras):
-        """Largeur d'un texte, mesurée une seule fois (la même liste est refaite à chaque lettre d'une recherche)."""
-        cle = (texte, gras)
+    def _long(self, texte, gras, taille=10):
+        """Largeur d'un texte, mesurée une seule fois : c'était la moitié du temps de chaque image."""
+        cle = (texte, gras, taille)
         if cle not in self.largeurs:
-            self.largeurs[cle] = self._police(10, gras).measure(texte)
+            self.largeurs[cle] = self._police(taille, gras).measure(texte)
         return self.largeurs[cle]
 
     def _deborde(self, l, largeur):
@@ -172,24 +218,26 @@ class Liste(Defilable):
         debut = self.pas * (2 + (1 if l.get("point") else 0) + (1.4 if l.get("coche") is not None else 0))
         base = largeur - debut
         fins = [c[0] for c in l["colonnes"][1:]] + [1]
-        bouton = self._police(9, True).measure(l["bouton"]) + self.pas * 1.5 if l.get("bouton") else 0
+        bouton = self._long(l["bouton"], True, 9) + self.pas * 1.5 if l.get("bouton") else 0
         return any(c[1] and self._long(c[1], c[3]) > base * (fin - c[0]) - (bouton if fin == 1 else self.pas * .7)
                    for c, fin in zip(l["colonnes"], fins))
 
-    def _couper(self, texte, police, place):
+    def _couper(self, texte, gras, place, taille=10):
         """Texte raccourci avec « … » s'il dépasse la place."""
-        if police.measure(texte) <= place:
+        if self._long(texte, gras, taille) <= place:
             return texte
         a, b = 0, len(texte)
         while a < b:
             m = (a + b + 1) // 2
-            a, b = (m, b) if police.measure(texte[:m] + "…") <= place else (a, m - 1)
+            a, b = (m, b) if self._long(texte[:m] + "…", gras, taille) <= place else (a, m - 1)
         return texte[:a].rstrip() + "…" if a else ""
 
     # ------------------------------------------------------------------ dessin
     def _dessiner(self):
         t, largeur = self.toile, self.toile.winfo_width()
         t.delete("all")
+        self.suite = None
+        self.peint = (t.canvasy(0), t.canvasy(0), largeur, t.winfo_height())
         self.zones = []                                   # (x0, y0, x1, y1, action, clé) des parties cliquables
         if largeur <= 1:
             return
@@ -202,10 +250,23 @@ class Liste(Defilable):
             return
         # groupe en mouvement : ses lignes ne bougent pas, ce qui suit glisse par-dessus et les découvre (ou les couvre)
         fin, retrait = self.pli[2], self._retrait()
-        coupe = self.hauts[fin] - retrait
-        self._tranche(0, fin, 0, haut, min(bas, coupe), largeur)
-        t.create_rectangle(0, coupe, largeur, max(bas, coupe), width=0, fill=C["panneau"])
-        self._tranche(fin, len(self.lignes), retrait, haut, bas, largeur)
+        coupe, reste = self.hauts[fin] - retrait, self.hauts[fin] - self.hauts[self.pli[1]] - retrait
+        # dessiné une fois pour tout le mouvement (_glisser) : avec les lignes qui apparaîtront en chemin, et celles du
+        # dessus si la liste devient trop courte pour rester où elle est
+        haut = max(0, min(haut, self.hauts[-1] - retrait - reste - t.winfo_height()))
+        self.peint = (haut, *self.peint[1:])
+        self._tranche(0, fin, 0, haut, bas, largeur)
+        premiere = len(self.zones)
+        voile = t.create_rectangle(0, coupe, largeur, max(bas, coupe) + reste + t.winfo_height(), width=0,
+                                   fill=C["panneau"])
+        self._tranche(fin, len(self.lignes), retrait, haut, bas + reste, largeur)
+        for i in t.find_all():
+            if i >= voile:
+                t.addtag_withtag("suite", i)
+        fleche = t.find_withtag("fleche_pli")
+        if fleche:                                                  # sinon le titre est hors de vue
+            y = (self.hauts[self.pli[1] - 1] + self.hauts[self.pli[1]]) // 2
+            self.suite = (retrait, premiere, fleche[0], y)
 
     def _tranche(self, debut, fin, retrait, haut, bas, largeur):
         """Dessine les lignes debut à fin visibles entre haut et bas, remontées de retrait pixels."""
@@ -216,30 +277,32 @@ class Liste(Defilable):
                                                              largeur)
             i += 1
 
+    def _fleche(self, y, tourne):
+        """Points de la flèche d'un groupe, qui pivote avec lui : 0 replié, 1 ouvert."""
+        r, x, c, s = self.pas * .26, self.pas * 1.25, math.cos(tourne * math.pi / 2), math.sin(tourne * math.pi / 2)
+        return [v for a, b in ((-r * .5, -r), (r * .5, 0), (-r * .5, r)) for v in (x + a * c - b * s, y + a * s + b * c)]
+
     def _groupe(self, l, y0, y1, largeur):
         t, y, p = self.toile, (y0 + y1) // 2, self.pas
         cle = ("groupe", l["groupe"])
         t.create_rectangle(0, y0, largeur, y1, width=0, fill=C["survol"] if self.survol == cle else C["carte"])
         t.create_line(0, y1 - 1, largeur, y1 - 1, fill=C["bord"])
         tourne = self.valeurs.get(("pli", l["groupe"]), float(l["ouvert"]))
-        r = p * .26                                                 # flèche dessinée, qui pivote avec le groupe
-        cx, cy, c, s = p * 1.25, y, math.cos(tourne * math.pi / 2), math.sin(tourne * math.pi / 2)
-        t.create_line(*(v for a, b in ((-r * .5, -r), (r * .5, 0), (-r * .5, r))
-                        for v in (cx + a * c - b * s, cy + a * s + b * c)), width=max(2, p // 9), fill=C["doux"],
-                      capstyle="round", joinstyle="round")
+        t.create_line(*self._fleche(y, tourne), width=max(2, p // 9), fill=C["doux"], capstyle="round", joinstyle="round",
+                      tags="fleche_pli" if self.pli and self.pli[0] == l["groupe"] else ())
         x = largeur - p
         if l.get("info"):
             t.create_text(x, y, text=l["info"], font=self._police(9), fill=C["doux"], anchor="e")
-            x -= self._police(9).measure(l["info"]) + p
+            x -= self._long(l["info"], False, 9) + p
         if l.get("part") is not None:                              # jauge : toute la place libre, dans des limites
-            long = min(p * 9, x - p * 3 - self._police(11, True).measure(l["titre"]))
+            long = min(p * 9, x - p * 3 - self._long(l["titre"], True, 11))
             if long >= p * 2:
                 part = self.valeurs.get(("part", l["groupe"]), l["part"])
                 for fin, couleur in ((1, C["bord"]), (part, C["ok"])):
                     if fin * long >= 1:
                         t.create_line(x - long, y, x - long + long * fin, y, width=max(4, p // 5), fill=couleur)
                 x -= long + p
-        t.create_text(p * 2, y, text=self._couper(l["titre"], self._police(11, True), x - p * 2),
+        t.create_text(p * 2, y, text=self._couper(l["titre"], True, x - p * 2, 11),
                       font=self._police(11, True), fill=l.get("couleur", C["texte"]), anchor="w")
         self.zones.append((0, y0, largeur, y1, *cle))
 
@@ -263,7 +326,7 @@ class Liste(Defilable):
         droite = largeur - p
         if l.get("bouton"):
             police = self._police(9, True)
-            gauche = droite - police.measure(l["bouton"]) - p
+            gauche = droite - self._long(l["bouton"], True, 9) - p
             sur = self.survol == ("bouton", cle)
             t.create_rectangle(gauche, milieu - p * .72, droite, milieu + p * .72, width=1,
                                outline=C["discret"] if sur else C["bord"], fill=C["survol"] if sur else fond)
@@ -291,10 +354,9 @@ class Liste(Defilable):
     def _texte(self, x, y, colonne, droite, teinte):
         """Écrit une colonne ; renvoie où elle finit."""
         _, texte, couleur, gras = colonne
-        police = self._police(10, gras)
-        texte = self._couper(texte, police, max(droite - x, 0))
-        self.toile.create_text(x, y, text=texte, font=police, fill=teinte(couleur), anchor="w")
-        return x + police.measure(texte)
+        texte = self._couper(texte, gras, max(droite - x, 0))
+        self.toile.create_text(x, y, text=texte, font=self._police(10, gras), fill=teinte(couleur), anchor="w")
+        return x + self._long(texte, gras)
 
     # ------------------------------------------------------------------ souris
     def _sous(self, x, y):

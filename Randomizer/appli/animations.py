@@ -8,7 +8,12 @@ from tkinter import font as tkfont
 from .theme import C, melange
 from .widgets import EtiquetteIcone
 
-IMAGE = 12                                   # ms entre deux images
+IMAGE = 8                                    # ms entre deux images (environ 120 par seconde)
+
+
+def attente(debut):
+    """ms à attendre avant l'image suivante, le temps de dessin déjà pris compris (2 au moins : Tk affiche à ce moment)."""
+    return max(2, round(IMAGE - (time.perf_counter() - debut) * 1000))
 
 
 def animer(widget, duree, dessiner, fin=None):
@@ -18,10 +23,11 @@ def animer(widget, duree, dessiner, fin=None):
     def image():
         if not widget.winfo_exists():
             return
-        t = min((time.perf_counter() - debut) * 1000 / duree, 1)
+        ici = time.perf_counter()
+        t = min((ici - debut) * 1000 / duree, 1)
         dessiner(1 - (1 - t) ** 3)
         if t < 1:
-            widget.after(IMAGE, image)
+            widget.after(attente(ici), image)
         elif fin:
             fin()
     image()
@@ -267,4 +273,4 @@ class ChampRecherche(tk.Frame):
         self.barre.configure(bg=couleur)
         self.barre.place(x=round(gauche), y=round((ligne - haut) / 2), width=max(2, round(droite - gauche) + 2),
                          height=round(haut))
-        self.after(IMAGE if elan or not arrive else 33, self._image)
+        self.after(attente(t) if elan or not arrive else 33, self._image)
