@@ -29,7 +29,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-DEPOT = "Michiy0/Resident-Evil-HD-Remaster-Randomizer"
+DEPOT = "ViliHun609/Resident-Evil-HD-Remaster-Randomizer"      # ce fork (Linux Edition), pas le projet d'origine
 API = f"https://api.github.com/repos/{DEPOT}/releases?per_page=20"
 AGENT = "ResidentEvilHDRemasterRandomizer-maj"
 SOUS_WINDOWS = sys.platform == "win32"

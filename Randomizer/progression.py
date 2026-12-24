@@ -8,9 +8,8 @@ Calcul, à partir du tableur :
     Les pièces visitées en partie déjà commencée sont montrées en plus pâle (relevé incomplet).
   - armes bonus (onglet « Bonus ») : lignes dont l'ID objet est connu, sur toutes les lignes.
 
-Produit images/progression.svg (français) et images/progression_en.svg (anglais), et remplace les sections
-du README comprises entre <!-- progression:debut --> et <!-- progression:fin --> (partie française) et entre
-<!-- progression-en:debut --> et <!-- progression-en:fin --> (partie anglaise).
+Produit images/progression_en.svg et remplace la section du README comprise entre <!-- progression-en:debut -->
+et <!-- progression-en:fin --> (README en anglais seulement dans ce fork).
 
     python Randomizer\progression.py            (appelé aussi par preparer_publication.py)
 """
@@ -27,24 +26,10 @@ RACINE = Path(__file__).resolve().parent.parent
 PERSONNAGES = ("Chris", "Jill")
 # Real Survival : reporté en fin de projet (Jojo, 06/12/2026), pas de barres pour l'instant
 DIFFICULTES = ("Très facile", "Facile", "Normal", "Difficile")
-BALISES = {"fr": ("<!-- progression:debut -->", "<!-- progression:fin -->"),
-           "en": ("<!-- progression-en:debut -->", "<!-- progression-en:fin -->")}
+BALISES = {"en": ("<!-- progression-en:debut -->", "<!-- progression-en:fin -->")}
 
 # textes du graphique et du tableau, par langue
 TEXTES = {
-    "fr": {
-        "titre": "Avancement des relevés",
-        "sous_titre": "Pièces relevées en nouvelle partie, sur {n} pièces · mis à jour le {date}",
-        "complete": "complète", "commencee": "partie commencée",
-        "visitees": "+{n} visitées", "objets": "{n} objets",
-        "bonus": "Armes bonus", "identifiees": "identifiées", "a_completer": "liste à compléter",
-        "pct": "{p} %",
-        "difficultes": dict(zip(DIFFICULTES, DIFFICULTES)),
-        "detail": "Détail (texte)",
-        "entete": "| Personnage | Difficulté | Pièces complètes | Visitées (partie commencée) | Objets relevés |",
-        "pied": "Armes bonus : {bonus}. Mis à jour le {date}.",
-        "date": "%d/%m/%Y",
-    },
     "en": {
         "titre": "Survey progress",
         "sous_titre": "Rooms surveyed in a new game, out of {n} rooms · updated {date}",
@@ -97,7 +82,7 @@ def calculer(fichier):
     }
 
 
-def dessiner_svg(res, date, langue="fr"):
+def dessiner_svg(res, date, langue="en"):
     tx = TEXTES[langue]
     largeur, x_label, x_barre, l_barre, x_texte = 800, 28, 200, 300, 520
     haut_ligne, y0 = 30, 92
@@ -163,7 +148,7 @@ def dessiner_svg(res, date, langue="fr"):
     return "\n".join(o) + "\n"
 
 
-def bloc_readme(res, date, chemin_image, langue="fr"):
+def bloc_readme(res, date, chemin_image, langue="en"):
     tx = TEXTES[langue]
     debut, fin = BALISES[langue]
     t = res["total_pieces"]
@@ -183,9 +168,8 @@ def bloc_readme(res, date, chemin_image, langue="fr"):
 
 
 def mettre_a_jour(fichier, readmes, image):
-    """image : le graphique français ; l'anglais est écrit à côté, avec le suffixe _en (progression_en.svg).
-    readmes : un ou plusieurs README ; chaque langue va dans celui qui contient ses balises (depuis le 22/11/2026 :
-    README.md en anglais, docs/README.fr.md en français). Le lien vers l'image est relatif à chaque README."""
+    """image : le graphique à écrire. readmes : un ou plusieurs README ; la section va dans celui qui contient ses
+    balises. Le lien vers l'image est relatif à chaque README."""
     if isinstance(readmes, (str, Path)):
         readmes = [readmes]
     res = calculer(fichier)
@@ -196,21 +180,19 @@ def mettre_a_jour(fichier, readmes, image):
         brut = readme.read_bytes()
         crlf = b"\r\n" in brut
         texte = brut.decode("utf-8").replace("\r\n", "\n")
-        for langue in ("fr", "en"):
-            suffixe = "" if langue == "fr" else "_" + langue
+        for langue in TEXTES:
             date = maintenant.strftime(TEXTES[langue]["date"])
-            fichier_image = image.with_name(image.stem + suffixe + image.suffix)
-            fichier_image.write_text(dessiner_svg(res, date, langue), encoding="utf-8", newline="\n")
+            image.write_text(dessiner_svg(res, date, langue), encoding="utf-8", newline="\n")
             debut, fin = BALISES[langue]
             motif = re.compile(re.escape(debut) + r".*?" + re.escape(fin), re.S)
             if not motif.search(texte):
                 continue
             trouvees.add(langue)
-            chemin = Path(os.path.relpath(fichier_image, readme.parent)).as_posix()
+            chemin = Path(os.path.relpath(image, readme.parent)).as_posix()
             bloc = bloc_readme(res, date, chemin, langue)
             texte = motif.sub(lambda _: bloc, texte)
         readme.write_bytes((texte.replace("\n", "\r\n") if crlf else texte).encode("utf-8"))
-    for langue in ("fr", "en"):
+    for langue in TEXTES:
         if langue not in trouvees:
             raise SystemExit(f"Balises {BALISES[langue][0]} … absentes des README")
     return res
@@ -219,8 +201,8 @@ def mettre_a_jour(fichier, readmes, image):
 def main():
     ap = argparse.ArgumentParser(description="Met à jour les barres d'avancement du README")
     ap.add_argument("--fichier", default=str(RACINE / "donnees_randomizer_RE1.xlsx"))
-    ap.add_argument("--readme", nargs="+", default=[str(RACINE / "README.md"), str(RACINE / "docs" / "README.fr.md")])
-    ap.add_argument("--image", default=str(RACINE / "images" / "progression.svg"))
+    ap.add_argument("--readme", nargs="+", default=[str(RACINE / "README.md")])
+    ap.add_argument("--image", default=str(RACINE / "images" / "progression_en.svg"))
     args = ap.parse_args()
     res = mettre_a_jour(Path(args.fichier), args.readme, Path(args.image))
     for (p, d), s in res["scenarios"].items():
@@ -228,7 +210,7 @@ def main():
             print(f"{p} / {d} : {s['completes']}/{res['total_pieces']} complètes, +{s['visitees']} visitées, "
                   f"{s['objets']} objets")
     print(f"Armes bonus : {res['bonus_connus']}/{res['bonus_total']}")
-    print(f"Écrit : {args.image} (+ version _en) et les sections du README")
+    print(f"Écrit : {args.image} et la section du README")
 
 
 if __name__ == "__main__":

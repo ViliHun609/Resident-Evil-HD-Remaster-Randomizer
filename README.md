@@ -1,42 +1,56 @@
-# Resident Evil HD Remaster Randomizer (PC / Steam)
+# Resident Evil HD Remaster Randomizer – Linux Edition
 
-[![release](https://img.shields.io/github/v/release/Michiy0/Resident-Evil-HD-Remaster-Randomizer?label=release&color=2563eb)](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases/latest) [![License](https://img.shields.io/github/license/Michiy0/Resident-Evil-HD-Remaster-Randomizer?label=License&color=0a7bbb)](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/blob/main/LICENSE) ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20Steam%20Deck-0078d6) [![Game](https://img.shields.io/badge/Game-Resident%20Evil%20HD%20Remaster%20%28Steam%29-a01c1c)](https://store.steampowered.com/app/304240/) [![Archipelago](https://img.shields.io/badge/Archipelago-0.6.8%2B-8b5cf6)](https://archipelago.gg) ![Languages](https://img.shields.io/badge/Languages-9-2e8b57) [![Ko-fi](https://img.shields.io/badge/Ko--fi-Support-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/jojo_michiy0)
+![Platform](https://img.shields.io/badge/Platform-Linux%20%7C%20Steam%20Deck%20%7C%20Windows-1793d1) [![release](https://img.shields.io/github/v/release/ViliHun609/Resident-Evil-HD-Remaster-Randomizer?label=release&color=2563eb)](https://github.com/ViliHun609/Resident-Evil-HD-Remaster-Randomizer/releases) [![License](https://img.shields.io/badge/License-GPLv3-0a7bbb)](LICENSE) [![Game](https://img.shields.io/badge/Game-Resident%20Evil%20HD%20Remaster%20%28Steam%29-a01c1c)](https://store.steampowered.com/app/304240/) [![Archipelago](https://img.shields.io/badge/Archipelago-0.6.8%2B-8b5cf6)](https://archipelago.gg)
 
-🌐 **English** · [Français](docs/README.fr.md) · [Deutsch](docs/README.de.md) · [Español](docs/README.es.md) · [Italiano](docs/README.it.md) · [Português](docs/README.pt.md) · [Русский](docs/README.ru.md) · [日本語](docs/README.ja.md) · [中文](docs/README.zh.md)
+**A Linux-first fork of [Michiy0's randomizer](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer).** It shuffles the items, keys, weapons and
+enemies of Resident Evil HD Remaster (Steam), so every new game plays differently.
 
-**[⬇ Download the latest version](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases/latest)** ·
-[Report a problem](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues)
+| Platform | Status in this fork |
+|---|---|
+| **Linux desktop** | Main focus |
+| **Steam Deck** | Supported |
+| **Windows** | Second place: kept, but less tested. The [original project](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer) is the better choice |
 
-The randomizer **moves the game's items around**: ammo, herbs, ink ribbons… are no longer where you
-expect them, and every new game plays differently. The new item shows up directly on the floor and in the
-preview before pickup.
+The app runs natively on Linux. The game itself runs through Proton, Steam's tool for running Windows games.
 
-Each shuffle has a number, the **seed**. The same seed always gives exactly the same shuffle: share the
-number and a friend can play the same game as you, each on their own PC or Steam Deck, to compare times
-or strategies.
+**[Install on Linux](#install-on-linux)** · [Report a problem](https://github.com/ViliHun609/Resident-Evil-HD-Remaster-Randomizer/issues) · [What changed in this fork](#differences-from-the-original)
 
 > Unofficial **fan project**, not affiliated with Capcom. No game files are included: you need to own
 > [Resident Evil HD Remaster on Steam](https://store.steampowered.com/app/304240/).
 
-## In short
+This README is in English only. The original project's README, which describes the original version, also exists in:
+[Français](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/blob/main/docs/README.fr.md) · [Deutsch](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/blob/main/docs/README.de.md) · [Español](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/blob/main/docs/README.es.md) · [Italiano](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/blob/main/docs/README.it.md) · [Português](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/blob/main/docs/README.pt.md) · [Русский](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/blob/main/docs/README.ru.md) · [日本語](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/blob/main/docs/README.ja.md) · [中文](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/blob/main/docs/README.zh.md).
 
-- **Items change places**: ammo, herbs, ink ribbons, daggers… and, if you want, **keys and puzzle items**
-  too, with logic that keeps the game always completable.
-- **A simple app**: install the randomizer, choose your options, generate a seed, and you're ready. One
-  click brings back the original game.
-- **Nothing else to install**: a small DLL loads with the game and does the work. No game file is modified.
-- **Quality of Life**: door skip, borderless window, 90 / 120 FPS, hidden mouse cursor and the game's display
-  settings, built in; **skip the logos and the startup video** and **skip the new game introduction** (you start
-  in the dining room, ready to play, in a few seconds); plus **Launch the game** and **Add to Steam** buttons.
-- **Chris and Jill**: Chris in Very Easy, Easy and Normal, Jill in Very Easy, Easy and Normal, in a new game and in
-  *Once Again*; Expert for both in *Once Again* (the only way the game offers it).
-- **Windows and Steam Deck**: a Windows app, a native Linux app, and a **Steam Deck app** made for the controller
-  and Game mode.
-- **9 languages**: English, French, German, Italian, Japanese, Spanish, Portuguese, Russian and Chinese (system language
-  by default).
-- **Community project**: every player can help survey the game's items with the built-in survey mode.
-- **Archipelago (beta)**: play Resident Evil HD Remaster in an [Archipelago](https://archipelago.gg) multiworld,
-  with other players and other games (see [Archipelago](#archipelago-beta)).
+## Why this fork
+
+The original project works well, but it is built and released on Windows first. This fork turns that around. Its goals:
+
+- Linux is where changes are made and tested first.
+- Installing takes one script, on any common distro.
+- A lighter app, with a clearer interface that feels at home on a Linux desktop.
+
+These are goals: the work has just started. [Differences from the original](#differences-from-the-original) lists what
+is really done.
+
+## What it does
+
+Each shuffle has a number, the **seed**. The same seed with the same options always gives the same shuffle, so you can
+share the number and play the same game as a friend.
+
+- **Items change places**: ammo, herbs, ink ribbons, daggers… and, if you want, weapons, **keys and puzzle items**, with
+  logic that keeps the game completable. New items are visible on the floor before you pick them up.
+- **Random enemies** and **random doors** (both alpha; not in the Steam Deck app or Archipelago).
+- **Chris and Jill**: Very Easy, Easy and Normal in a new game and in *Once Again*; Expert in *Once Again* only.
+- **Chaos options**: bonus weapons, or risky choices such as "no logic", each with its risk explained.
+- **Hints and spoiler** pages, to find an item when you are stuck.
+- **Quality of Life**: door skip, borderless window, 90 / 120 FPS, hidden cursor, skipping the logos and the introduction.
+- **[Archipelago](#archipelago-beta) (beta)**: play in a multiworld with other players and other games.
+- **No game file is modified**: a small DLL loads with the game and changes things in memory. One click removes it.
+- **9 languages** in the app.
+
+**Required game version**: the current Steam `bhd.exe` (9,640,360 bytes, SHA-256
+`39B840663E4B1A6835C60CBD176E4EE6C21B9197FC2C2DD733F2A7C36A0B429A`). The app checks it; on any other
+version the randomizer stays inactive and the game is untouched.
 
 ## Screenshots
 
@@ -64,38 +78,113 @@ or strategies.
 </tr>
 </table>
 
-## Status: version 0.9.14.1
+## Install on Linux
 
-| Supported | Coming |
+You need a 64-bit Intel or AMD computer, and the game installed in Steam. Run these two commands as your normal user;
+they work in bash, zsh and fish:
+
+```sh
+curl -fLO https://raw.githubusercontent.com/ViliHun609/Resident-Evil-HD-Remaster-Randomizer/main/install.sh
+bash install.sh
+```
+
+The script downloads the newest release, checks it, and installs it in `~/.local/share/re-hd-randomizer-linux/` with an
+entry in your app menu.
+
+> **There is no release of this fork yet.** Until then, the script builds the app from source. That takes longer and needs
+> a few tools: it can install them for you on Arch, Debian, Ubuntu and Fedora based distros, and always asks first. On
+> other distros it lists what is missing.
+
+| To… | Run |
 |---|---|
-| **Chris, Very Easy, Easy and Normal** (whole game surveyed, laboratory included; Very Easy by Arver, Normal by Nefer); **Chris, Expert** (*Once Again* only, whole game surveyed by Nico); **Jill, Very Easy and Normal** (whole game surveyed by Nefer; keys logic adapted: lock pick, lighter, grenade launcher; empty V-JOLT bottles option, random or always before Plant 42); **Jill, Easy** (whole game surveyed by Arver); **Jill, Expert** (*Once Again* only, whole game surveyed by Nico). New game and *Once Again* | — |
-| 164 placed-item locations: ammo (handgun, shotgun and magnum), green, red and blue herbs, ink ribbons, daggers, flash grenades, self-defense gun, first aid sprays and boxes | — |
-| **Random keys** and **random puzzle items** options, **with logic**: the game always stays completable (a key never ends up behind the door it opens). Each key and puzzle item can be ticked or unticked; the 3 MO disks can be chosen one by one. Mansion, courtyard, residence and laboratory, including puzzles (tiger statue, dog collar, grave crests, fish tank, insecticide, slide filter, MO terminals, fuse, fuel capsule…) | The bee specimen and the hookless lure of the fish tank puzzle (the puzzle locks up if they are moved, so they stay in place) |
-| **Items visible on the ground**: the new item appears in the room and in the preview before pickup, including items dropped or revealed during the game (dog collar, grave crests), items obtained by examining something (fireplace emblem, fish hook) and items taken during a short scene (fuel capsule machine, Enrico's room); **random starting item box** option (also in *Once Again*); **Closet Key from the start** option | — |
-| **Random weapons** option, with a choice of which weapons to shuffle (handgun, shotgun, assault shotgun, magnum; grenade launcher with Jill) and a **guaranteed starting weapon** option (given in the inventory at the start, with its ammo; with Jill, it replaces the starting handgun); **random starting knife** option (you may start with no weapon!); real ground models for the knife (Jill's own knife with Jill), the unlimited Samurai Edge and the unlimited rocket launcher (with Chris and Jill) | The flamethrower as an ordinary weapon, random doors |
-| **Random enemies** (alpha, PC app on Windows and Linux): in about twenty rooms, the ordinary enemies are replaced. Choice of families, a frequency slider for each enemy, number of Tyrants and Lisa Trevors; bosses and enemies from scenes stay in place. The enemy files are extracted from your own game in one click | Steam Deck app, Archipelago |
-| **Fuel canteen**: random canteen (always findable) and canteen already filled (2 charges) | — |
-| **Chaos** tab, in two parts. **Fun**: **bonus weapons** (unlimited Samurai Edge and rocket launcher, each replacing a random item). **Dangerous**: **fuel capsule already full** (it explodes if you run, get hit or shoot!), important items in the greenhouse, **signal rockets anywhere**, **golden emblem shuffled**, **flamethrower shuffled** (Chris: have it on you before picking up the item in the boulder passage, the door closes behind you), **self-defense gun possible at the start** (with the guaranteed starting weapon, the one-bullet self-defense gun counts as a starting weapon: it can be drawn like any weapon, but never lands in place of the knife; if it is not drawn, it can be anywhere else, starting item box included), **One Dangerous Zombie (Forest)** (the bonus zombie covered in grenades: shoot him and it is instant game over; removed otherwise, even if you unlocked the bonus), **ending guaranteed only** (only the ending is checked: some keys or items may never be found) and **no logic** (pure chaos, the game is almost always blocked) | — |
-| **Hints** tab: where is each important item (area, then exact room) and does each room hide something, every hint hidden until you click it, with a search bar. **Spoiler** with a colour code by kind of item (keys, puzzle items, weapons, healing, ammo, ink ribbons), weapon ammo spelled out and the starting inventory | — |
-| **Quality of Life** tab: **door skip** (no door-opening animations), **borderless window**, **90 / 120 FPS** (borderless or windowed), **hidden mouse cursor**, **skip the logos and the startup video** (straight to the title screen), **skip the new game introduction** (Chris and Jill: no arrival video, no scenes in the main hall, no Barry scene; you start in the dining room, ready to play), and the game's display settings (resolution, refresh rate, vertical sync); **Launch the game** and **Add to Steam** buttons (non-Steam shortcut with its own artwork and, on Steam Deck, its own controls: right trackpad = mouse, left trackpad = scroll) | — |
-| Windows and **Steam Deck** (tested in game under Proton, SD card included); Linux. A **redesigned app** (0.9.10): sidebar, everything on one page, presets, fast start. **Steam Deck app**: full screen, made for the controller and Game mode, updates itself (see [Steam Deck app](#steam-deck-app)) | — |
-| **[Archipelago](#archipelago-beta)** (beta): Chris (Very Easy, Easy, Normal, Expert in *Once Again*) and Jill (Very Easy, Easy, Normal, Expert in *Once Again*); the world installs from the app (the app shows whether it is up to date), the `.yaml` uses the solo options, the client starts with the game; other players' items show the Archipelago logo and their real name, received items go to a remote item box; examined items (emblems, fish hook, jewels, golden emblem), insecticide and bonus weapons are shuffled too; players joining and leaving are announced in game; **DeathLink** with random death messages | Items given by scenes (such as Barry's grenade launcher) |
+| Update | `bash install.sh` again |
+| Build from source on purpose | `bash install.sh --source` |
+| Uninstall (your seeds and settings are kept) | `bash install.sh --uninstall` |
 
-**Required game version**: the current Steam `bhd.exe` (9,640,360 bytes, SHA-256
-`39B840663E4B1A6835C60CBD176E4EE6C21B9197FC2C2DD733F2A7C36A0B429A`). The app checks it; on any other
-version the randomizer stays inactive and the game is untouched.
+Before uninstalling, click **Uninstall the DLL** in the app and remove the launch option in Steam.
 
-## What's left to do
+**Not supported**: ARM computers, and distros without glibc (such as Alpine). NixOS does not work with this script.
 
-The randomizer is already playable, but a lot is still planned. Roughly in order:
+### First start
 
-1. **[Archipelago](#archipelago-beta)** (beta): a real game with several players, and the items given by
-   scenes.
-2. **The flamethrower** (Chris only): test the option of the *Chaos* tab in game.
-3. **Random enemies** (alpha): finish the enemy surveys, then bring them to the Steam Deck app and Archipelago.
-4. **Random doors**: each door leads to a different room than usual.
+1. Open **RE HD Remaster Randomizer – Linux Edition** from your app menu. The game is found in your Steam library
+   (otherwise: **Browse…**).
+2. **Home** page: click **Install the DLL**, then **Copy** the launch option, and paste it once in Steam
+   (*game Properties → Launch Options*):
+   ```
+   WINEDLLOVERRIDES="xinput1_4=n,b" %command%
+   ```
+   With **BhdTool** (or another mod in `dinput8.dll`), tick *Also load dinput8.dll* (ticked automatically when it is
+   found): the line becomes `WINEDLLOVERRIDES="xinput1_4=n,b;dinput8=n,b" %command%`.
+3. **Generate a seed** page: choose your options, then **Generate seed** (keep “Install the seed in the game” ticked).
+4. Start a new game with the **character and difficulty chosen in the app**. At the question “What is your play style?”,
+   **“III. Casual”** is Very Easy, **“II. Gamer”** is Easy and **“I. Old school”** is Normal. From a cleared save (“Once
+   Again”), pick the difficulty by name. With any other character or difficulty, the seed is not applied.
 
-You can help right now by surveying item locations: see [Help the project](#help-the-project).
+To change seeds, generate a new one, then restart the game.
+
+**Back to the original game**: **Uninstall the DLL** in the app, and remove the launch option. “Remove the installed seed”
+only removes the seed: without a seed, the DLL changes nothing.
+
+## Install on Steam Deck
+
+There are two apps: the Linux app above, for Desktop Mode, and a **Steam Deck app** made for the controller and Game Mode
+(full screen, d-pad or stick to move, **A** to confirm, **B** to go back, **LB / RB** to change page, **LT / RT** to change
+tab, **Start** for the menu). Both make the same seeds.
+
+`install.sh` cannot build on SteamOS, because its system is read-only. **Until this fork has a release**, use the
+`…-steamdeck.tar.gz` or `…-linux.tar.gz` archive of the [original project](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases/latest). Those are the original
+versions, and they update themselves from the original project.
+
+1. In **Desktop Mode**, extract the archive.
+2. Make `Resident Evil HD Remaster Randomizer Deck` executable (right-click → *Properties* → *Permissions*).
+3. Open it, then **Home → Add to Steam**. Do not move the file afterwards.
+4. Back in **Game Mode**, start it from your library. On **Home**, install the DLL, then **Copy** the launch option and
+   paste it once in Steam (same line as above; keep the app open until it is pasted).
+
+## Windows
+
+Windows comes second here, and this fork has no Windows release yet. Use the
+[original project](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases/latest), which is made for Windows first. The Windows code is still in this repository and
+can be [built from source](#building).
+
+## Usage
+
+The app has a **sidebar** on the left with seven pages. At the bottom of the sidebar: **Add to Steam**, updates
+(**Stable** or **Test** channel) and the language (“Automatic” = system language, English otherwise). The ☰ button
+shrinks the sidebar to its icons. At the top of every page: the game status (randomizer installed, seed installed),
+whether Archipelago is enabled, and the **Launch the game** button.
+
+- **Home** — three steps, each with a ✓ once it is done: the **game folder**, the **randomizer DLL** (install,
+  update, uninstall; on Linux / Steam Deck, the launch option to copy into Steam) and the **installed seed**.
+- **Generate a seed** — unlocked once the DLL is in place. A row of tabs at the top: *Character and difficulty*,
+  *Weapons & item box*, *Keys and puzzle items*, *Chaos*, *Enemies* and *Doors*. Every option is a line with its switch and an explanation, coloured by risk (grey: info, amber: careful,
+  red: can make the game impossible); lists (weapons, keys, puzzle items…) unfold under their option. Chris and
+  Jill are two big cards. At the bottom, the **Your seed** tile stays
+  visible: character and difficulty, number of active options, **presets** (Discovery, Classic, Chaos, or your own,
+  saved under a name), the seed number (the die draws one at random) and **Generate seed** — same seed + same
+  options = same result. Keep *Install the seed in the game* ticked to install it right away (game closed).
+- **My seed** — **Hints** (where each important item is, area then exact room, and what each room hides, each hint
+  hidden until you click it) and **Spoiler** (starting inventory, then every change, coloured by item type, with
+  search and sorting; hidden behind a veil until you click *Show the spoiler*).
+- **Quality of Life** — the game's display settings (resolution, refresh rate, fullscreen / windowed / borderless,
+  30 / 60 / 90 / 120 FPS, vertical sync), door skip, hidden cursor, skip the logos and the startup video, and skip the new
+  game introduction. Applied at the next game launch.
+- **Archipelago** (beta) — four sub-pages: *Play* (connect, DeathLink), *Prepare apworld / yaml*, *In game* (the
+  remote item box and its keys) and *Log* (see [Archipelago](#archipelago-beta)).
+- **Help the project** — survey mode (see below).
+- **Credits** — author, testers, thanks.
+
+Messages (seed generated, DLL installed…) appear in a banner at the bottom of the window that fades on its own. The
+app refuses to write to the game folder while the game is running.
+
+**Controller**: the PC app is no longer driven with a controller (mouse and keyboard). A separate app made for the
+Steam Deck is available: see [Install on Steam Deck](#install-on-steam-deck).
+
+### Compatibility
+
+- **BhdTool**: compatible (it uses `dinput8.dll`, the randomizer uses `xinput1_4.dll`).
+- **Another mod that installs an `xinput1_4.dll`**: incompatible. The app detects it and never touches it.
 
 ## Archipelago (beta)
 
@@ -149,6 +238,52 @@ randomizer app.
   (*Once Again*).
 - The **No logic** option is not part of Archipelago.
 
+## Recommended mods
+
+Optional mods that make the game nicer to play with the randomizer. None of them is required.
+
+Door skip, borderless window, 90 / 120 FPS and hidden cursor are now built into the randomizer (**Quality of
+Life** tab): no need for a separate comfort mod anymore.
+
+### RESCALE 2.0
+
+[RESCALE 2.0](https://www.nexusmods.com/residentevilbiohazardhdremaster/mods/102) (Arcturium) restores all
+2,500 of the game's backgrounds, the pre-rendered rooms your character walks through: much more detail and a
+cleaner picture, at the game's original resolution. Install: copy its `nativePC` folder into the game folder
+and overwrite the files.
+
+## Help the project
+
+The items are now surveyed on every difficulty; the **enemies** still need to be surveyed on some of them (random
+enemies are provisional there). Anyone can help by playing:
+
+1. Update the DLL and remove the installed seed (**Home** page), then tick **Survey mode** (**Help the project** page).
+   Items, enemies and doors are all surveyed at the same time.
+2. Start a NEW game: in a game already in progress, picked-up items and killed enemies would be missing.
+3. Go through every room. When you enter, wait about 2 seconds before picking anything up or shooting, then play
+   normally.
+4. Come back later to rooms you have already seen: enemies change as the story goes on (for example, Hunters
+   arrive after Plant 42).
+5. Open the log (**Open the log** button) and attach it to an
+   [issue](https://github.com/ViliHun609/Resident-Evil-HD-Remaster-Randomizer/issues), stating your character and difficulty.
+
+**Tip: [BhdTool](https://github.com/eleval/BhdTool) saves a lot of time.** This tool by eleval, made for speedrun practice, is
+installed by copying its `dinput8.dll` (and `rooms.json`) into the game folder; it works alongside the
+randomizer. In game, **F5** opens its menu:
+- its tool to **jump to any room** lets you go around the mansion in a few minutes in survey mode (still
+  stay about 2 seconds in each room);
+- **Door Skip** removes the door-opening animations.
+
+On Steam Deck, also tick *Also load dinput8.dll* under the app's launch option.
+
+Translations were made for the project: if you speak one of the 9 languages and spot a mistake, please
+report it too (texts are in `Randomizer/textes.py`).
+
+## Reporting a problem
+
+Open an [issue](https://github.com/ViliHun609/Resident-Evil-HD-Remaster-Randomizer/issues) and attach `randomizer_journal.txt`
+(**Open the log** button), with the seed, options, platform (Linux distro, Steam Deck or Windows), Proton version and what happened.
+
 ## Survey progress
 
 Percentage of rooms surveyed in a **new game**, for each character and difficulty (see
@@ -177,158 +312,6 @@ Bonus weapons: 2/2 identified. Updated 2026-12-23.
 
 <!-- progression-en:fin -->
 
-## Installing
-
-### Windows
-
-1. Download `ResidentEvilHDRemasterRandomizer-v…-windows.zip` from the
-   **[Releases](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases)** and extract it anywhere.
-2. Run `Resident Evil HD Remaster Randomizer.exe`. The game folder is found automatically (otherwise: **Browse…**).
-3. **Home** page: click **Install the DLL** (once). The **Generate a seed** page unlocks.
-4. Choose your options, then **Generate seed** (keep “Install the seed in the game” ticked).
-5. Start the game from Steam with the **character and difficulty chosen in the app** (Chris, Easy by default). For Easy, at the question “What is your play style?”, pick the 2nd answer, **“II. Gamer”** (Normal: **“I. Old school”**). From a cleared save (“Once Again”), pick the difficulty by name. On any other character or difficulty the seed is not applied.
-
-To change seeds: generate a new one, then restart the game.
-
-**Updates**: the app updates itself automatically since **v0.7**. It checks when it starts and every 10
-minutes while it stays open (or right away with the ⟳ button).
-
-> **SmartScreen / antivirus**: the exe is not signed (hobby project). Windows may show “Windows protected
-> your PC” → *More info* → *Run anyway*. Some antivirus tools may also flag the DLL by mistake: it uses a
-> hardware breakpoint (like Cheat Engine) to detect the item being picked up. The full source code is in
-> this repository.
-
-### Steam Deck / Linux
-
-The app has a **native Linux** version (no Proton needed for it); the game itself still runs with Proton.
-
-1. In **Desktop Mode**, download `ResidentEvilHDRemasterRandomizer-v…-linux.tar.gz` and extract it.
-2. Double-click `Resident Evil HD Remaster Randomizer` (if needed: right-click → *Properties* → *Permissions* → “Is
-   executable”). The game is found in your Steam library, SD card included.
-3. **Home** page: click **Install the DLL**, then **Copy** the launch option, and paste it once
-   in Steam (*game Properties → Launch Options*):
-   ```
-   WINEDLLOVERRIDES="xinput1_4=n,b" %command%
-   ```
-   If you use **BhdTool** (or another mod in `dinput8.dll`), tick *Also load dinput8.dll* (ticked
-   automatically when it is found): the line becomes `WINEDLLOVERRIDES="xinput1_4=n,b;dinput8=n,b" %command%`.
-4. **Generate seed**, then start the game.
-
-To use the app in **Game Mode**, click **Add to Steam** at the bottom of the app (Steam closed): it is added
-as a non-Steam game with its own artwork and its own controls (buttons drive the app, right trackpad =
-mouse, left trackpad = scroll). The **Quit** button, at the top right, closes it cleanly.
-
-> **Tested and confirmed on Steam Deck**: the DLL works in game under Proton (game installed on the SD
-> card). If something goes wrong, the **Open the log** button shows what happened.
-
-### Steam Deck app
-
-> It is recent and has been tried on few Steam Decks. If something does not work, use the Linux app above (Desktop
-> Mode) and [report the problem](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues).
-
-A separate app made **only for the controller and Game Mode**: full screen 1280 × 800, d-pad or stick to move,
-**A** to confirm, **B** to go back, **LB / RB** to change page, **LT / RT** to change tab, **Start** for the menu. Same pages as the PC app
-(Home, Generate, My seed, Quality of Life, Archipelago) and the same seeds.
-
-1. In **Desktop Mode**, download `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` from the
-   [latest release](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases/latest) and extract it.
-2. Make `Resident Evil HD Remaster Randomizer Deck` executable (right-click → *Properties* → *Permissions*).
-3. Open it, then **Home → Add to Steam**: the app closes Steam, adds itself to your library with its artwork, then
-   reopens Steam. Do not move the file afterwards.
-4. Back in **Game Mode**, start it from your library. On **Home**, install the DLL, then **Copy** the launch
-   option and paste it once in Steam (same line as above; keep the app open until it is pasted).
-
-**Updates**: Home tells you when a new version exists; **Update** downloads it and restarts the app. In v0.9.13 and
-the Deck test 1 and 2 versions, there is no such button: replace the file by hand once, in the same place.
-
-**Back to the original game**: in the app, **Uninstall the DLL** (on Steam Deck, also remove the launch
-option). “Remove the installed seed” only removes the seed: without a seed, the DLL changes nothing.
-
-## Usage
-
-The app has a **sidebar** on the left with seven pages. At the bottom of the sidebar: **Add to Steam**, updates
-(**Stable** or **Test** channel) and the language (“Automatic” = system language, English otherwise). The ☰ button
-shrinks the sidebar to its icons. At the top of every page: the game status (randomizer installed, seed installed),
-whether Archipelago is enabled, and the **Launch the game** button.
-
-- **Home** — three steps, each with a ✓ once it is done: the **game folder**, the **randomizer DLL** (install,
-  update, uninstall; on Linux / Steam Deck, the launch option to copy into Steam) and the **installed seed**.
-- **Generate a seed** — unlocked once the DLL is in place. A row of tabs at the top: *Character and difficulty*,
-  *Weapons & item box*, *Keys and puzzle items*, *Chaos*, *Enemies* and *Doors* (this last one
-  coming soon). Every option is a line with its switch and an explanation, coloured by risk (grey: info, amber: careful,
-  red: can make the game impossible); lists (weapons, keys, puzzle items…) unfold under their option. Chris and
-  Jill are two big cards. At the bottom, the **Your seed** tile stays
-  visible: character and difficulty, number of active options, **presets** (Discovery, Classic, Chaos, or your own,
-  saved under a name), the seed number (the die draws one at random) and **Generate seed** — same seed + same
-  options = same result. Keep *Install the seed in the game* ticked to install it right away (game closed).
-- **My seed** — **Hints** (where each important item is, area then exact room, and what each room hides, each hint
-  hidden until you click it) and **Spoiler** (starting inventory, then every change, coloured by item type, with
-  search and sorting; hidden behind a veil until you click *Show the spoiler*).
-- **Quality of Life** — the game's display settings (resolution, refresh rate, fullscreen / windowed / borderless,
-  30 / 60 / 90 / 120 FPS, vertical sync), door skip, hidden cursor, skip the logos and the startup video, and skip the new
-  game introduction. Applied at the next game launch.
-- **Archipelago** (beta) — four sub-pages: *Play* (connect, DeathLink), *Prepare apworld / yaml*, *In game* (the
-  remote item box and its keys) and *Log* (see [Archipelago](#archipelago-beta)).
-- **Help the project** — survey mode (see below).
-- **Credits** — author, testers, thanks.
-
-Messages (seed generated, DLL installed…) appear in a banner at the bottom of the window that fades on its own. The
-app refuses to write to the game folder while the game is running.
-
-**Controller**: the PC app is no longer driven with a controller (mouse and keyboard). A separate app made for the
-Steam Deck is available: see [Steam Deck app](#steam-deck-app).
-
-### Compatibility
-
-- **BhdTool**: compatible (it uses `dinput8.dll`, the randomizer uses `xinput1_4.dll`).
-- **Another mod that installs an `xinput1_4.dll`**: incompatible. The app detects it and never touches it.
-
-## Recommended mods
-
-Optional mods that make the game nicer to play with the randomizer. None of them is required.
-
-Door skip, borderless window, 90 / 120 FPS and hidden cursor are now built into the randomizer (**Quality of
-Life** tab): no need for a separate comfort mod anymore.
-
-### RESCALE 2.0
-
-[RESCALE 2.0](https://www.nexusmods.com/residentevilbiohazardhdremaster/mods/102) (Arcturium) restores all
-2,500 of the game's backgrounds, the pre-rendered rooms your character walks through: much more detail and a
-cleaner picture, at the game's original resolution. Install: copy its `nativePC` folder into the game folder
-and overwrite the files.
-
-## Help the project
-
-The items are now surveyed on every difficulty; the **enemies** still need to be surveyed on some of them (random
-enemies are provisional there). Anyone can help by playing:
-
-1. Update the DLL and remove the installed seed (**Home** page), then tick **Survey mode** (**Help the project** page).
-   Items, enemies and doors are all surveyed at the same time.
-2. Start a NEW game: in a game already in progress, picked-up items and killed enemies would be missing.
-3. Go through every room. When you enter, wait about 2 seconds before picking anything up or shooting, then play
-   normally.
-4. Come back later to rooms you have already seen: enemies change as the story goes on (for example, Hunters
-   arrive after Plant 42).
-5. Open the log (**Open the log** button) and attach it to an
-   [issue](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues), stating your character and difficulty.
-
-**Tip: [BhdTool](https://github.com/eleval/BhdTool) saves a lot of time.** This tool by eleval, made for speedrun practice, is
-installed by copying its `dinput8.dll` (and `rooms.json`) into the game folder; it works alongside the
-randomizer. In game, **F5** opens its menu:
-- its tool to **jump to any room** lets you go around the mansion in a few minutes in survey mode (still
-  stay about 2 seconds in each room);
-- **Door Skip** removes the door-opening animations.
-
-On Steam Deck, also tick *Also load dinput8.dll* under the app's launch option.
-
-Translations were made for the project: if you speak one of the 9 languages and spot a mistake, please
-report it too (texts are in `Randomizer/textes.py`).
-
-## Reporting a problem
-
-Open an [issue](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues) and attach `randomizer_journal.txt`
-(**Open the log** button), with the seed, options, platform (Windows or Steam Deck) and what happened.
-
 ## For developers
 
 ### How it works
@@ -348,6 +331,7 @@ Open an [issue](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/
 ### Repository contents
 
 ```
+install.sh                    installs the app on Linux (release, or build from source)
 donnees_randomizer_RE1.xlsx   data: rooms, items, locations, surveyed rooms, bonus
 DLL/                          the DLL (randomizer.c, xinput1_4.def) and its build scripts
 Randomizer/
@@ -355,7 +339,7 @@ Randomizer/
   lancer_deck.py, deck/       the Steam Deck app (pygame, controller, full screen; same core as the PC app)
   appli/                      the app (sidebar, 7 pages, 9 languages): fenetre.py, modele.py (every option once),
                               systeme.py (disk, preferences), widgets.py, theme.py, pages/
-  mise_a_jour.py              automatic update from the GitHub Releases
+  mise_a_jour.py              automatic update from this fork's GitHub Releases
   noms_jeu.py                 official item names, read from the installed game's texts
   generateur_seed.py          seed generation (also command line)
   logique_cles.py             keys and puzzle items logic (door map, puzzles, assumed fill)
@@ -366,39 +350,54 @@ Randomizer/
   manette_steam_deck.vdf      Steam Input configuration installed for the Steam Deck
   icones_jeu.py               item icons for the in-game messages (Archipelago), from the installed game
   importer_journal.py         imports survey logs into the spreadsheet
-  progression.py              progress bars of this README
+  progression.py              progress chart of this README
   textes.py                   all translations
   construire_exe.bat / construire_linux.sh, creer_version_exe.py, creer_icone.py, icons
-docs/                         the README in other languages and the archives' read-me files
+docs/                         the archives' read-me files (English and French)
 preparer_publication.py       prepares the repository, the Windows zip, the Linux and Steam Deck archives
 ```
 
 ### Building
 
+- **Linux** — on Arch: `sudo pacman -S python tk gcc binutils mingw-w64-gcc`; on Ubuntu or Debian:
+  `sudo apt install python3 python3-venv python3-tk python3-dev gcc binutils gcc-mingw-w64-i686`. Then:
+  ```sh
+  sh DLL/compiler.sh                         # the DLL the game loads
+  sh Randomizer/construire_linux.sh          # Linux app
+  sh Randomizer/construire_deck_linux.sh     # Steam Deck app
+  ```
+  Builds meant for other people must be made on **Ubuntu 22.04**: a program built on a newer distro does not start on
+  older ones.
 - **Windows** — Python 3 (`pip install openpyxl pyinstaller miniaudio`) and 32-bit GCC from MSYS2
   (`pacman -S mingw-w64-i686-gcc`):
   ```bat
   DLL\compiler.bat
   Randomizer\construire_exe.bat
   ```
-- **Linux** (or WSL; Ubuntu 22.04 recommended to stay compatible with the Steam Deck) —
-  `sudo apt install python3 python3-venv python3-tk gcc-mingw-w64-i686`:
-  ```sh
-  sh DLL/compiler.sh
-  sh Randomizer/construire_linux.sh
-  sh Randomizer/construire_deck_linux.sh     # Steam Deck app
-  ```
-- **Without building**: `python Randomizer/lancer.pyw`, or from the command line
+- **Without building** (needs `openpyxl`): `python Randomizer/lancer.pyw`, or from the command line
   `python Randomizer/generateur_seed.py 12345 --armes-aleatoires --installer`.
 - **Importing surveys**:
   `python Randomizer/importer_journal.py journal.txt --personnage Chris --difficulte Facile --nouvelle-partie --ecrire`
   (without `--nouvelle-partie` if the game was already in progress: rooms then only count as visited).
 
-The code, file names and command-line options are in French (the project's working language).
+The code, file names and command-line options are in French, the original project's working language. They stay that way
+so the original's updates remain easy to bring in.
+
+## Differences from the original
+
+This is a modified version of [Michiy0's Resident Evil HD Remaster Randomizer](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer), based on its version 0.9.14.2.
+
+| Date | Change |
+|---|---|
+| 2026-12-24 | New README, Linux first. The translated READMEs are left to the original project |
+| 2026-12-24 | `install.sh`: installs, updates and removes the app on Linux |
+| 2026-12-24 | Updates and “Report a problem” use this fork instead of the original project |
 
 ## Credits
 
-- **Author**: **Jojo / Michiyo** (Delage Jordan) — [GitHub profile](https://github.com/Michiy0).
+- **Linux Edition**: [ViliHun609](https://github.com/ViliHun609), maintainer of this fork.
+- **Original author**: **Jojo / Michiyo** (Delage Jordan) — [GitHub profile](https://github.com/Michiy0) ·
+  [original project](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer) · [support them on Ko-fi](https://ko-fi.com/jojo_michiy0).
 - 🏅 **Top beta tester**: **Nefer** (Quentin B) — “FAIBLE” · beta testing and a big share of the item surveys · full surveys of Jill on Very Easy and Normal, and Chris on Normal · help with the enemy surveys · many feature ideas and much advice on the app's design
 - 🏅 **Top beta tester**: **Nico** (De Oliveira Gomes Nicolas) — “Number One Chris Fan” 👊 · full surveys of Chris and Jill on Expert · help with the enemy surveys · many feature ideas and much advice on the app's design · idea of Chris firing the rocket launcher at Santa's sleigh
 - **Testing and item surveys**: **Arver** (Arnaud L.) — “J'ai pas la Ref” - StanX25 · full surveys of Chris on Very Easy and Jill on Easy
@@ -412,4 +411,4 @@ The code, file names and command-line options are in French (the project's worki
 
 ## License
 
-GPLv3 — see [LICENSE](LICENSE).
+GPLv3, like the original project — see [LICENSE](LICENSE).

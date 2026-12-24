@@ -1,5 +1,8 @@
-RESIDENT EVIL HD REMASTER RANDOMIZER — Linux / Steam Deck
-========================================================
+RESIDENT EVIL HD REMASTER RANDOMIZER – LINUX EDITION — Linux / Steam Deck
+=========================================================================
+
+Fork du randomizer de Michiy0, fait d'abord pour Linux :
+https://github.com/ViliHun609/Resident-Evil-HD-Remaster-Randomizer
 
 L'application tourne nativement sous Linux (sans Proton). Le jeu, lui, tourne avec Proton
 comme d'habitude. (English: see README.txt)
@@ -21,10 +24,10 @@ INSTALLER (une seule fois)
 
 JOUER
 1. Page « Générer une seed » : choisis tes options, puis « Générer la seed ».
-2. Lance le jeu : NOUVELLE PARTIE avec CHRIS, en difficulté FACILE.
-   À la question « Quel est votre style de jeu ? », choisis la 2e réponse : « II. Gamer ».
-   Depuis une sauvegarde de jeu terminé (« Une fois de plus ») : choisis « Facile ».
-   Dans une autre difficulté, la seed ne s'applique pas.
+2. Lance le jeu : NOUVELLE PARTIE, avec le personnage et la difficulté choisis dans l'application.
+   À la question « Quel est votre style de jeu ? » : « III. Casual » = Très facile, « II. Gamer » = Facile,
+   « I. Old school » = Normal. Depuis un jeu terminé (« Une fois de plus »), choisis la difficulté par son nom.
+   Avec un autre personnage ou une autre difficulté, la seed ne s'applique pas.
 3. La page « Ma seed », vue « Spoiler », montre la liste complète des changements.
 
 MISES À JOUR

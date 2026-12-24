@@ -1,5 +1,10 @@
-﻿RESIDENT EVIL HD REMASTER RANDOMIZER — Windows
-=============================================
+﻿RESIDENT EVIL HD REMASTER RANDOMIZER – LINUX EDITION — Windows
+==============================================================
+
+Linux-first fork of Michiy0's randomizer:
+https://github.com/ViliHun609/Resident-Evil-HD-Remaster-Randomizer
+Windows comes second in this fork and is less tested. The original project is the better choice:
+https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer
 
 You need the game on Steam, up to date. (Français : voir LISEZ-MOI.txt)
 
@@ -15,10 +20,10 @@ INSTALLING (only once)
 PLAYING
 1. "Generate a seed" page: pick your options, then "Generate seed"
    (leave "Install the seed in the game" ticked).
-2. Start the game from Steam: NEW GAME with CHRIS, on EASY difficulty.
-   At the question "What is your play style?", pick the 2nd answer: "II. Gamer".
-   From a cleared save ("Once Again"): pick "Easy".
-   On any other difficulty, the seed is not applied.
+2. Start the game from Steam: NEW GAME, with the character and difficulty chosen in the app.
+   At the question "What is your play style?": "III. Casual" is Very Easy, "II. Gamer" is Easy,
+   "I. Old school" is Normal. From a cleared save ("Once Again"), pick the difficulty by name.
+   With any other character or difficulty, the seed is not applied.
 3. The "My seed" page, "Spoiler" view, shows the full list of changes.
 
 UPDATES

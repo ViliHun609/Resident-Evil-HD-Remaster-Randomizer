@@ -19,7 +19,7 @@ typedef void (*FonctionJournal)(const char *fmt, ...);
 #define APPLICATION   "1585337395648405587"     /* numéro public de l'application Discord */
 #define NOM_AFFICHE   "Resident Evil Randomizer"                 /* plus long, Discord le coupe (Jojo, 23/12/2026) */
 #define NOM_COMPLET   "Resident Evil HD Remaster Randomizer"
-#define PAGE          "https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer"
+#define PAGE          "https://github.com/ViliHun609/Resident-Evil-HD-Remaster-Randomizer"
 #define LOGO          "https://raw.githubusercontent.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/main/Randomizer/logo.png"
 #define TAILLE_LIGNE  256
 #define TAILLE_TRAME  4096

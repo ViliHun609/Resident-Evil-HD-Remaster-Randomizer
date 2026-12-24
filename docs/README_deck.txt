@@ -1,5 +1,8 @@
-RESIDENT EVIL HD REMASTER RANDOMIZER — Steam Deck app
-=====================================================
+RESIDENT EVIL HD REMASTER RANDOMIZER – LINUX EDITION — Steam Deck app
+=====================================================================
+
+Linux-first fork of Michiy0's randomizer:
+https://github.com/ViliHun609/Resident-Evil-HD-Remaster-Randomizer
 
 This app is recent and has been tried on few Steam Decks. If something does not work, use the Linux app (…-linux.tar.gz archive, in Desktop
 mode) and report the problem on the project's GitHub page.
