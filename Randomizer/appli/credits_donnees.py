@@ -4,6 +4,8 @@ Chaque personne : (pseudo, nom complet, petit mot à côté du pseudo — non tr
 """
 # (pseudo, nom complet, profil GitHub)
 AUTEURS = [("Jojo / Michiyo", "Delage Jordan", "https://github.com/Michiy0")]
+# responsable de cette version, « Linux Edition » : (pseudo, rôle, profil GitHub)
+FORK = ("ViliHun609", "credits_fork_role", "https://github.com/ViliHun609")
 # très gros bêta-testeurs (tuile dorée, au-dessus des testeurs ; Jojo, 05/12/2026) : bêta-test et beaucoup de relevés
 GRANDS_TESTEURS = [("Nefer", "Quentin B", "FAIBLE", "role_nefer"),
                    # Nico (Jojo, 23/12/2026) : + relevés complets de Chris et Jill en Expert
@@ -16,8 +18,6 @@ REMERCIEMENTS = [("info_bhdtool", "https://github.com/eleval/BhdTool"), ("info_f
                  ("info_archipelago", "https://archipelago.gg"),
                  # lien vers le jeu de Benn Powell, pour le remercier (Jojo, 16/12/2026)
                  ("info_inspiration", "https://store.steampowered.com/app/1590850/DeadOS/")]
-# un clic sur l'avatar joue un de ces sons : [(fichier, chances)]
-SONS = {"Nico": [("nico_1.wav", 90), ("nico_2.wav", 10)]}
 # petit poing dessiné après la citation (PNG 18 px) : pareil sous Windows et Linux, sans police d'emojis
 POINGS = {"Nico"}
 POING = (

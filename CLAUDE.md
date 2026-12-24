@@ -13,7 +13,7 @@ This fork is the **Linux Edition**: Linux first, Steam Deck supported, Windows k
 Run from the repository root (the generator looks for the spreadsheet in the current directory).
 
 ```sh
-python Randomizer/lancer.pyw          # PC app (Tk); needs openpyxl, and optionally miniaudio (music), numpy (Archipelago model)
+python Randomizer/lancer.pyw          # PC app (Tk); needs openpyxl
 python Randomizer/lancer_deck.py      # Steam Deck app; needs pygame-ce
 python Randomizer/generateur_seed.py 12345 --armes-aleatoires --personnage Jill --difficulte Normal
                                       # CLI generation; writes seed_<n>.json/.lua/_spoiler.txt to the current directory
@@ -28,6 +28,7 @@ sh Randomizer/construire_deck_linux.sh
 - There is no test suite or linter. Available checks: `textes.py` above, generating seeds from the CLI, and playing the game.
 - The CLI exposes only a few options. To exercise the others (keys, enemies, doors...), call `generateur_seed.produire(...)` from Python.
 - The Linux build scripts create their own venvs (`~/.randomizer-venv`, `~/.randomizer-deck-venv`) and pip-install into them. The Windows equivalents are `DLL\compiler.bat` and `Randomizer\construire_exe.bat`.
+- `Randomizer/tcl_propre.sh`, loaded by both Linux build scripts, gives PyInstaller a clean copy of Tcl: on Arch it would otherwise bundle graphviz's Tcl plugin and 45 unrelated libraries.
 - Set `RANDOMIZER_SANS_MAJ=1` to disable the app's update check.
 - `preparer_publication.py` builds the release and only fully works on Windows with WSL Ubuntu 22.04. Linux builds for other people must be made on Ubuntu 22.04 (glibc 2.35).
 - `install.sh` is the user-facing Linux installer (no AUR package, by the user's choice). It installs the newest release's `*-linux.tar.gz`, or builds from source when there is none. It relies on the archive suffix and on the program name `Resident Evil HD Remaster Randomizer`, as does `mise_a_jour.py`.
@@ -55,6 +56,9 @@ Importing survey logs: `python Randomizer/importer_journal.py journal.txt --pers
 - `appli/modele.py` declares each player option **once**, in `SECTIONS`, with its dependencies, exclusions and Archipelago `.yaml` name; `ARGUMENTS` maps it to the `produire()` parameter. The Generate page, summary, presets, `.yaml` and generator call all read from there.
 - `deck/choix.py` reuses that model by replacing the module's `tk` with plain Python variables, so `modele.py` must use nothing from Tk beyond `BooleanVar`/`StringVar`.
 - The PC app must start fast: heavy imports (`generateur_seed` pulls in openpyxl), finding the game and hashing the exe run in threads, and pages are built on first visit.
+- No themes, music or decoration in this fork (removed on purpose; don't bring them back when merging upstream).
+- Icons are white Lucide PNGs in `Randomizer/icones/` (96 px), tinted by `widgets.image_icone()` / `EtiquetteIcone`. JetBrains Mono (`Randomizer/polices/`) is loaded for this process only by `theme.charger_polices()`, with system fonts as fallback.
+- Discord activity is off unless the player says yes: `systeme.discord_a_demander()` / `appliquer_discord()`, asked once by the PC app.
 - Bundled files are found through `systeme.ressource()`: next to the program first, then the copy embedded by PyInstaller.
 - `--archipelago` on either entry point runs the invisible Archipelago client that the DLL starts with the game.
 
@@ -73,7 +77,7 @@ Importing survey logs: `python Randomizer/importer_journal.py journal.txt --pers
 
 - **No Capcom files in the repository.** Models, icons, portraits and enemy files are built or extracted on the player's PC from their own game (`modeles_sol.py`, `icones_jeu.py`, `appli/portraits.py`, `fichiers_ennemis.py`).
 - **Never write to the game folder while the game is running** (`systeme.jeu_lance()`).
-- **New user-facing text** needs 9 languages, in the order fr, en, ja, es, pt, ru, zh, de, it. In `textes.py` the main dictionary has the first 7 and `ALLEMAND_ITALIEN` the last 2; `appli/i18n.py` (`NOUVEAUX`) and `deck/textes.py` (`DECK`) use 9-value tuples.
+- **Languages**: the app offers only English, Japanese and Chinese (`LANGUES` in `textes.py`). The text tables keep the original's 9 columns (`ORDRE`: fr, en, ja, es, pt, ru, zh, de, it) so upstream texts merge unchanged; don't delete the hidden columns. For new fork text, use `trois(en, ja, zh)` in `appli/i18n.py` (`NOUVEAUX`), or a 9-value tuple in `deck/textes.py` (`DECK`).
 - **New source file or resource**: add it to the `FICHIERS` whitelist in `preparer_publication.py`, otherwise it is missing from releases. Resources also need an `--add-data` line in each build script that uses them (`construire_exe.bat`, `construire_linux.sh`, `construire_deck_linux.sh`).
 - **Version number**: `Randomizer/appli/version.py`.
 - **README**: `README.md` is the only one, in English; translations are left to the original project. The section between the `progression-en` markers is generated by `progression.py`. Add notable changes to its dated "Differences from the original" table (GPLv3 requires stating changes). `docs/*.txt` are the read-me files put in the release archives, in English and French.

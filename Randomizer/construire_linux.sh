@@ -3,7 +3,7 @@
 # pour la NOUVELLE appli (point d'entrée : lancer.pyw, paquet appli/). Équivalent de Randomizer/construire_linux.sh.
 # Prérequis une seule fois (Ubuntu / WSL) :
 #   sudo apt install python3 python3-venv python3-tk gcc-mingw-w64-i686
-# Le script crée son propre environnement Python (openpyxl, pyinstaller, numpy) dans ~/.randomizer-venv.
+# Le script crée son propre environnement Python (openpyxl, pyinstaller) dans ~/.randomizer-venv.
 # Fonctionne là où il est posé : dans prototype_appli/ (fichiers de Randomizer/ à côté) ou dans Randomizer/.
 set -e
 cd "$(dirname "$0")"
@@ -15,14 +15,16 @@ if [ -f ../Randomizer/generateur_seed.py ]; then RES="$(cd ../Randomizer && pwd)
 
 VENV="$HOME/.randomizer-venv"
 [ -x "$VENV/bin/python" ] || python3 -m venv "$VENV"
-# toujours vérifié, même si l'environnement existe déjà ; numpy : modèle au sol Archipelago (modele_archipelago.py)
-"$VENV/bin/pip" install --quiet openpyxl pyinstaller numpy miniaudio
-"$VENV/bin/python" -c "import miniaudio, numpy, openpyxl"
+# toujours vérifié, même si l'environnement existe déjà
+"$VENV/bin/pip" install --quiet openpyxl pyinstaller
+"$VENV/bin/python" -c "import openpyxl"
+. "$RES/tcl_propre.sh" "$VENV/bin/python" /tmp/rehdr_appli_tcl
 
 "$VENV/bin/python" -m PyInstaller --noconfirm --clean --onefile --windowed --name "Resident Evil HD Remaster Randomizer" \
     --paths "$RES" --collect-submodules appli \
-    --add-data "$RES/logo_entete.png:." --add-data "$RES/logo_entete_2.png:." \
-    --add-data "$RES/logo_credits.png:." --add-data "$RES/logo_credits_2.png:." --add-data "$RES/icone_2.png:." \
+    --add-data "$RES/logo_entete.png:." \
+    --add-data "$RES/logo_credits.png:." \
+    --add-data "$RES/icones:icones" --add-data "$RES/polices:polices" \
     --distpath "$ICI/dist" --workpath /tmp/rehdr_appli_build --specpath /tmp/rehdr_appli_build \
     --add-data "$RES/../donnees_randomizer_RE1.xlsx:." \
     --add-data "$RES/../DLL/xinput1_4.dll:." \
@@ -33,8 +35,6 @@ VENV="$HOME/.randomizer-venv"
     --add-data "$RES/fichiers_ennemis.json:." --hidden-import fichiers_ennemis \
     --add-data "$RES/re_hd_remaster.apworld:." \
     --add-data "$RES/avatar_nico.png:." --add-data "$RES/avatar_nefer.png:." --add-data "$RES/avatar_arver.png:." \
-    --add-data "$RES/avatar_bana.png:." --add-data "$RES/avatar_jojo.png:." --add-data "$RES/avatar_jojo_anime.png:." \
-    --add-data "$RES/nico_1.wav:." --add-data "$RES/nico_2.wav:." \
-    --add-data "$RES/musique_aucun.ogg:." --add-data "$RES/musique_halloween.ogg:." --add-data "$RES/musique_noel.ogg:." --hidden-import _cffi_backend \
+    --add-data "$RES/avatar_bana.png:." --add-data "$RES/avatar_jojo.png:." --add-data "$RES/avatar_vilihun609.png:." \
     "$ICI/lancer.pyw"
 echo "OK : $ICI/dist/Resident Evil HD Remaster Randomizer"

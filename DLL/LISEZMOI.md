@@ -62,8 +62,8 @@ d'avancement du README, calculées par `Randomizer\progression.py`).
   point d'arrêt matériel (DR0).
 - Le point d'arrêt est posé ~3 s après l'apparition de la fenêtre du jeu.
 - Compatible BhdTool (qui reste `dinput8.dll`).
-- Activité Discord : `discord.c`. Active par défaut quand une seed est chargée ; `Discord=0` dans `randomizer.ini` la
-  coupe. Sous Linux, l'application ouverte la transmet à Discord (`Randomizer/appli/discord_linux.py`).
+- Activité Discord : `discord.c`. Coupée par défaut ; `Discord=1` dans `randomizer.ini` la montre quand une seed est
+  chargée (l'application le demande au premier lancement). Sous Linux, l'application ouverte la transmet à Discord (`Randomizer/appli/discord_linux.py`).
 - Messages en jeu (Archipelago, en préparation) : `messages_jeu.c`. Inactifs par défaut ; seulement avec
   `MessagesJeu=1` dans `randomizer.ini` (une partie solo ne les affiche jamais).
 

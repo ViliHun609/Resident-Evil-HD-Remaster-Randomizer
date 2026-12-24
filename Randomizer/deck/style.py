@@ -1,6 +1,6 @@
 """Couleurs, polices et petits dessins de l'appli Deck.
 
-Couleurs : celles de l'appli ordinateur (appli.theme.C, thème de saison compris) converties pour pygame.
+Couleurs : celles de l'appli ordinateur (appli.theme.C) converties pour pygame.
 Polices : système (Segoe UI sous Windows ; Noto Sans / DejaVu Sans / Cantarell sur le Deck), CJK en secours.
 Tailles pensées pour l'écran 7 pouces du Deck en 1280 × 800 : rien sous 20 px."""
 import pygame
@@ -21,7 +21,7 @@ def melange(a, b, t):
 
 
 class Couleurs:
-    """Lues dans theme.C à chaque appel (le thème de saison peut changer)."""
+    """Lues dans theme.C à chaque appel."""
 
     def __getattr__(self, nom):
         return rgb(theme.C[nom])

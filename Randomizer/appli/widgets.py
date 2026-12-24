@@ -6,7 +6,7 @@ from pathlib import Path
 from tkinter import font as tkfont
 from tkinter import ttk
 
-from .theme import C, TONS, icone, melange, police_icone
+from .theme import C, FICHIERS_ICONES, TONS, melange
 
 # ---------------------------------------------------------------- images lissées (calculées une fois, en cache)
 _images = {}
@@ -120,6 +120,48 @@ def _alpha_png(chemin):
     return largeur, hauteur, b"".join(lignes)
 
 
+def _couverture(png, x0, y0, cote, taille):
+    """Réduit le carré (x0, y0, cote) d'une image de _alpha_png à taille x taille : liste de lignes d'opacités de 0 à 1
+    (chaque pixel = moyenne pondérée de la surface qu'il couvre)."""
+    l, h, alpha = png
+    echelle = cote / taille
+
+    def poids(debut, fin):                               # part de chaque pixel source dans [debut, fin[
+        return [(k, min(fin, k + 1) - max(debut, k)) for k in range(int(debut), int(-(-fin // 1)))
+                if min(fin, k + 1) > max(debut, k)]
+    colonnes = [poids(x0 + x * echelle, x0 + (x + 1) * echelle) for x in range(taille)]
+    lignes = []
+    for y in range(taille):
+        py = poids(y0 + y * echelle, y0 + (y + 1) * echelle)
+        lignes.append([sum(wy * wx * (alpha[sy * l + sx] if 0 <= sx < l and 0 <= sy < h else 0)
+                           for sy, wy in py for sx, wx in px) / (echelle * echelle) / 255 for px in colonnes])
+    return lignes
+
+
+def _teinter(couverture, fond, couleur):
+    img = tk.PhotoImage(width=len(couverture[0]), height=len(couverture))
+    img.put(" ".join("{" + " ".join(melange(fond, couleur, min(a, 1)) for a in ligne) + "}" for ligne in couverture))
+    return img
+
+
+_couvertures = {}                                        # (icône, taille) -> opacités : la teinte seule change ensuite
+
+
+def image_icone(nom, taille, fond, couleur):
+    """Icône icones/<nom>.png (Lucide, 96 px) à la taille voulue en pixels, teintée ; None si le fichier manque."""
+    nom = FICHIERS_ICONES.get(nom, nom)
+    cle = ("icone", nom, taille, fond, couleur)
+    if cle not in _images:
+        if (nom, taille) not in _couvertures:
+            from . import systeme
+            chemin = systeme.ressource(f"icones/{nom}.png")
+            png = _alpha_png(chemin) if chemin else None
+            _couvertures[nom, taille] = _couverture(png, 0, 0, png[0], taille) if png else None
+        opacites = _couvertures[nom, taille]
+        _images[cle] = _teinter(opacites, fond, couleur) if opacites else None
+    return _images[cle]
+
+
 def logo_steam_officiel(taille, fond, couleur):
     """Le vrai logo de Steam : steam_tray_mono.png (48 px, blanc sur transparent), livré par Steam lui-même dans
     son dossier public/. Lu sur l'installation de Steam du joueur (jamais copié dans l'appli), sans les marges,
@@ -142,23 +184,7 @@ def logo_steam_officiel(taille, fond, couleur):
         y0, y1 = min(y for _, y in pleins), max(y for _, y in pleins) + 1
         cote = max(x1 - x0, y1 - y0)                     # carré autour du logo (sans les marges)
         x0, y0 = x0 - (cote - (x1 - x0)) / 2, y0 - (cote - (y1 - y0)) / 2
-
-        def poids(debut, fin):                           # part de chaque pixel source dans [debut, fin[
-            return [(k, min(fin, k + 1) - max(debut, k)) for k in range(int(debut), int(-(-fin // 1)))
-                    if min(fin, k + 1) > max(debut, k)]
-        echelle = cote / taille
-        img = tk.PhotoImage(width=taille, height=taille)
-        lignes = []
-        for y in range(taille):
-            py = poids(y0 + y * echelle, y0 + (y + 1) * echelle)
-            rangee = []
-            for x in range(taille):
-                px = poids(x0 + x * echelle, x0 + (x + 1) * echelle)
-                total = sum(wy * wx * (alpha[sy * l + sx] if 0 <= sx < l and 0 <= sy < h else 0)
-                            for sy, wy in py for sx, wx in px)
-                rangee.append(melange(fond, couleur, total / (echelle * echelle) / 255))
-            lignes.append("{" + " ".join(rangee) + "}")
-        img.put(" ".join(lignes))
+        img = _teinter(_couverture(png, x0, y0, cote, taille), fond, couleur)
     except Exception:
         return None
     _images[cle] = img
@@ -203,70 +229,45 @@ def logo_steam(taille, fond, couleur):
     return img
 
 
-def image_de(taille, fond, couleur):
-    """Dé dessiné au trait (face à cinq points), lissé, dans le style des icônes Fluent ; mis en cache."""
-    cle = ("de", taille, fond, couleur)
-    if cle in _images:
-        return _images[cle]
-    s = taille
-    demi, cote = s / 2, s * 0.44                        # demi-côté du carré (centré)
-    r, trait, rayon = s * 0.2, max(1.3, s * 0.085), s * 0.075
-    points = [(s * x, s * y) for x, y in ((.33, .33), (.67, .33), (.5, .5), (.33, .67), (.67, .67))]
-    img = tk.PhotoImage(width=s, height=s)
-    lignes = []
-    for y in range(s):
-        ligne = []
-        for x in range(s):
-            px, py = x + .5, y + .5
-            qx, qy = abs(px - demi) - (cote - r), abs(py - demi) - (cote - r)
-            d = (max(qx, 0) ** 2 + max(qy, 0) ** 2) ** .5 + min(max(qx, qy), 0) - r     # bord du carré arrondi
-            contour = min(max(trait / 2 + .5 - abs(d), 0), 1)
-            point = max(min(max(rayon + .5 - ((px - a) ** 2 + (py - b) ** 2) ** .5, 0), 1) for a, b in points)
-            ligne.append(melange(fond, couleur, max(contour, point)))
-        lignes.append("{" + " ".join(ligne) + "}")
-    img.put(" ".join(lignes))
-    _images[cle] = img
-    return img
+def pixels_icone(widget, taille):
+    """Côté en pixels d'une icône posée à côté d'un texte de cette taille (en points)."""
+    return round(taille * float(widget.tk.call("tk", "scaling")) * 1.2)
 
 
 class EtiquetteIcone(tk.Label):
-    """Étiquette d'icône : un caractère de la police d'icônes, ou un dessin (theme.DESSINS) redessiné à chaque
-    changement de couleur (survol, page choisie, bouton grisé)."""
+    """Étiquette d'icône (image de icones/), redessinée à chaque changement de couleur (survol, page choisie, bouton
+    grisé). nom vide : rien. Ses options width / height sont en pixels."""
 
-    def __init__(self, parent, P, nom, taille, **options):
-        self._P, self._taille, self._nom = P, taille, None
-        super().__init__(parent, borderwidth=0, padx=0, pady=0, **options)
+    def __init__(self, parent, nom, taille, **options):
+        self._taille, self._nom = taille, None
+        super().__init__(parent, borderwidth=0, **{"padx": 0, "pady": 0, "bg": parent["bg"], **options})
         self.icone(nom)
 
     def icone(self, nom):
-        from .theme import DESSINS
         self._nom = nom
-        if nom in DESSINS:
-            self._dessiner()
-        else:
-            super().configure(image="", text=icone(self._P, nom), font=police_icone(self._P, nom, self._taille))
+        self._dessiner()
 
     def _dessiner(self):
-        pixels = round(self._taille * float(self.tk.call("tk", "scaling")) * 1.05)
         en_hex = lambda c: "#%02x%02x%02x" % tuple(v // 257 for v in self.winfo_rgb(c))   # noqa: E731 (noms Tk)
-        super().configure(image=image_de(pixels, en_hex(self["bg"]), en_hex(self["fg"])), text="")
+        image = image_icone(self._nom, pixels_icone(self, self._taille), en_hex(self["bg"]),
+                            en_hex(self["fg"])) if self._nom else None
+        super().configure(image=image or "")
 
     def configure(self, cnf=None, **options):
         resultat = super().configure(cnf, **options)
-        from .theme import DESSINS
-        if self._nom in DESSINS and ({"fg", "bg", "foreground", "background"} & set(options or {})):
+        if self._nom and ({"fg", "bg", "foreground", "background"} & set(options)):
             self._dessiner()
         return resultat
 
     config = configure
 
 
-def case_icone(parent, P, nom, taille, largeur, hauteur, **options):
+def case_icone(parent, nom, taille, largeur, hauteur, **options):
     """Icône dans une case de taille fixe (les lignes gardent la même hauteur quelle que soit l'icône).
     Renvoie (case à placer, étiquette)."""
     case = tk.Frame(parent, width=largeur, height=hauteur, bg=options.get("bg", parent["bg"]))
     case.pack_propagate(False)
-    etiquette = EtiquetteIcone(case, P, nom, taille, **options)
+    etiquette = EtiquetteIcone(case, nom, taille, **options)
     etiquette.place(relx=0, rely=0, relwidth=1, relheight=1)
     return case, etiquette
 
@@ -467,7 +468,7 @@ class Bouton(tk.Frame):
     """Bouton plat (icône facultative) : primaire (rouge), secondaire, fantome (sans fond), danger ou ambre.
     .actif(False) le grise, .texte() change son libellé."""
     @staticmethod
-    def genres():                                   # lues à chaque fois : suivent le thème de saison choisi
+    def genres():
         return {"primaire": (C["accent"], C["accent_survol"], "#ffffff"),
                 "secondaire": (C["carte"], C["survol"], C["texte"]),
                 "fantome": (None, C["carte"], C["doux"]),
@@ -490,7 +491,7 @@ class Bouton(tk.Frame):
         if icone_:
             taille = 11 if grand else 10
             hauteur = tkfont.Font(font=P(taille, "bold")).metrics("linespace")
-            self.case_ic, self.ic = case_icone(boite, P, icone_, taille, hauteur + 4, hauteur)
+            self.case_ic, self.ic = case_icone(boite, icone_, taille, hauteur + 4, hauteur)
             self.case_ic.pack(side="left", padx=(0, 8) if texte else 0)
             self.parties.append(self.ic)
             self.parties_fond.append(self.case_ic)
@@ -625,7 +626,7 @@ class Barre(tk.Frame):
         self.piste.pack(side="left")
         self.valeur = tk.Label(self, bg=parent["bg"], font=P(10), width=6, anchor="e")
         self.valeur.pack(side="left")
-        self.de = EtiquetteIcone(self, P, "de", 12, bg=parent["bg"], fg=C["doux"], takefocus=1)
+        self.de = EtiquetteIcone(self, "de", 12, bg=parent["bg"], fg=C["doux"], takefocus=1)
         self.de.pack(side="left", padx=(10, 0))
         for e in ("<ButtonRelease-1>", "<space>", "<Return>"):
             self.de.bind(e, lambda _: self.au_hasard())
@@ -691,40 +692,6 @@ class Barre(tk.Frame):
                               fg=C["grise"] if not oui else C["accent"] if self.secret() else C["doux"])
         except tk.TclError:
             pass
-
-
-class Volume(tk.Label):
-    """Petite barre de volume discrète (0 à 100) : cliquer, glisser ou flèches. La toucher rallume la musique."""
-    L, H = 84, 12
-
-    def __init__(self, parent, valeur, commande, rallumer):
-        super().__init__(parent, bg=parent["bg"], borderwidth=0, padx=0, pady=4, cursor="hand2", takefocus=1)
-        self.n, self.commande, self.rallumer, self._actif = valeur, commande, rallumer, False
-        self.bind("<Button-1>", self._glisser)
-        self.bind("<B1-Motion>", self._glisser)
-        self.bind("<ButtonRelease-1>", lambda _: self.commande(self.n))
-        for touche, pas in (("Left", -5), ("Down", -5), ("Right", 5), ("Up", 5)):
-            self.bind(f"<{touche}>", lambda _, p=pas: self._mettre(self.n + p, True))
-        self.peindre()
-
-    def _glisser(self, e):
-        self.focus_set()
-        self._mettre(round((e.x - self.H / 2) / (self.L - self.H) * 100), False)
-
-    def _mettre(self, n, garder):
-        self.n = min(max(n, 0), 100)
-        self.rallumer()
-        self.commande(self.n, garder)                    # écrit sur le disque seulement au relâchement
-        self.peindre()
-
-    def actif(self, oui):
-        self._actif = oui
-        self.peindre()
-
-    def peindre(self):
-        self.configure(image=_glissiere(self.L, self.H, self["bg"], C["doux"] if self._actif else C["survol"],
-                                        C["survol"], C["texte"] if self._actif else C["grise"],
-                                        self.H / 2 + (self.L - self.H) * self.n / 100))
 
 
 class Case(tk.Label):
@@ -810,7 +777,7 @@ class Infobulle:
     def __init__(self, widget, P, texte, cote="dessous"):
         self.widget, self.P, self.texte, self.bulle, self.cote = widget, P, texte, None, cote
         widget.bind("<Enter>", self.montrer, add="+")
-        # bouton retiré ou refait sous la souris (thème, effet, langue, page) : pas de « Leave », la bulle restait affichée
+        # bouton retiré ou refait sous la souris (langue, page) : pas de « Leave », la bulle restait affichée
         for evenement in ("<Leave>", "<Unmap>", "<Destroy>"):
             widget.bind(evenement, self.cacher, add="+")
 
@@ -872,7 +839,7 @@ def ecrire(texte_widget, ligne, ton=None, effacer=False):
     texte_widget.configure(state="disabled")
 
 
-def dialogue(app, titre, texte, oui, non=None, ton="alerte"):
+def dialogue(app, titre, texte, oui, non=None, ton="alerte", icone="alerte"):
     """Fenêtre de confirmation au style de l'appli (remplace messagebox). Renvoie True pour « oui »."""
     P = app.P
     choix = {"oui": False}
@@ -882,8 +849,7 @@ def dialogue(app, titre, texte, oui, non=None, ton="alerte"):
     f.transient(app)
     cadre = tk.Frame(f, bg=C["panneau"], padx=26, pady=22)
     cadre.pack(fill="both", expand=True)
-    tk.Label(cadre, text=icone(P, "alerte"), font=P.icone(22), fg=TONS.get(ton, C["ambre"]),
-             bg=C["panneau"]).grid(row=0, column=0, rowspan=2, sticky="n", padx=(0, 18))
+    EtiquetteIcone(cadre, icone, 24, fg=TONS.get(ton, C["ambre"])).grid(row=0, column=0, rowspan=2, sticky="n", padx=(0, 18))
     tk.Label(cadre, text=titre, font=P(13, "bold", titre=True), fg=C["texte"], bg=C["panneau"]).grid(
         row=0, column=1, sticky="w")
     tk.Label(cadre, text=texte, font=P(10), fg=C["doux"], bg=C["panneau"], wraplength=440, justify="left").grid(

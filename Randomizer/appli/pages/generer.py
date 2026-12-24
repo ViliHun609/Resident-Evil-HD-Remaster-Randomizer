@@ -225,7 +225,7 @@ class Generer(Page):
         haut = tk.Frame(textes_, bg=C["panneau"]) if danger else textes_
         if danger:
             haut.pack(fill="x")
-            ligne.alerte = EtiquetteIcone(haut, P, "alerte", 12, bg=C["panneau"])
+            ligne.alerte = EtiquetteIcone(haut, "alerte", 12, bg=C["panneau"])
             ligne.alerte.pack(side="left", padx=(0, 8))
         titre = tk.Label(haut, text=libelle, font=P(11, "bold"), bg=C["panneau"], anchor="w",
                          cursor="hand2")

@@ -7,7 +7,7 @@ from tkinter import ttk
 
 from .. import systeme
 from ..theme import FAMILLES, C
-from ..widgets import Bouton, Carte, Segment, Texte
+from ..widgets import Bouton, Carte, EtiquetteIcone, Segment, Texte
 from . import Page
 
 
@@ -47,7 +47,7 @@ class Seed(Page):
                 self.changer_vue).pack(side="left")
         champ = tk.Frame(barre, bg=C["carte"], padx=10)
         champ.pack(side="right")
-        tk.Label(champ, text="" if P.icones else "⌕", font=P.icone(10), fg=C["discret"], bg=C["carte"]).pack(
+        EtiquetteIcone(champ, "chercher", 11, fg=C["discret"]).pack(
             side="left")
         e = tk.Entry(champ, textvariable=self.recherche, font=P(10), bg=C["carte"], fg=C["texte"], relief="flat",
                      insertbackground=C["texte"], width=28, highlightthickness=0)
@@ -78,8 +78,7 @@ class Seed(Page):
         # spoiler : un tableau, caché derrière un voile
         self.v_spoiler = tk.Frame(self.corps, bg=C["fond"])
         self.voile = Carte(self.v_spoiler, P)
-        tk.Label(self.voile.corps, text="" if P.icones else "◉", font=P.icone(28), fg=C["accent"],
-                 bg=C["panneau"]).pack(pady=(30, 8))
+        EtiquetteIcone(self.voile.corps, "oeil", 28, fg=C["accent"]).pack(pady=(30, 8))
         self.voile_texte = Texte(self.voile.corps, P, "", fg=C["doux"], justify="center", anchor="center")
         self.voile_texte.pack(fill="x", padx=60)
         Bouton(self.voile.corps, P, t("afficher_spoiler"), self.montrer_spoiler, genre="primaire").pack(pady=(16, 30))

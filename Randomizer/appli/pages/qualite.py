@@ -170,7 +170,7 @@ class Qualite(Page):
         self._chargement = True
         for option, var in self.options.items():
             valeur = systeme.lire_ini(dossier, option) if dossier else None
-            var.set(valeur != "0" if option == "Discord" else valeur == "1")
+            var.set(valeur == "1")
         self._chargement = False
         actif = self.chemin is not None
         for w in (self.choix_res, self.choix_freq):
@@ -245,8 +245,9 @@ class Qualite(Page):
         try:
             if not dossier:
                 raise FileNotFoundError(self.t("qdv_pas_de_jeu"))
-            if option == "Discord":                         # active par défaut : on n'écrit que le refus
-                systeme.ecrire_ini(dossier, option, None if voulu else "0")
+            if option == "Discord":                         # le refus est écrit aussi (voir systeme.appliquer_discord)
+                systeme.ecrire_ini(dossier, option, "1" if voulu else "0")
+                self.app.prefs.set("discord", "1" if voulu else "0")
             else:
                 systeme.ecrire_ini(dossier, option, "1" if voulu else None)
         except systeme.JeuLance:

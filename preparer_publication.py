@@ -57,12 +57,9 @@ FICHIERS = {
     "Randomizer/lancer.pyw": "Randomizer/lancer.pyw",
     "Randomizer/appli/__init__.py": "Randomizer/appli/__init__.py",
     "Randomizer/appli/credits_donnees.py": "Randomizer/appli/credits_donnees.py",
-    "Randomizer/appli/musique.py": "Randomizer/appli/musique.py",
     "Randomizer/appli/discord_linux.py": "Randomizer/appli/discord_linux.py",
-    "Randomizer/appli/decor.py": "Randomizer/appli/decor.py",   # thèmes (oubli de la 0.9.11 : l'appli plantait)
     "Randomizer/appli/fenetre.py": "Randomizer/appli/fenetre.py",
     "Randomizer/appli/i18n.py": "Randomizer/appli/i18n.py",
-    "Randomizer/appli/manette_nav.py": "Randomizer/appli/manette_nav.py",
     "Randomizer/appli/modele.py": "Randomizer/appli/modele.py",
     "Randomizer/appli/portraits.py": "Randomizer/appli/portraits.py",
     "Randomizer/appli/systeme.py": "Randomizer/appli/systeme.py",
@@ -94,7 +91,6 @@ FICHIERS = {
     "Randomizer/steam_fond.png": "Randomizer/steam_fond.png",
     "Randomizer/steam_logo.png": "Randomizer/steam_logo.png",
     "Randomizer/manette_steam_deck.vdf": "Randomizer/manette_steam_deck.vdf",
-    "Randomizer/manette.py": "Randomizer/manette.py",
     "Randomizer/mise_a_jour.py": "Randomizer/mise_a_jour.py",
     "Randomizer/ws_mini.py": "Randomizer/ws_mini.py",                    # WebSocket minimal (Archipelago)
     "Randomizer/client_archipelago.py": "Randomizer/client_archipelago.py",  # client Archipelago (onglet)
@@ -125,6 +121,37 @@ FICHIERS = {
     "Randomizer/creer_icone.py": "Randomizer/creer_icone.py",
     "Randomizer/construire_exe.bat": "Randomizer/construire_exe.bat",
     "Randomizer/construire_linux.sh": "Randomizer/construire_linux.sh",
+    "Randomizer/tcl_propre.sh": "Randomizer/tcl_propre.sh",              # Tcl sans les extensions d'autres logiciels
+    # icônes Lucide et police JetBrains Mono, avec leurs licences
+    "Randomizer/icones/LICENSE.txt": "Randomizer/icones/LICENSE.txt",
+    "Randomizer/icones/accueil.png": "Randomizer/icones/accueil.png",
+    "Randomizer/icones/alerte.png": "Randomizer/icones/alerte.png",
+    "Randomizer/icones/archipelago.png": "Randomizer/icones/archipelago.png",
+    "Randomizer/icones/cadenas.png": "Randomizer/icones/cadenas.png",
+    "Randomizer/icones/cafe.png": "Randomizer/icones/cafe.png",
+    "Randomizer/icones/chercher.png": "Randomizer/icones/chercher.png",
+    "Randomizer/icones/clavier.png": "Randomizer/icones/clavier.png",
+    "Randomizer/icones/copier.png": "Randomizer/icones/copier.png",
+    "Randomizer/icones/credits.png": "Randomizer/icones/credits.png",
+    "Randomizer/icones/discord.png": "Randomizer/icones/discord.png",
+    "Randomizer/icones/dossier.png": "Randomizer/icones/dossier.png",
+    "Randomizer/icones/generer.png": "Randomizer/icones/generer.png",
+    "Randomizer/icones/jouer.png": "Randomizer/icones/jouer.png",
+    "Randomizer/icones/langue.png": "Randomizer/icones/langue.png",
+    "Randomizer/icones/lien.png": "Randomizer/icones/lien.png",
+    "Randomizer/icones/maj.png": "Randomizer/icones/maj.png",
+    "Randomizer/icones/manette.png": "Randomizer/icones/manette.png",
+    "Randomizer/icones/menu.png": "Randomizer/icones/menu.png",
+    "Randomizer/icones/oeil.png": "Randomizer/icones/oeil.png",
+    "Randomizer/icones/ok.png": "Randomizer/icones/ok.png",
+    "Randomizer/icones/projet.png": "Randomizer/icones/projet.png",
+    "Randomizer/icones/qualite.png": "Randomizer/icones/qualite.png",
+    "Randomizer/icones/rafraichir.png": "Randomizer/icones/rafraichir.png",
+    "Randomizer/icones/seed.png": "Randomizer/icones/seed.png",
+    "Randomizer/icones/supprimer.png": "Randomizer/icones/supprimer.png",
+    "Randomizer/polices/JetBrainsMono-Bold.ttf": "Randomizer/polices/JetBrainsMono-Bold.ttf",
+    "Randomizer/polices/JetBrainsMono-Regular.ttf": "Randomizer/polices/JetBrainsMono-Regular.ttf",
+    "Randomizer/polices/OFL.txt": "Randomizer/polices/OFL.txt",
     # appli Steam Deck (0.9.11, 17/12/2026) : pygame, manette, plein écran ; même cœur que l'appli ordinateur
     "Randomizer/lancer_deck.py": "Randomizer/lancer_deck.py",
     "Randomizer/construire_deck_linux.sh": "Randomizer/construire_deck_linux.sh",
@@ -151,21 +178,12 @@ FICHIERS = {
     "Randomizer/logo_entete.png": "Randomizer/logo_entete.png",
     "Randomizer/logo_bana.png": "Randomizer/logo_bana.png",
     "Randomizer/logo_credits.png": "Randomizer/logo_credits.png",
-    "Randomizer/logo_entete_2.png": "Randomizer/logo_entete_2.png",
-    "Randomizer/logo_credits_2.png": "Randomizer/logo_credits_2.png",
-    "Randomizer/icone_2.png": "Randomizer/icone_2.png",
-    "Randomizer/icone_2.ico": "Randomizer/icone_2.ico",
     "Randomizer/avatar_nico.png": "Randomizer/avatar_nico.png",
     "Randomizer/avatar_nefer.png": "Randomizer/avatar_nefer.png",
     "Randomizer/avatar_arver.png": "Randomizer/avatar_arver.png",
     "Randomizer/avatar_bana.png": "Randomizer/avatar_bana.png",
     "Randomizer/avatar_jojo.png": "Randomizer/avatar_jojo.png",
-    "Randomizer/avatar_jojo_anime.png": "Randomizer/avatar_jojo_anime.png",
-    "Randomizer/nico_1.wav": "Randomizer/nico_1.wav",
-    "Randomizer/nico_2.wav": "Randomizer/nico_2.wav",
-    "Randomizer/musique_aucun.ogg": "Randomizer/musique_aucun.ogg",
-    "Randomizer/musique_halloween.ogg": "Randomizer/musique_halloween.ogg",
-    "Randomizer/musique_noel.ogg": "Randomizer/musique_noel.ogg",
+    "Randomizer/avatar_vilihun609.png": "Randomizer/avatar_vilihun609.png",
 }
 ONGLETS_RETIRES = ["Vocabulaire Benn", "Portes"]   # Portes : reprend la table du trainer de Benn (18/12/2026)
 
@@ -254,7 +272,7 @@ def ajouter_tar(tar, nom, donnees, mode):
 
 
 def verifier_liste():
-    """Garde-fou (0.9.11.1, 17/12/2026 : appli/decor.py oublié, l'exe publié plantait au démarrage) : tout fichier
+    """Garde-fou (0.9.11.1, 17/12/2026 : un fichier d'appli/ oublié, l'exe publié plantait au démarrage) : tout fichier
     .py des paquets appli/ et deck/ doit être dans la liste blanche."""
     manquants = [f.relative_to(ICI).as_posix() for d in ("Randomizer/appli", "Randomizer/deck")
                  for f in (ICI / d).rglob("*.py")

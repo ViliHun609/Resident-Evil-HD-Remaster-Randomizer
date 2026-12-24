@@ -1,7 +1,13 @@
-"""Traductions : toutes celles de textes.py (lues, jamais modifiées) + les quelques textes propres au prototype.
+"""Traductions : toutes celles de textes.py (lues, jamais modifiées) + les quelques textes propres à l'appli.
 
 Ordre des langues : celui de textes.ORDRE (fr, en, ja, es, pt, ru, zh, de, it)."""
 import textes
+
+
+def trois(en, ja, zh):
+    """Texte de la Linux Edition, dans les seules langues proposées (anglais, japonais, chinois)."""
+    return tuple({"ja": ja, "zh": zh}.get(code, en) for code in textes.ORDRE)
+
 
 # Textes nouveaux du prototype (9 langues, même ordre que textes.ORDRE)
 NOUVEAUX = {
@@ -109,14 +115,6 @@ NOUVEAUX = {
                    "测试、物品记录及吉尔“非常简单”和“普通”、克里斯“普通”难度的完整记录 · 协助记录敌人 · 提出许多功能创意和应用设计建议",
                    "Betatest, Erfassung der Gegenstände und vollständige Erfassung von Jill auf Sehr leicht und Normal sowie Chris auf Normal · Hilfe bei der Erfassung der Gegner · viele Ideen für Funktionen und Ratschläge zum Design der App",
                    "Beta test, rilevamento degli oggetti e rilevamenti completi di Jill in Molto facile e Normale, e di Chris in Normale · aiuto nel rilevamento dei nemici · molte idee per le funzioni e consigli sul design dell'app"),
-    "musique_activer": ("Musique de fond : activer", "Background music: turn on", "BGM：オンにする",
-                        "Música de fondo: activar", "Música de fundo: ativar", "Фоновая музыка: включить",
-                        "背景音乐：开启", "Hintergrundmusik: einschalten", "Musica di sottofondo: attiva"),
-    "musique_couper": ("Musique de fond : couper", "Background music: turn off", "BGM：オフにする",
-                       "Música de fondo: silenciar", "Música de fundo: silenciar", "Фоновая музыка: выключить",
-                       "背景音乐：关闭", "Hintergrundmusik: ausschalten", "Musica di sottofondo: disattiva"),
-    "musique_volume": ("Volume de la musique", "Music volume", "音楽の音量", "Volumen de la música", "Volume da música",
-                       "Громкость музыки", "音乐音量", "Musiklautstärke", "Volume della musica"),
     "role_bana": ("Création du logo\nIdée du danseur d'Halloween",
                   "Logo design\nIdea for the Halloween dancer",
                   "ロゴ制作\nハロウィンのダンサーの発案",
@@ -178,19 +176,34 @@ NOUVEAUX = {
     "enregistrer": ("Enregistrer", "Save", "保存", "Guardar", "Salvar", "Сохранить", "保存", "Speichern", "Salva"),
     "annuler": ("Annuler", "Cancel", "キャンセル", "Cancelar", "Cancelar", "Отмена", "取消", "Abbrechen", "Annulla"),
     "supprimer": ("Supprimer", "Delete", "削除", "Eliminar", "Excluir", "Удалить", "删除", "Löschen", "Elimina"),
-    "theme": ("Thème", "Theme", "テーマ", "Tema", "Tema", "Тема", "主题", "Design", "Tema"),
-    "theme_aucun": ("Aucun thème", "No theme", "テーマなし", "Sin tema", "Sem tema", "Без темы", "无主题", "Kein Design",
-                    "Nessun tema"),
-    "theme_halloween": ("Halloween", "Halloween", "ハロウィン", "Halloween", "Halloween", "Хэллоуин", "万圣节",
-                        "Halloween", "Halloween"),
-    "theme_noel": ("Noël", "Christmas", "クリスマス", "Navidad", "Natal", "Рождество", "圣诞节", "Weihnachten",
-                   "Natale"),
-    "effet_neige": ("Neige", "Snow", "雪", "Nieve", "Neve", "Снег", "雪", "Schnee", "Neve"),
-    "effet_sans_neige": ("Sans neige", "No snow", "雪なし", "Sin nieve", "Sem neve", "Без снега", "无雪", "Kein Schnee",
-                         "Niente neve"),
-    "effet_sang": ("Sang", "Blood", "血", "Sangre", "Sangue", "Кровь", "血", "Blut", "Sangue"),
-    "effet_sans_sang": ("Sans sang", "No blood", "血なし", "Sin sangre", "Sem sangue", "Без крови", "无血", "Kein Blut",
-                        "Niente sangue"),
+    "discord_question": (
+        "Afficher ta partie sur Discord ?", "Show your game on Discord?", "Discordにプレイ状況を表示しますか？",
+        "¿Mostrar tu partida en Discord?", "Mostrar sua partida no Discord?", "Показывать твою игру в Discord?",
+        "在 Discord 上显示你的游戏？", "Dein Spiel auf Discord zeigen?", "Mostrare la tua partita su Discord?"),
+    "discord_plus_tard": (
+        "Ce choix peut être changé dans « {page} ».", "You can change this later in “{page}”.",
+        "この設定は後から「{page}」で変更できます。", "Puedes cambiarlo más tarde en «{page}».",
+        "Você pode mudar isso depois em “{page}”.", "Это можно изменить позже в разделе «{page}».",
+        "以后可以在“{page}”中更改。", "Das kannst du später unter „{page}“ ändern.",
+        "Puoi cambiarlo in seguito in «{page}»."),
+    "discord_oui": ("Afficher", "Show it", "表示する", "Mostrar", "Mostrar", "Показывать", "显示", "Zeigen", "Mostra"),
+    "discord_non": ("Ne pas afficher", "Don't show it", "表示しない", "No mostrar", "Não mostrar", "Не показывать",
+                    "不显示", "Nicht zeigen", "Non mostrare"),
+    "credits_fork": ("Édition Linux", "Linux Edition", "Linux Edition", "Edición Linux", "Edição Linux",
+                     "Версия для Linux", "Linux 版", "Linux-Ausgabe", "Edizione Linux"),
+    "credits_fork_role": ("Responsable de ce fork", "Maker of this fork", "このフォークの制作者", "Responsable de este fork",
+                          "Responsável por este fork", "Автор этого форка", "此分支的制作者", "Betreut diesen Fork",
+                          "Cura questo fork"),
+    "soutien_titre": trois("Support the original creator", "原作者を支援する", "支持原作者"),
+    "soutien_role": trois("Creator of the randomizer", "ランダマイザーの作者", "随机化器的作者"),
+    "soutien_texte": trois(
+        "The randomizer was created by Jojo / Michiyo. ViliHun609, who makes this Linux Edition, only improves their work.",
+        "このランダマイザーを作ったのは Jojo / Michiyo です。Linux Edition を制作する ViliHun609 は、その作品を改良しているだけです。",
+        "本随机化器由 Jojo / Michiyo 制作。制作此 Linux 版的 ViliHun609 只是在其作品的基础上进行改进。"),
+    "soutien_don": trois(
+        "If you enjoy it, please support its original creator. The button opens their own Ko-fi page: donations go to them, not to this fork.",
+        "気に入ったら、ぜひ原作者を支援してください。ボタンを押すと原作者本人の Ko-fi ページが開きます。寄付はこのフォークではなく原作者に届きます。",
+        "如果你喜欢它，请支持原作者。按钮会打开原作者本人的 Ko-fi 页面：捐款归原作者所有，与此分支无关。"),
     "langue": ("Langue", "Language", "言語", "Idioma", "Idioma", "Язык", "语言", "Sprache", "Lingua"),
 }
 

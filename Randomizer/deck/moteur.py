@@ -522,7 +522,7 @@ class Appli:
         self.ecran = pygame.display.set_mode((LARGEUR, HAUTEUR), drapeaux, vsync=1)
         pygame.mouse.set_visible(not plein_ecran)
         try:                                           # logo de Bana, en haut de la barre
-            image = pygame.image.load(str(systeme.ressource_logo("icone.png"))).convert_alpha()
+            image = pygame.image.load(str(systeme.ressource("icone.png"))).convert_alpha()
             self.logo = pygame.transform.smoothscale(image, (62, 62))
             pygame.display.set_icon(image)
         except (pygame.error, OSError, TypeError):
@@ -530,8 +530,7 @@ class Appli:
         self.horloge = pygame.time.Clock()
         self.entree = Entree()
         self.prefs = systeme.Preferences()
-        pref = self.prefs.get("langue", "auto")
-        self.langue = textes.langue_systeme() if pref == "auto" else pref
+        self.langue = textes.langue_choisie(self.prefs.get("langue", "auto"))
         style.langue_courante = self.langue
         self.file = queue.Queue()
         self.dialogues, self.toasts = [], []

@@ -12,8 +12,8 @@ from tkinter import filedialog, ttk
 import textes
 
 from .. import systeme
-from ..theme import C, TONS, icone
-from ..widgets import Bouton, Carte, Defilable, Interrupteur, Segment, Texte, ecrire, journal
+from ..theme import C, TONS
+from ..widgets import Bouton, Carte, Defilable, EtiquetteIcone, Interrupteur, Segment, Texte, ecrire, journal
 from . import Page
 
 BOUTONS_MANETTE = (("A", 0x1000), ("B", 0x2000), ("X", 0x4000), ("Y", 0x8000), ("LB", 0x100), ("RB", 0x200),
@@ -217,8 +217,8 @@ class Archipelago(Page):
         mf = tk.Frame(r, bg=C["panneau"])
         mf.grid(row=1, column=1, sticky="w", pady=4)
         # icône de manette, dans une case comme celle du clavier au-dessus (Jojo, 12/12/2026)
-        tk.Label(mf, text=icone(P, "manette"), font=P.icone(10), fg=C["texte"], bg=C["carte"], padx=13,
-                 pady=6).pack(side="left", fill="y", padx=(0, 8))
+        EtiquetteIcone(mf, "manette", 11, fg=C["texte"], bg=C["carte"], padx=13, pady=6).pack(
+            side="left", fill="y", padx=(0, 8))
         noms = [n for n, _ in BOUTONS_MANETTE]
         self.b1, self.b2 = tk.StringVar(self), tk.StringVar(self)
         for i, v in enumerate((self.b1, self.b2)):

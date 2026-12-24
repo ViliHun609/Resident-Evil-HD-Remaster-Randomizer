@@ -4,7 +4,7 @@ from appli import i18n
 import textes as _textes
 
 ORDRE = _textes.ORDRE
-langue_systeme = _textes.langue_systeme
+langue_choisie = _textes.langue_choisie
 
 DECK = {
     "deck_valider": ("Valider", "Select", "決定", "Aceptar", "Confirmar", "Выбрать", "确定", "Auswählen", "Conferma"),

@@ -43,7 +43,7 @@ from pathlib import Path
 from openpyxl import load_workbook
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))   # textes.py, même avec python -I
-from textes import tr, Msg, rendre  # noqa: E402
+from textes import tr, Msg, langue_systeme, rendre  # noqa: E402
 from noms_objets import nom_officiel  # noqa: E402
 import logique_cles  # noqa: E402
 import melange_ennemis  # noqa: E402
@@ -1361,7 +1361,7 @@ def main():
 
     graine = args.graine if args.graine is not None else tirer_graine()
     if not produire(graine, args.armes_aleatoires, args.fichier, ".", args.installer, args.dossier_jeu,
-                    personnage=args.personnage, difficulte=args.difficulte,
+                    personnage=args.personnage, difficulte=args.difficulte, langue=langue_systeme(),
                     objets_visibles=not args.objets_invisibles, armes_bonus=args.armes_bonus):
         sys.exit(1)
 

@@ -1,8 +1,8 @@
-"""Palette, polices, icônes et style ttk du prototype.
+"""Palette, polices, icônes et style ttk de l'appli.
 
 Choix : un noir bleuté profond, des surfaces en 3 niveaux (fond < panneau < carte), un seul rouge vif pour
-l'action principale, l'ambre pour les mises en garde. Les icônes viennent de la police d'icônes de Windows 11
-(Segoe Fluent Icons) : nettes à toutes les tailles et sans aucun dessin pixel par pixel au démarrage."""
+l'action principale, l'ambre pour les mises en garde. Les icônes sont des images livrées avec l'appli (icones/, Lucide) et
+JetBrains Mono (polices/) sert aux titres et aux chiffres : même rendu sur tous les Linux, rien à installer."""
 from tkinter import font as tkfont
 from tkinter import ttk
 
@@ -29,47 +29,6 @@ C = {
     "lien": "#7cb4ff",
     "or": "#e2b93b",
 }
-BASE = dict(C)                 # palette sans thème, pour revenir en arrière
-
-# Thèmes de saison (Jojo, 16-17/12/2026) : surfaces franchement teintées (Halloween violet nuit, Noël vert sapin),
-# accent et textes secondaires accordés ; les couleurs de sens (ok, ambre, danger, familles d'objets, difficultés)
-# restent les mêmes pour garder leur lecture
-PALETTES = {
-    "halloween": {"fond": "#1a0e24", "rail": "#100718", "panneau": "#25132f", "carte": "#2f193b", "survol": "#3c2049",
-                  "bord": "#4b2a5e", "doux": "#c3abd3", "discret": "#8c779c", "grise": "#5c4a6b",
-                  "accent": "#ff7518", "accent_survol": "#ff9140", "accent_fond": "#3d1d0a"},
-    "noel": {"fond": "#0a1d13", "rail": "#05130c", "panneau": "#0f2a1b", "carte": "#153523", "survol": "#1d442d",
-             "bord": "#265a3c", "doux": "#a9c7b5", "discret": "#6f8f7c", "grise": "#4a6655",
-             "accent": "#e5383b", "accent_survol": "#f25356", "accent_fond": "#3b1416"},
-}
-
-
-def saison(jour):
-    """« halloween » du 10 octobre au 2 novembre, « noel » du 1er décembre au 6 janvier, sinon None."""
-    if (jour.month == 10 and jour.day >= 10) or (jour.month == 11 and jour.day <= 2):
-        return "halloween"
-    if jour.month == 12 or (jour.month == 1 and jour.day <= 6):
-        return "noel"
-    return None
-
-
-def id_saison(jour):
-    """Identifiant de la période en cours (le choix du joueur vaut pour cette période-là)."""
-    nom = saison(jour)
-    if nom == "noel":
-        return f"noel-{jour.year if jour.month == 12 else jour.year - 1}"
-    if nom == "halloween":
-        return f"halloween-{jour.year}"
-    return f"avant-noel-{jour.year}" if jour.month == 11 else f"avant-halloween-{jour.year}"
-
-
-def appliquer_palette(nom):
-    """Change les couleurs EN PLACE (tous les modules partagent le même dictionnaire C) ; « aucun » : palette de base."""
-    C.clear()
-    C.update(BASE)
-    C.update(PALETTES.get(nom, {}))
-
-
 # Couleurs des familles d'objets (spoiler / indices), comme l'appli
 FAMILLES = {"cle": C["or"], "enigme": "#c39bff", "arme": "#ff6b6b", "soin": C["ok"], "munitions": C["lien"],
             "ruban": "#36d6e7", "defense": "#ff8fc7", "ennemi": "#ff9f45", "porte": "#c9a27a", "meme": "#ffffff"}
@@ -77,15 +36,27 @@ FAMILLES = {"cle": C["or"], "enigme": "#c39bff", "arme": "#ff6b6b", "soin": C["o
 DIFFICULTE_COULEURS = {"Très facile": C["ok"], "Facile": C["lien"], "Normal": C["ambre"], "Difficile": C["danger"]}
 TONS = {"note": C["discret"], "alerte": C["ambre"], "danger": C["danger"], "ok": C["ok"]}
 
-# Icônes : (Segoe Fluent Icons, repli Unicode pour Linux / Steam Deck)
-ICONES = {"accueil": ("", "⌂"), "generer": ("⚄", "⚄"), "seed": ("", "◉"),
-          "qualite": ("", "⚙"), "archipelago": ("", "◎"), "projet": ("", "♥"), "credits": ("", "☺"), "clavier": ("", "⌨"),
-          "jouer": ("", "▶"), "dossier": ("", "▤"), "de": ("⚄", "⚄"), "maj": ("", "↓"),
-          "rafraichir": ("", "⟳"), "chercher": ("", "⌕"), "ok": ("", "✓"),
-          "alerte": ("", "!"), "steam": ("", "▣"), "copier": ("", "⧉"),
-          "cle": ("", "⚿"), "langue": ("", "A"), "supprimer": ("", "✕"), "lien": ("", "→"),
-          "chevron": ("", "›"), "oeil": ("", "◉"), "manette": ("", "▣"), "cafe": ("\uEC32", "\u2615"),
-          "son": ("\uE767", "\u266A"), "muet": ("\uE74F", "\u266A")}
+# Icônes : images de icones/<nom>.png, teintées à la demande (widgets.image_icone). « de » : même dessin que « generer »
+FICHIERS_ICONES = {"de": "generer"}
+
+
+def charger_polices(fichiers):
+    """Rend des polices livrées avec l'appli utilisables par Tk, pour ce programme seulement (rien n'est installé).
+    À appeler avant la création de la fenêtre. En cas d'échec, Polices prend une police du système."""
+    import ctypes
+    import os
+    import sys
+    try:
+        if sys.platform == "win32":
+            for f in fichiers:
+                ctypes.windll.gdi32.AddFontResourceExW(str(f), 0x10, 0)          # 0x10 : FR_PRIVATE
+        else:
+            fc = ctypes.CDLL("libfontconfig.so.1")                               # celle que Tk a déjà chargée
+            fc.FcConfigAppFontAddFile.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+            for f in fichiers:
+                fc.FcConfigAppFontAddFile(None, os.fsencode(str(f)))
+    except (OSError, AttributeError):
+        pass
 
 
 class Polices:
@@ -101,31 +72,12 @@ class Polices:
         else:
             texte = premiere("Segoe UI Variable Text", "Segoe UI", "Noto Sans", "Cantarell", "DejaVu Sans",
                              "Helvetica")
-            titre = premiere("Segoe UI Variable Display", "Segoe UI Semibold", texte)
-        self.icones = "Segoe Fluent Icons" in familles or "Segoe MDL2 Assets" in familles
-        self.famille_icones = "Segoe Fluent Icons" if "Segoe Fluent Icons" in familles else "Segoe MDL2 Assets"
+            titre = premiere("JetBrains Mono", "Segoe UI Variable Display", "Segoe UI Semibold", texte)
         self.texte, self.titre = texte, titre
-        self.mono = premiere("Cascadia Mono", "Consolas", "DejaVu Sans Mono", "Courier")
+        self.mono = premiere("JetBrains Mono", "Cascadia Mono", "Consolas", "DejaVu Sans Mono", "Courier")
 
     def __call__(self, taille=10, *styles, titre=False):
         return (self.titre if titre else self.texte, taille, *styles)
-
-    def icone(self, taille=12):
-        return (self.famille_icones, taille) if self.icones else (self.texte, taille)
-
-
-# icônes dessinées par l'appli (widgets.EtiquetteIcone) au lieu d'une police : le dé (Segoe Fluent Icons n'en a pas,
-# et la police d'emoji coûtait 0,3 s au démarrage)
-DESSINS = {"generer", "de"}
-
-
-def police_icone(polices, nom, taille):
-    return polices.icone(taille)
-
-
-def icone(polices, nom):
-    fluent, repli = ICONES[nom]
-    return fluent if polices.icones else repli
 
 
 def appliquer(racine, P):

@@ -21,10 +21,8 @@ Formats TEX (version 0x9D) : en-tête 16 octets (largeur = (mot 2 >> 6) & 0x1FFF
 """
 import math
 import struct
-
+from collections import Counter
 from pathlib import Path
-
-import numpy as np
 
 import modeles_sol as ms
 
@@ -53,135 +51,130 @@ SATURATION = 1.0
 
 
 # ------------------------------------------------------------------------------------------- DXT
+# Une image = une liste de lignes de pixels (r, v, b, a). Python pur (numpy pesait 30 Mo dans l'appli Linux) : nos
+# textures sont presque unies, chaque bloc 4 x 4 différent n'est donc calculé qu'une fois.
 def _565(c):
-    return np.stack([((c >> 11) & 31) * 255 // 31, ((c >> 5) & 63) * 255 // 63, (c & 31) * 255 // 31], -1)
+    return ((c >> 11) & 31) * 255 // 31, ((c >> 5) & 63) * 255 // 63, (c & 31) * 255 // 31
 
 
-def _blocs(img):
-    h, w = img.shape[:2]
-    return img.reshape(h // 4, 4, w // 4, 4, -1).swapaxes(1, 2).reshape(h // 4 * (w // 4), 16, -1)
+def _en_565(p):
+    return ((p[0] * 31 + 127) // 255 << 11) | ((p[1] * 63 + 127) // 255 << 5) | ((p[2] * 31 + 127) // 255)
 
 
-def _image(blocs, w, h):
-    c = blocs.shape[-1]
-    return blocs.reshape(h // 4, w // 4, 4, 4, c).swapaxes(1, 2).reshape(h, w, c)
-
-
-def decoder_couleur(data, n):
-    b = np.frombuffer(data, dtype="<u2", count=n * 4).reshape(n, 4)
-    c0, c1 = b[:, 0].astype(np.int32), b[:, 1].astype(np.int32)
-    idx = (b[:, 2].astype(np.uint32) | (b[:, 3].astype(np.uint32) << 16))
+def decoder_couleur(bloc):
+    """8 octets DXT1 -> 16 couleurs (r, v, b)."""
+    c0, c1, idx = struct.unpack("<HHI", bloc)
     p0, p1 = _565(c0), _565(c1)
-    quatre = (c0 > c1)[:, None]
-    p2 = np.where(quatre, (2 * p0 + p1) // 3, (p0 + p1) // 2)
-    p3 = np.where(quatre, (p0 + 2 * p1) // 3, 0)
-    pal = np.stack([p0, p1, p2, p3], 1)
-    sel = (idx[:, None] >> (2 * np.arange(16))) & 3
-    return np.take_along_axis(pal, sel[:, :, None].astype(np.int64), 1)
+    if c0 > c1:
+        p2, p3 = (tuple((2 * a + b) // 3 for a, b in zip(x, y)) for x, y in ((p0, p1), (p1, p0)))
+    else:
+        p2, p3 = tuple((a + b) // 2 for a, b in zip(p0, p1)), (0, 0, 0)
+    palette = (p0, p1, p2, p3)
+    return [palette[(idx >> (2 * k)) & 3] for k in range(16)]
 
 
-def decoder_alpha(data, n):
-    b = np.frombuffer(data, dtype=np.uint8, count=n * 8).reshape(n, 8).astype(np.int32)
-    a0, a1 = b[:, 0], b[:, 1]
-    bits = sum(b[:, 2 + k].astype(np.uint64) << np.uint64(8 * k) for k in range(6))
-    huit = (a0 > a1)[:, None]
-    i = np.arange(1, 7)
-    tab8 = np.concatenate([a0[:, None], a1[:, None], (a0[:, None] * (7 - i) + a1[:, None] * i) // 7], 1)
-    j = np.arange(1, 5)
-    tab6 = np.concatenate([a0[:, None], a1[:, None], (a0[:, None] * (5 - j) + a1[:, None] * j) // 5,
-                           np.zeros((len(a0), 1), int), np.full((len(a0), 1), 255)], 1)
-    tab = np.where(huit, tab8, tab6)
-    sel = ((bits[:, None] >> (np.uint64(3) * np.arange(16, dtype=np.uint64))) & np.uint64(7)).astype(np.int64)
-    return np.take_along_axis(tab, sel, 1)
+def decoder_alpha(bloc):
+    """8 octets d'alpha DXT5 -> 16 valeurs."""
+    a0, a1, bits = bloc[0], bloc[1], int.from_bytes(bloc[2:8], "little")
+    if a0 > a1:
+        table = [a0, a1] + [(a0 * (7 - i) + a1 * i) // 7 for i in range(1, 7)]
+    else:
+        table = [a0, a1] + [(a0 * (5 - i) + a1 * i) // 5 for i in range(1, 5)] + [0, 255]
+    return [table[(bits >> (3 * k)) & 7] for k in range(16)]
 
 
-def coder_couleur(blocs):
+def coder_couleur(pixels):
     """DXT1 (4 couleurs) : extrémités = minimum et maximum le long de l'axe de plus grande étendue."""
-    f = blocs[:, :, :3].astype(np.float32)
-    moy = f.mean(1, keepdims=True)
-    axe = f.max(1) - f.min(1)
-    axe = axe / np.maximum(np.linalg.norm(axe, axis=1, keepdims=True), 1e-6)
-    proj = ((f - moy) * axe[:, None, :]).sum(2)
-    lo = np.take_along_axis(f, proj.argmin(1)[:, None, None].repeat(3, 2), 1)[:, 0]
-    hi = np.take_along_axis(f, proj.argmax(1)[:, None, None].repeat(3, 2), 1)[:, 0]
-
-    def en565(p):
-        p = np.clip(np.rint(p), 0, 255).astype(np.int32)
-        return ((p[:, 0] * 31 + 127) // 255 << 11) | ((p[:, 1] * 63 + 127) // 255 << 5) | ((p[:, 2] * 31 + 127) // 255)
-    c0, c1 = en565(hi), en565(lo)
-    egal = c0 == c1
-    c0 = np.where(egal & (c0 < 0xFFFF), c0 + 1, c0)     # c0 > c1 : mode à 4 couleurs
-    c1 = np.where(egal & (c0 == 0xFFFF) & (c1 == 0xFFFF), 0xFFFE, c1)
-    inv = c0 < c1
-    c0, c1 = np.where(inv, c1, c0), np.where(inv, c0, c1)
-    p0, p1 = _565(c0).astype(np.float32), _565(c1).astype(np.float32)
-    pal = np.stack([p0, p1, (2 * p0 + p1) / 3, (p0 + 2 * p1) / 3], 1)
-    d = ((f[:, :, None, :] - pal[:, None, :, :]) ** 2).sum(3)
-    sel = d.argmin(2).astype(np.uint32)
-    idx = (sel << (2 * np.arange(16, dtype=np.uint32))).sum(1).astype(np.uint32)
-    sortie = np.zeros((len(blocs), 4), dtype="<u2")
-    sortie[:, 0], sortie[:, 1] = c0, c1
-    sortie[:, 2], sortie[:, 3] = idx & 0xFFFF, idx >> 16
-    return sortie.tobytes()
+    axe = [max(p[c] for p in pixels) - min(p[c] for p in pixels) for c in range(3)]
+    proj = [sum(p[c] * axe[c] for c in range(3)) for p in pixels]
+    c0, c1 = _en_565(pixels[proj.index(max(proj))]), _en_565(pixels[proj.index(min(proj))])
+    if c0 == c1:                                        # c0 > c1 : mode à 4 couleurs
+        if c0 < 0xFFFF:
+            c0 += 1
+        else:
+            c1 = 0xFFFE
+    if c0 < c1:
+        c0, c1 = c1, c0
+    p0, p1 = _565(c0), _565(c1)
+    # palette et distances multipliées par 3 : tout reste en nombres entiers
+    palette = [[3 * a for a in p0], [3 * b for b in p1], [2 * a + b for a, b in zip(p0, p1)],
+               [a + 2 * b for a, b in zip(p0, p1)]]
+    idx = 0
+    for k, p in enumerate(pixels):
+        d = [sum((3 * p[c] - q[c]) ** 2 for c in range(3)) for q in palette]
+        idx |= d.index(min(d)) << (2 * k)
+    return struct.pack("<HHI", c0, c1, idx)
 
 
 def coder_alpha(valeurs):
-    v = valeurs.astype(np.int32)
-    a0, a1 = v.max(1), v.min(1)
-    a0 = np.where(a0 == a1, np.minimum(a0 + 1, 255), a0)
-    a1 = np.where(a0 == a1, a1 - 1, a1)
-    i = np.arange(8)
-    tab = np.stack([a0, a1] + [(a0 * (7 - k) + a1 * k) // 7 for k in range(1, 7)], 1)
-    sel = np.abs(v[:, :, None] - tab[:, None, :]).argmin(2).astype(np.uint64)
-    bits = (sel << (np.uint64(3) * np.arange(16, dtype=np.uint64))).sum(1)
-    sortie = np.zeros((len(v), 8), dtype=np.uint8)
-    sortie[:, 0], sortie[:, 1] = a0, a1
-    for k in range(6):
-        sortie[:, 2 + k] = (bits >> np.uint64(8 * k)) & np.uint64(0xFF)
-    del i
-    return sortie
+    a0, a1 = max(valeurs), min(valeurs)
+    if a0 == a1:
+        a0 = min(a0 + 1, 255)
+        if a0 == a1:
+            a1 -= 1
+    table = [a0, a1] + [(a0 * (7 - k) + a1 * k) // 7 for k in range(1, 7)]
+    bits = 0
+    for k, v in enumerate(valeurs):
+        ecarts = [abs(v - t) for t in table]
+        bits |= ecarts.index(min(ecarts)) << (3 * k)
+    return bytes((a0, a1)) + bits.to_bytes(6, "little")
 
 
 # ------------------------------------------------------------------------------------------- TEX
-def lire_tex(d):
+def entete_tex(d):
+    """(largeur, hauteur, nombre de mipmaps, format) d'une texture."""
     _, b, c = struct.unpack_from("<III", d, 4)
-    w, h, mips, fmt = (b >> 6) & 0x1FFF, (b >> 19) & 0x1FFF, b & 0x3F, (c >> 8) & 0xFF
-    pos = struct.unpack_from("<I", d, 16)[0]
-    n = (w // 4) * (h // 4)
-    if fmt in (0x14, 0x19):
-        img = decoder_couleur(d[pos:], n)
-        img = np.concatenate([img, np.full((n, 16, 1), 255)], 2)
-    elif fmt in (0x18, 0x1F):
-        b = np.frombuffer(d[pos:], dtype=np.uint8, count=n * 16).reshape(n, 16)
-        alpha = decoder_alpha(b[:, :8].tobytes(), n)
-        img = np.concatenate([decoder_couleur(b[:, 8:].tobytes(), n), alpha[:, :, None]], 2)
-    else:
+    return (b >> 6) & 0x1FFF, (b >> 19) & 0x1FFF, b & 0x3F, (c >> 8) & 0xFF
+
+
+def pixel_frequent(d):
+    """La couleur (r, v, b, a) la plus fréquente d'une texture ; à égalité, la plus petite."""
+    w, h, _, fmt = entete_tex(d)
+    pos, n = struct.unpack_from("<I", d, 16)[0], (w // 4) * (h // 4)
+    if fmt not in (0x14, 0x19, 0x18, 0x1F):
         raise ValueError(f"format de texture inconnu : {fmt:#x}")
-    return w, h, mips, fmt, _image(img.astype(np.uint8), w, h)
+    taille = 8 if fmt in (0x14, 0x19) else 16
+    nombres = Counter()
+    for bloc, fois in Counter(d[pos + k * taille:pos + (k + 1) * taille] for k in range(n)).items():
+        alphas = decoder_alpha(bloc[:8]) if taille == 16 else [255] * 16
+        for (r, v, b), a in zip(decoder_couleur(bloc[-8:]), alphas):
+            nombres[r, v, b, a] += fois
+    return min(nombres, key=lambda p: (-nombres[p], p))
 
 
-def ecrire_tex(d, img):
-    """Même en-tête, toutes les mipmaps recalculées depuis img (taille et format d'origine)."""
-    _, b, c = struct.unpack_from("<III", d, 4)
-    w, h, mips, fmt = (b >> 6) & 0x1FFF, (b >> 19) & 0x1FFF, b & 0x3F, (c >> 8) & 0xFF
-    entete = bytearray(d[:16 + 4 * mips])
-    donnees, niveau = bytearray(), img.astype(np.float32)
+def _reduire(image):
+    """Mipmap suivante : moyenne des pixels par carrés de 2 x 2 (2 x 1 ou 1 x 2 au bout)."""
+    pas_y, pas_x = (2 if len(image) > 1 else 1), (2 if len(image[0]) > 1 else 1)
+    n, moyennes, sortie = pas_x * pas_y, {}, []
+    for y in range(0, len(image), pas_y):
+        lignes, ligne = image[y:y + pas_y], []
+        for x in range(0, len(image[0]), pas_x):
+            carre = tuple(p for l in lignes for p in l[x:x + pas_x])
+            if carre not in moyennes:
+                moyennes[carre] = tuple(sum(v) / n for v in zip(*carre))
+            ligne.append(moyennes[carre])
+        sortie.append(ligne)
+    return sortie
+
+
+def ecrire_tex(d, image):
+    """Même en-tête, toutes les mipmaps recalculées depuis image (taille et format d'origine)."""
+    _, _, mips, fmt = entete_tex(d)
+    entete, donnees, codes = bytearray(d[:16 + 4 * mips]), bytearray(), {}
     for m in range(mips):
         struct.pack_into("<I", entete, 16 + 4 * m, len(entete) + len(donnees))
-        hh, ww = niveau.shape[:2]
-        bloc = niveau
-        if hh < 4 or ww < 4:                              # derniers niveaux : un bloc 4×4
-            bloc = np.repeat(np.repeat(niveau, max(1, 4 // hh), 0), max(1, 4 // ww), 1)[:4, :4]
-        blocs = _blocs(np.clip(np.rint(bloc), 0, 255).astype(np.uint8))
-        if fmt in (0x14, 0x19):
-            donnees += coder_couleur(blocs)
-        else:
-            alpha = coder_alpha(blocs[:, :, 3])
-            couleur = np.frombuffer(coder_couleur(blocs), dtype=np.uint8).reshape(-1, 8)
-            donnees += np.concatenate([alpha, couleur], 1).tobytes()
+        hh, ww = len(image), len(image[0])
+        for y in range(0, hh, 4):
+            for x in range(0, ww, 4):                   # derniers niveaux (moins de 4 pixels) : pixels répétés
+                bloc = tuple(image[y + (j if hh >= 4 else j * hh // 4)][x + (i if ww >= 4 else i * ww // 4)]
+                             for j in range(4) for i in range(4))
+                if bloc not in codes:
+                    pixels = [tuple(min(max(round(v), 0), 255) for v in p) for p in bloc]
+                    codes[bloc] = (b"" if fmt in (0x14, 0x19) else coder_alpha([p[3] for p in pixels])
+                                   ) + coder_couleur(pixels)
+                donnees += codes[bloc]
         if hh > 1 or ww > 1:
-            niveau = niveau.reshape(max(hh // 2, 1), hh // max(hh // 2, 1), max(ww // 2, 1), ww // max(ww // 2, 1),
-                                    -1).mean((1, 3))
+            image = _reduire(image)
     return bytes(entete) + bytes(donnees)
 
 
@@ -237,12 +230,13 @@ def maillage_logo():
             b1, h1 = tour + 2 * ((i + 1) % SEGMENTS), tour + 2 * ((i + 1) % SEGMENTS) + 1
             triangles += [(b0, h0, b1), (b1, h0, h1)]
     # sens direct : normale géométrique dans le sens de la normale du sommet (comme les modèles du jeu)
-    pos = np.array([v[0] for v in sommets])
-    nor = np.array([v[1] for v in sommets], dtype=float)
     corriges = []
     for a, b, c in triangles:
-        g = np.cross(pos[b] - pos[a], pos[c] - pos[a])
-        corriges.append((a, b, c) if np.dot(g, nor[a] + nor[b] + nor[c]) >= 0 else (a, c, b))
+        pa, pb, pc = (sommets[k][0] for k in (a, b, c))
+        (ux, uy, uz), (vx, vy, vz) = (tuple(q - o for q, o in zip(p, pa)) for p in (pb, pc))
+        g = (uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx)
+        n = [sum(v) for v in zip(*(sommets[k][1] for k in (a, b, c)))]
+        corriges.append((a, b, c) if sum(x * y for x, y in zip(g, n)) >= 0 else (a, c, b))
     return sommets, corriges
 
 
@@ -259,17 +253,18 @@ def construire_mod(gabarit, apercu=False):
         h = max(v[0][1] for v in sommets) / 2
         sommets = [(((p[0]) * ECHELLE_APERCU, (p[1] - h) * ECHELLE_APERCU, p[2] * ECHELLE_APERCU), n, tg, uv)
                    for p, n, tg, uv in sommets]
-    pos = np.array([v[0] for v in sommets])
-    bmin, bmax = pos.min(0), pos.max(0)
+    pos = [v[0] for v in sommets]
+    bmin, bmax = [min(v) for v in zip(*pos)], [max(v) for v in zip(*pos)]
     # Boîte englobante élargie au sol (Jojo, 09/12/2026 : logo debout, 2,5 d'épaisseur, impossible à ramasser à côté
     # d'une bougie à examiner) : zone de ramassage d'un objet ordinaire, le dessin ne change pas. Les positions sont
     # quantifiées dans cette boîte (l'os en reprend le coin), donc rien ne bouge.
     if not apercu:
-        bmin = np.minimum(bmin, [-BOITE_SOL, 0.0, -BOITE_SOL])
-        bmax = np.maximum(bmax, [BOITE_SOL, 0.0, BOITE_SOL])
-    taille = float((bmax - bmin).max())
-    centre = (bmin + bmax) / 2
-    rayon = float(np.linalg.norm(pos - centre, axis=1).max())
+        bmin = [min(a, b) for a, b in zip(bmin, (-BOITE_SOL, 0.0, -BOITE_SOL))]
+        bmax = [max(a, b) for a, b in zip(bmax, (BOITE_SOL, 0.0, BOITE_SOL))]
+    cotes = [b - a for a, b in zip(bmin, bmax)]
+    taille = max(cotes)
+    centre = [(a + b) / 2 for a, b in zip(bmin, bmax)]
+    rayon = max(math.dist(p, centre) for p in pos)
     nmat = struct.unpack_from("<H", gabarit, 0x0A)[0]
     o_os, o_grp, o_mat, o_mesh, o_vb = struct.unpack_from("<5I", gabarit, 0x24)
     ancien_min = struct.unpack_from("<3f", gabarit, 0x50)
@@ -277,8 +272,8 @@ def construire_mod(gabarit, apercu=False):
     # sommets
     vb = bytearray()
     for p, n, tg, uv in sommets:
-        q = np.clip(np.rint((np.array(p) - bmin) / taille * 32767), 0, 32767).astype(int)
-        uvb = np.array(uv, dtype=np.float16).tobytes()
+        q = [min(max(round((v - a) / taille * 32767), 0), 32767) for v, a in zip(p, bmin)]
+        uvb = struct.pack("<2e", *uv)
         vb += struct.pack("<4h", *q, 0) + _octets_vecteur(n) + _octets_vecteur(tg) + uvb
         if not apercu:                                  # sommets de 32 o : UV de l'éclat
             vb += b"\0" * 4 + uvb + b"\0" * 4
@@ -293,7 +288,7 @@ def construire_mod(gabarit, apercu=False):
     k = os_.find(struct.pack("<3f", *ancien_min))
     if k >= 0:
         struct.pack_into("<3f", os_, k, *bmin)
-    struct.pack_into("<f", os_, 4, float(np.linalg.norm(bmax - bmin)))
+    struct.pack_into("<f", os_, 4, math.hypot(*cotes))
     grp = bytearray(gabarit[o_grp:o_mat])
     struct.pack_into("<4f", grp, 0x10, *centre, rayon)
     noms = gabarit[o_mat:o_mat + 128 * nmat]
@@ -313,7 +308,7 @@ def construire_mod(gabarit, apercu=False):
     struct.pack_into("<4f", boite, 0x30, *bmax, 0)
     struct.pack_into("<12f", boite, 0x40, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0)
     struct.pack_into("<4f", boite, 0x70, *centre, 1)
-    struct.pack_into("<4f", boite, 0x80, *((bmax - bmin) / 2), 0)
+    struct.pack_into("<4f", boite, 0x80, *(c / 2 for c in cotes), 0)
     entete = bytearray(gabarit[:o_os])
     n_os = o_os
     n_grp = n_os + len(os_)
@@ -338,17 +333,14 @@ def construire_mod(gabarit, apercu=False):
 
 def texture_couleurs(w, h):
     """Texture 4 × 4 cases : dessus des disques (cases 0-5), tours plus sombres (cases 8-13)."""
-    img = np.zeros((h, w, 4), dtype=np.uint8)
-    img[:, :, 3] = 255
+    cases = [(0, 0, 0, 255)] * 16
     for k, (_, c) in enumerate(DISQUES):
         gris = sum(c) / 3
         vive = [max(0, min(255, gris + (v - gris) * SATURATION)) for v in c]
         for case, f in ((k, 1.0), (8 + k, 0.7)):
-            x0, y0 = (case % 4) * w // 4, (case // 4) * h // 4
-            img[y0:y0 + h // 4, x0:x0 + w // 4, :3] = [int(v * f) for v in vive]
-    x0, y0 = (CASE_NOIRE % 4) * w // 4, (CASE_NOIRE // 4) * h // 4
-    img[y0:y0 + h // 4, x0:x0 + w // 4, :3] = NOIR
-    return img
+            cases[case] = (*(int(v * f) for v in vive), 255)
+    cases[CASE_NOIRE] = (*NOIR, 255)
+    return [[cases[y * 4 // h * 4 + x * 4 // w] for x in range(w)] for y in range(h)]
 
 
 # ------------------------------------------------------------------------------------------- archive
@@ -365,16 +357,17 @@ def fabriquer(dossier_jeu):
     for nom, d in fichiers:
         if not nom.startswith(base) or not nom.endswith(".tex"):
             continue
-        w, h, _, _, img = lire_tex(d)
+        w, h, _, _ = entete_tex(d)
         if nom.endswith("_BM.tex"):
-            img = texture_couleurs(w, h)
+            image = texture_couleurs(w, h)
         elif nom.endswith("_NM.tex"):                  # relief plat : la valeur la plus fréquente de la texture
-            valeurs, nombres = np.unique(img.reshape(-1, 4), axis=0, return_counts=True)
-            img = np.broadcast_to(valeurs[nombres.argmax()], img.shape).copy()
+            image = [[pixel_frequent(d)] * w] * h
         elif nom.endswith("_MM.tex"):                  # pas de reflet métallique : couleurs mates
-            img = np.zeros_like(img)
-            img[:, :, 3] = 255
-        sortie.append((nom.replace(base, DOSSIER + "i200"), ecrire_tex(d, img)))
+            image = [[(0, 0, 0, 255)] * w] * h
+        else:                                          # autre texture (aucune dans le jeu actuel) : gardée telle quelle
+            sortie.append((nom.replace(base, DOSSIER + "i200"), d))
+            continue
+        sortie.append((nom.replace(base, DOSSIER + "i200"), ecrire_tex(d, image)))
     sortie += [(k, v) for k, v in fichiers if not k.startswith(base)]          # cubemap, EmiUV
     mrl = contenu[base + "p.mrl"].replace(base.encode(), (DOSSIER + "i200").encode())
     sortie += [(DOSSIER + "i200p.mrl", mrl), (DOSSIER + "i200p.mod", construire_mod(contenu[base + "p.mod"]))]

@@ -11,18 +11,14 @@ améliorés par des locuteurs natifs (il suffit de modifier la chaîne, en garda
     tr("dll_installee", "ja", chemin="C:\\…")  -> texte avec la variable remplie
 """
 
+# Ordre des traductions dans tous les tableaux de textes (celui du projet d'origine : ses nouveaux textes se
+# reprennent tels quels). Linux Edition : seules les langues de LANGUES sont proposées dans l'appli.
+ORDRE = ("fr", "en", "ja", "es", "pt", "ru", "zh", "de", "it")
 LANGUES = {          # code -> nom affiché dans le sélecteur (dans sa propre langue)
-    "fr": "Français",
     "en": "English",
     "ja": "日本語",
-    "es": "Español",
-    "pt": "Português",
-    "ru": "Русский",
     "zh": "中文",
-    "de": "Deutsch",
-    "it": "Italiano",
 }
-ORDRE = tuple(LANGUES)
 PAR_DEFAUT = "en"
 
 # Police par langue : Segoe UI n'a pas les idéogrammes, on prend la police système adaptée.
@@ -4408,6 +4404,11 @@ def rendre(texte, langue):
     return texte.en(langue) if isinstance(texte, Msg) else str(texte)
 
 
+def langue_choisie(preference):
+    """Langue de la préférence enregistrée ; « auto », ou une langue qui n'est plus proposée : celle du système."""
+    return preference if preference in LANGUES else langue_systeme()
+
+
 def langue_systeme():
     """Langue du système (Windows ou Linux) si elle est disponible, sinon l'anglais."""
     import sys
@@ -4422,9 +4423,7 @@ def langue_systeme():
     try:
         import ctypes
         primaire = ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF
-        return {0x0C: "fr", 0x09: "en", 0x11: "ja", 0x0A: "es", 0x16: "pt", 0x19: "ru", 0x04: "zh", 0x07: "de",
-                0x10: "it"}.get(
-            primaire, PAR_DEFAUT)
+        return {0x11: "ja", 0x04: "zh"}.get(primaire, PAR_DEFAUT)
     except Exception:
         return PAR_DEFAUT
 

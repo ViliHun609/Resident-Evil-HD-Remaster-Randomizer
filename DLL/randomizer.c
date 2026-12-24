@@ -637,8 +637,8 @@ static int bonne_difficulte(void)
     return (g_difficulte < 0 || difficulte_jeu() == g_difficulte) && (g_perso < 0 || perso_jeu() == g_perso);
 }
 
-/* Personnage, difficulté, pièce et temps de jeu sur le profil Discord du joueur, quand une seed est chargée (Discord=0
- * pour couper ; actif par défaut). DiscordSeed=1 : numéro de la
+/* Personnage, difficulté, pièce et temps de jeu sur le profil Discord du joueur, quand une seed est chargée (Discord=1 ;
+ * coupé par défaut : l'appli le demande au premier lancement). DiscordSeed=1 : numéro de la
  * seed en plus (caché par défaut : avec lui et les mêmes réglages, on peut refaire la seed et voir où est tout). Jamais
  * d'adresse ni de mot de passe de serveur Archipelago. Textes dans la langue de l'application :
  * randomizer_discord_textes.txt (« clé<TAB>texte », UTF-8) ; à défaut, en anglais. */
@@ -6557,7 +6557,7 @@ static void demarrer(void)
         messages_limiter_images(g_limite_images);
         journal("LimiteImages actif : %d images par seconde au plus.", g_limite_images);
     }
-    g_discord = GetPrivateProfileIntA("Randomizer", "Discord", 1, ini);
+    g_discord = GetPrivateProfileIntA("Randomizer", "Discord", 0, ini);
     g_discord_seed = GetPrivateProfileIntA("Randomizer", "DiscordSeed", 0, ini);
     g_nom_piece = GetPrivateProfileIntA("Randomizer", "NomPiece", 0, ini);
     if (g_nom_piece) {

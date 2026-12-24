@@ -46,7 +46,7 @@ share the number and play the same game as a friend.
 - **Quality of Life**: door skip, borderless window, 90 / 120 FPS, hidden cursor, skipping the logos and the introduction.
 - **[Archipelago](#archipelago-beta) (beta)**: play in a multiworld with other players and other games.
 - **No game file is modified**: a small DLL loads with the game and changes things in memory. One click removes it.
-- **9 languages** in the app.
+- **3 languages** in the app: English, Japanese and Chinese.
 
 **Required game version**: the current Steam `bhd.exe` (9,640,360 bytes, SHA-256
 `39B840663E4B1A6835C60CBD176E4EE6C21B9197FC2C2DD733F2A7C36A0B429A`). The app checks it; on any other
@@ -172,7 +172,7 @@ whether Archipelago is enabled, and the **Launch the game** button.
   game introduction. Applied at the next game launch.
 - **Archipelago** (beta) — four sub-pages: *Play* (connect, DeathLink), *Prepare apworld / yaml*, *In game* (the
   remote item box and its keys) and *Log* (see [Archipelago](#archipelago-beta)).
-- **Help the project** — survey mode (see below).
+- **Help the project** — survey mode (see below) and a link to support the original creator.
 - **Credits** — author, testers, thanks.
 
 Messages (seed generated, DLL installed…) appear in a banner at the bottom of the window that fades on its own. The
@@ -276,7 +276,7 @@ randomizer. In game, **F5** opens its menu:
 
 On Steam Deck, also tick *Also load dinput8.dll* under the app's launch option.
 
-Translations were made for the project: if you speak one of the 9 languages and spot a mistake, please
+Translations were made for the project: if you speak Japanese or Chinese and spot a mistake, please
 report it too (texts are in `Randomizer/textes.py`).
 
 ## Reporting a problem
@@ -337,7 +337,7 @@ DLL/                          the DLL (randomizer.c, xinput1_4.def) and its buil
 Randomizer/
   lancer.pyw                  the app's entry point (also the hidden Archipelago client: --archipelago)
   lancer_deck.py, deck/       the Steam Deck app (pygame, controller, full screen; same core as the PC app)
-  appli/                      the app (sidebar, 7 pages, 9 languages): fenetre.py, modele.py (every option once),
+  appli/                      the app (sidebar, 7 pages, 3 languages): fenetre.py, modele.py (every option once),
                               systeme.py (disk, preferences), widgets.py, theme.py, pages/
   mise_a_jour.py              automatic update from this fork's GitHub Releases
   noms_jeu.py                 official item names, read from the installed game's texts
@@ -346,13 +346,13 @@ Randomizer/
   modeles_sol.py              builds the ground models (knife, unlimited weapons) from the installed game's files
   qualite_vie.py              Quality of Life tab: the game's display settings (config.ini)
   steam_raccourci.py          “Add to Steam” button (non-Steam shortcut, artwork, Steam Deck controls); creer_art_steam.py draws the artwork
-  manette.py                  reads the controller (XInput on Windows, evdev on Linux)
   manette_steam_deck.vdf      Steam Input configuration installed for the Steam Deck
   icones_jeu.py               item icons for the in-game messages (Archipelago), from the installed game
   importer_journal.py         imports survey logs into the spreadsheet
   progression.py              progress chart of this README
   textes.py                   all translations
   construire_exe.bat / construire_linux.sh, creer_version_exe.py, creer_icone.py, icons
+  icones/, polices/           Lucide icons and JetBrains Mono, with their licences
 docs/                         the archives' read-me files (English and French)
 preparer_publication.py       prepares the repository, the Windows zip, the Linux and Steam Deck archives
 ```
@@ -368,7 +368,7 @@ preparer_publication.py       prepares the repository, the Windows zip, the Linu
   ```
   Builds meant for other people must be made on **Ubuntu 22.04**: a program built on a newer distro does not start on
   older ones.
-- **Windows** — Python 3 (`pip install openpyxl pyinstaller miniaudio`) and 32-bit GCC from MSYS2
+- **Windows** — Python 3 (`pip install openpyxl pyinstaller`) and 32-bit GCC from MSYS2
   (`pacman -S mingw-w64-i686-gcc`):
   ```bat
   DLL\compiler.bat
@@ -389,6 +389,11 @@ This is a modified version of [Michiy0's Resident Evil HD Remaster Randomizer](h
 
 | Date | Change |
 |---|---|
+| 2026-12-24 | Removed the seasonal themes, animations, music, voice clips and unused controller code. The Linux app went from about 67 MB to 20 MB |
+| 2026-12-24 | Showing your game on Discord is off by default; the PC app asks once at first start |
+| 2026-12-24 | The app offers English, Japanese and Chinese; the other languages are no longer shown |
+| 2026-12-24 | The Ko-fi link moved from the sidebar to its own section, which explains that donations go to the original creator |
+| 2026-12-24 | New icons (Lucide) and a new font for titles and numbers (JetBrains Mono), both built into the app |
 | 2026-12-24 | New README, Linux first. The translated READMEs are left to the original project |
 | 2026-12-24 | `install.sh`: installs, updates and removes the app on Linux |
 | 2026-12-24 | Updates and “Report a problem” use this fork instead of the original project |
@@ -406,6 +411,7 @@ This is a modified version of [Michiy0's Resident Evil HD Remaster Randomizer](h
   the door skip of the *Quality of Life* tab comes from it, and the tool is a great help for surveys (see
   [Help the project](#help-the-project)). The lab elevator sound fix of the door skip comes from FluffyQuack's
   Door Skip mod.
+- **[Lucide](https://lucide.dev)** (ISC licence): the app's icons. **[JetBrains Mono](https://www.jetbrains.com/lp/mono/)** (SIL Open Font License): its titles and numbers.
 - **[Archipelago](https://archipelago.gg)**: the multi-game randomizer that makes multiworld play possible. **ARCtool** (FluffyQuack) helped explore the game's archives.
 - Inspired by community randomizers (BioRand, Benn Powell's former randomizer). Benn Powell's item data was compared with our surveys. Thanks to him: check out his game [DeadOS](https://store.steampowered.com/app/1590850/DeadOS/) on Steam.
 

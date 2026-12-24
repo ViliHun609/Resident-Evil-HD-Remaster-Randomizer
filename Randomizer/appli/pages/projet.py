@@ -1,9 +1,10 @@
-"""Aider le projet : le mode relevé et les liens. Les barres d'avancement ont été retirées (Jojo, 22/12/2026 : tous les
+"""Aider le projet : le mode relevé et ses liens, puis le soutien au créateur d'origine (page Ko-fi). Les barres d'avancement ont été retirées (Jojo, 22/12/2026 : tous les
 relevés d'objets sont faits) ; le mode relevé reste, il peut encore servir. Les crédits ont leur propre page (credits.py)."""
 import tkinter as tk
 import webbrowser
 
 from .. import systeme
+from ..credits_donnees import AUTEURS
 from ..theme import C
 from ..widgets import Bouton, Carte, Defilable, Flux, Interrupteur, Texte
 from . import Page
@@ -47,9 +48,30 @@ class Projet(Page):
         Bouton(b, P, t("journal_emplacement"), lambda: self.journal(True), icone_="dossier")
         # bouton normal (Nico, 16/12/2026 : en « fantome », sans fond à côté des deux autres, il paraissait grisé)
         Bouton(b, P, t("signaler_github"), lambda: webbrowser.open(systeme.URL_DEPOT + "/issues"), icone_="lien")
-        # page de dons (Jojo, 18/12/2026)
-        Bouton(b, P, t("soutenir_kofi"), lambda: webbrowser.open(systeme.URL_KOFI), icone_="cafe")
         b.placer()
+        self.soutien(gauche)
+
+    def soutien(self, parent):
+        """Dons au créateur du randomizer (Jojo / Michiyo), pas au responsable de cette version."""
+        P, t = self.P, self.t
+        pseudo, nom, _ = AUTEURS[0]
+        s = Carte(parent, P, t("soutien_titre"), bandeau=True)
+        s.pack(fill="x", pady=(14, 0))
+        personne = tk.Frame(s.corps, bg=C["panneau"])
+        personne.pack(fill="x", pady=(0, 12))
+        try:
+            self._avatar = tk.PhotoImage(master=self, file=str(systeme.ressource("avatar_jojo.png")))
+            tk.Label(personne, image=self._avatar, bg=C["panneau"], borderwidth=0).pack(side="left", padx=(0, 14))
+        except tk.TclError:                                      # image absente : le nom suffit
+            pass
+        noms = tk.Frame(personne, bg=C["panneau"])
+        noms.pack(side="left")
+        tk.Label(noms, text=pseudo, font=P(15, "bold", titre=True), fg=C["texte"], bg=C["panneau"]).pack(anchor="w")
+        tk.Label(noms, text=f"{nom}  ·  {t('soutien_role')}", font=P(10), fg=C["doux"], bg=C["panneau"]).pack(anchor="w")
+        Texte(s.corps, P, t("soutien_texte"), fg=C["texte"]).pack(fill="x")
+        Texte(s.corps, P, t("soutien_don"), fg=C["doux"]).pack(fill="x", pady=(6, 14))
+        Bouton(s.corps, P, t("soutenir_kofi"), lambda: webbrowser.open(systeme.URL_KOFI), genre="primaire",
+               icone_="cafe").pack(anchor="w")
 
     # ------------------------------------------------------------------ relevé
     def etat_change(self, e):

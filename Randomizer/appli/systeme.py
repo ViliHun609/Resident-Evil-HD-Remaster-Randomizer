@@ -2,15 +2,11 @@
 
 Les modules métier de l'appli (Randomizer/*.py) sont importés tels quels, en lecture seule. Les plus lourds
 (generateur_seed tire openpyxl : ~0,5 s) ne sont chargés qu'à la demande, dans un fil, jamais au démarrage."""
-import atexit
 import hashlib
 import os
-import queue
-import random
 import shutil
 import subprocess
 import sys
-import threading
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -51,86 +47,6 @@ def ressource(nom):
         if (dossier / nom).exists():
             return (dossier / nom).resolve()
     return None
-
-
-_logo = None
-
-
-def ressource_logo(nom):
-    """Image du logo (« icone.png », « logo_entete.png »…). Une ouverture sur mille, l'autre version du logo (« _2 »),
-    une petite surprise de Bana, qui l'a créé. Tiré une fois par lancement, à part : les seeds n'en dépendent pas."""
-    global _logo
-    if _logo is None:
-        force = os.environ.get("RANDOMIZER_LOGO")             # « 1 » ou « 2 » : pour les essais
-        _logo = "_2" if force == "2" or (not force and random.SystemRandom().randrange(1000) == 0) else ""
-    base, point, fin = nom.rpartition(".")
-    return (ressource(f"{base}{_logo}{point}{fin}") if _logo else None) or ressource(nom)
-
-
-_sons = queue.Queue()                                         # (fichier, volume) ; None : fermer
-_fil_sons = None
-
-
-def jouer_son(nom, volume=1.0):
-    """Joue un son livré avec l'appli (volume de 0 à 1) ; un nouveau son coupe le précédent. Tout se passe dans un fil :
-    ouvrir ou fermer la carte son peut prendre une demi-seconde. Fichier, module ou carte son absents : silence."""
-    global _fil_sons
-    fichier = ressource(nom)
-    if not fichier:
-        return
-    if _fil_sons is None:
-        _fil_sons = threading.Thread(target=_tenir_sons, daemon=True)
-        _fil_sons.start()
-        atexit.register(fermer_sons)
-    _sons.put((str(fichier), min(max(volume, 0.0), 1.0)))
-
-
-def fermer_sons():
-    """À la fermeture : une carte son encore ouverte empêcherait le programme de se terminer."""
-    if _fil_sons and _fil_sons.is_alive():
-        _sons.put(None)
-        _fil_sons.join(3)
-
-
-def _tenir_sons():
-    appareil, decodes, lu = None, {}, {"son": b"", "i": 0}
-
-    def lecture():
-        n = yield b""
-        while True:
-            son, i = lu["son"], lu["i"]
-            bloc = son[i:i + n * 4]                          # 2 voies de 16 bits
-            lu["i"] = i + len(bloc)
-            n = yield bloc + bytes(n * 4 - len(bloc))
-    while True:
-        try:
-            demande = _sons.get(timeout=6 if appareil else None)
-        except queue.Empty:                                  # plus de clic depuis un moment : carte son rendue
-            if lu["i"] < len(lu["son"]):                      # … sauf si un son long joue encore
-                continue
-            demande = ()
-        try:
-            if not demande:
-                if appareil:
-                    appareil.close()
-                    appareil = None
-                if demande is None:
-                    return
-                continue
-            import miniaudio
-            fichier, volume = demande
-            if fichier not in decodes:
-                decodes[fichier] = miniaudio.decode_file(fichier, nchannels=2, sample_rate=44100).samples.tobytes()
-            if appareil is None:
-                appareil = miniaudio.PlaybackDevice(sample_rate=44100, buffersize_msec=50, app_name=NOM_APPLI)
-                source = lecture()
-                next(source)
-                appareil.start(source)
-            appareil.set_master_volume(volume)
-            lu["son"], lu["i"] = b"", 0
-            lu["son"] = decodes[fichier]
-        except Exception:
-            appareil = None
 
 
 # ---------------------------------------------------------------- préférences
@@ -239,6 +155,23 @@ def ecrire_ini(dossier, cle, valeur):
     if section and not fait and valeur is not None:
         sortie.append(f"{cle}={valeur}")
     ini.write_text("\r\n".join(sortie) + "\r\n", encoding="utf-8", newline="")
+
+
+def discord_a_demander(etat, prefs):
+    """Le joueur n'a encore jamais choisi s'il montre sa partie sur Discord (ni ici, ni dans randomizer.ini)."""
+    return prefs.get("discord") is None and not (etat.trouve and lire_ini(etat.dossier, "Discord") is not None)
+
+
+def appliquer_discord(etat, prefs):
+    """Écrit la réponse dans randomizer.ini, seulement s'il ne dit encore rien. Le « 0 » est écrit aussi : les DLL
+    d'avant ce choix montraient la partie tant que rien ne disait le contraire."""
+    choix = prefs.get("discord")
+    if choix is None or not etat.trouve or etat.tourne or lire_ini(etat.dossier, "Discord") is not None:
+        return
+    try:
+        ecrire_ini(etat.dossier, "Discord", "1" if choix == "1" else "0")
+    except (OSError, JeuLance):
+        pass                                          # nouvel essai à la prochaine lecture de l'état du jeu
 
 
 TEXTES_DISCORD = {"menu": "discord_menu", "d0": "diff_Facile", "d1": "diff_Normal", "d2": "diff_Difficile",
@@ -350,8 +283,7 @@ def installer_dll(dossier):
     import importlib
     cible = Path(dossier) / "xinput1_4.dll"
     shutil.copyfile(ressource("xinput1_4.dll"), cible)
-    # chaque module est chargé DANS le try : un module qui manque (numpy absent des versions Linux et Deck, Jojo,
-    # 22/12/2026) ne doit jamais empêcher la copie de la DLL
+    # chaque module est chargé DANS le try : un module qui manque (Jojo, 22/12/2026) ne doit jamais empêcher la copie de la DLL
     for module in ("modeles_sol", "modele_archipelago", "icones_jeu"):
         try:
             importlib.import_module(module).fabriquer(dossier)
