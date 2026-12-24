@@ -8,7 +8,7 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
 - [x] Home: launch option step
 - [x] Generate a seed: clearer tabs and options
 - [x] My seed: rebuilt, with animations
-- [ ] Quality of Life: shorter texts, clearer layout
+- [x] Quality of Life: shorter texts, clearer layout, safer saving
 - [ ] Archipelago: same treatment
 - [ ] Help the project
 - [ ] Credits
@@ -29,8 +29,40 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
 - [ ] Windows
 - [ ] Japanese and Chinese texts, read by native speakers
 
+## Discord Rich Presence
+
+The “playing now” box on a player's Discord profile. It is off until the player turns it on.
+
+**Shows today**: character, difficulty, room, time since the game started, “Archipelago” or “Random enemies” when used,
+the randomizer's logo and a link to this project. The seed number only if the player allows it.
+
+Fix or tidy:
+
+- [ ] Remove the technical code after the room name, such as “(105)”
+- [ ] Works on Linux only while the app is open: say so more clearly, or find a way around it
+- [ ] Try it in a real game, on Linux and on Windows
+- [ ] Use this fork's own Discord application and logo (today both are the original project's)
+
+Ideas, could show:
+
+- [ ] A small icon for the character
+- [ ] “Random doors” and “Once Again”, like “Random enemies” today
+- [ ] Progress, such as “12 of 40 key items found”
+- [ ] In Archipelago: how many checks are done
+- [ ] A preview in the app, so players see what others will see
+- [ ] Let the player choose what to show, such as hiding the room
+
+Should never show:
+
+- Where items are, or anything else that spoils the seed
+- The seed number without permission, or at all in Archipelago (others could rebuild the seed)
+- Archipelago server address, player name or password
+- Anything personal: folders, computer name, Steam account
+- Capcom artwork: only our own images
+
 ## Later
 
+- [ ] Quality of Life: list the screen's real refresh rates on Linux (only common ones are offered today)
 - [ ] Steam Deck app: bring over the new My seed page
 - [ ] Use the “Linux Edition” name inside the app
 - [ ] Bring in updates from the original project when there are some

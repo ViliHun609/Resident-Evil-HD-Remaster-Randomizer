@@ -487,6 +487,103 @@ NOUVEAUX = {
         "If you enjoy it, please support its original creator. The button opens their own Ko-fi page: donations go to them, not to this fork.",
         "気に入ったら、ぜひ原作者を支援してください。ボタンを押すと原作者本人の Ko-fi ページが開きます。寄付はこのフォークではなく原作者に届きます。",
         "如果你喜欢它，请支持原作者。按钮会打开原作者本人的 Ko-fi 页面：捐款归原作者所有，与此分支无关。"),
+    "module_titre": trois("A Python package is missing", "Python パッケージが不足しています", "缺少 Python 软件包"),
+    "module_absent": trois(
+        "The app needs “{nom}” to read its data, so it could not check your game. Your game folder is not the problem.\n\nInstall it, then start the app again:\nArch, CachyOS: sudo pacman -S python-{nom}\nDebian, Ubuntu: sudo apt install python3-{nom}\nFedora: sudo dnf install python3-{nom}",
+        "データの読み込みに「{nom}」が必要なため、ゲームを確認できませんでした。ゲームフォルダーの問題ではありません。\n\nインストールしてから、アプリをもう一度起動してください：\nArch, CachyOS: sudo pacman -S python-{nom}\nDebian, Ubuntu: sudo apt install python3-{nom}\nFedora: sudo dnf install python3-{nom}",
+        "应用需要“{nom}”来读取数据，因此无法检查你的游戏。问题不在游戏文件夹。\n\n请安装后重新启动应用：\nArch, CachyOS: sudo pacman -S python-{nom}\nDebian, Ubuntu: sudo apt install python3-{nom}\nFedora: sudo dnf install python3-{nom}"),
+    # page Qualité de vie : une phrase par réglage, le texte complet derrière « Détails »
+    "qdv_sous": trois(
+        "Display settings, comfort and Discord.",
+        "表示設定、快適機能、Discord。",
+        "显示设置、便利功能和 Discord。"),
+    "qdv_titre_portes": trois("Skip door animations", "ドアの演出をスキップ", "跳过开门动画"),
+    "qdv_titre_curseur": trois("Hide the mouse cursor", "マウスカーソルを隠す", "隐藏鼠标指针"),
+    "qdv_titre_intro": trois("Skip the introduction", "イントロをスキップ", "跳过开场剧情"),
+    "qdv_titre_ouverture": trois("Skip logos and opening video", "ロゴと映像をスキップ", "跳过标志和开场视频"),
+    "qdv_court_resolution": trois(
+        "Your screen's own resolution gives the sharpest picture.",
+        "画面本来の解像度が最もくっきり表示されます。",
+        "使用屏幕本身的分辨率，画面最清晰。"),
+    "qdv_court_frequence": trois(
+        "How often the screen refreshes in full screen.",
+        "フルスクリーン時の画面の更新回数です。",
+        "全屏时屏幕的刷新频率。"),
+    "qdv_court_mode": trois(
+        "Borderless fills the screen and lets you switch windows instantly.",
+        "ボーダーレスは画面いっぱいに表示され、ウィンドウをすぐに切り替えられます。",
+        "无边框会铺满屏幕，并可即时切换窗口。"),
+    "qdv_court_images": trois(
+        "Higher looks smoother, but asks more of your computer.",
+        "高いほど滑らかですが、パソコンの負荷も増えます。",
+        "数值越高越流畅，但对电脑要求也越高。"),
+    "qdv_court_images_plein": trois(
+        "90 and 120 FPS are not available in full screen.",
+        "90 / 120 FPS はフルスクリーンでは使えません。",
+        "全屏时无法使用 90 / 120 帧。"),
+    "qdv_court_vsync": trois(
+        "Prevents tearing. Limits FPS to your screen's refresh rate.",
+        "画面のずれを防ぎます。FPS は画面のリフレッシュレートまでになります。",
+        "防止画面撕裂。帧率不会超过屏幕刷新率。"),
+    "qdv_court_DoorSkip": trois(
+        "Doors open without their animation.",
+        "ドアがアニメーションなしで開きます。",
+        "开门时不播放动画。"),
+    "qdv_court_CurseurCache": trois(
+        "It disappears after 2 seconds without moving the mouse.",
+        "マウスを 2 秒動かさないと消えます。",
+        "2 秒不移动鼠标后指针会消失。"),
+    "qdv_court_PasserIntro": trois(
+        "New games skip the first story scenes in the mansion.",
+        "ニューゲーム時、洋館の最初のイベントシーンを省きます。",
+        "新游戏会跳过洋馆中最初的剧情场景。"),
+    "qdv_court_PasserOuverture": trois(
+        "The game starts straight on the title screen.",
+        "起動するとすぐにタイトル画面になります。",
+        "启动后直接进入标题画面。"),
+    "qdv_court_Discord": trois(
+        "Your profile shows what you are playing.",
+        "プロフィールにプレイ中の内容を表示します。",
+        "个人资料会显示你正在玩的内容。"),
+    "qdv_court_DiscordSeed": trois(
+        "Others could use it to see where your items are.",
+        "他の人がアイテムの場所を調べられるようになります。",
+        "别人可以用它查看你的物品位置。"),
+    "qdv_etait": trois("was {valeur}", "変更前：{valeur}", "原为 {valeur}"),
+    "qdv_etait_oui": trois("on", "オン", "开"),
+    "qdv_etait_non": trois("off", "オフ", "关"),
+    "qdv_a_enregistrer": trois(
+        "Unsaved changes",
+        "未保存の変更があります",
+        "有未保存的更改"),
+    "qdv_rien_a_enregistrer": trois(
+        "No unsaved changes",
+        "未保存の変更はありません",
+        "没有未保存的更改"),
+    "qdv_annuler_modifs": trois(
+        "Undo changes",
+        "変更を元に戻す",
+        "撤销更改"),
+    "qdv_ou_enregistre": trois(
+        "The display settings are saved in the game's own settings file, only when you click Save. The first time, a copy of the original file is kept next to it.\n{chemin}",
+        "表示設定は「保存」を押したときだけ、ゲームの設定ファイルに保存されます。初回は、元のファイルのコピーを同じ場所に残します。\n{chemin}",
+        "显示设置只在点击“保存”时写入游戏自己的设置文件。首次保存时，会在旁边保留一份原文件的副本。\n{chemin}"),
+    "qdv_enregistre_court": trois(
+        "Saved",
+        "保存しました",
+        "已保存"),
+    "qdv_sans_dll": trois(
+        "Comfort options and Discord need the randomizer DLL, which is not installed.",
+        "快適機能と Discord には、ランダマイザー DLL が必要です（未インストール）。",
+        "便利功能和 Discord 需要随机器 DLL，目前尚未安装。"),
+    "qdv_verrou": trois(
+        "The game is running, so these settings are locked. Close the game to change them.",
+        "ゲームが起動中のため、設定はロックされています。変更するにはゲームを終了してください。",
+        "游戏正在运行，设置已锁定。请关闭游戏后再更改。"),
+    "qdv_aller_accueil": trois(
+        "Go to Home",
+        "ホームへ",
+        "前往主页"),
     "langue": ("Langue", "Language", "言語", "Idioma", "Idioma", "Язык", "语言", "Sprache", "Lingua"),
 }
 

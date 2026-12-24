@@ -224,8 +224,9 @@ simple installation, and a lighter, clearer app.
 |---|---|
 | 2026‑12‑24 | **Linux first**: `install.sh` installs, updates and removes the app. Updates and “Report a problem” use this fork |
 | 2026‑12‑24 | **Home**: a fourth step for the Steam launch option, ticked when the app finds it in Steam's settings |
-| 2026‑12‑24 | **Generate a seed**: character, game type and difficulty are separate choices. Each option has one short sentence, with the full text under “Details”. Risk labels in Chaos, “Select all / none” for the lists |
+| 2026‑12‑24 | **Generate a seed**: character, game type and difficulty are separate choices. Each option has one short sentence, with the full text behind an arrow. Risk labels in Chaos, “Select all / none” for the lists |
 | 2026‑12‑24 | **My seed**, rebuilt: seed summary, “Find an item” with “Found” ticks, “Check a room”, filters in the spoiler, progress saved for each seed, animations, search shortcuts |
+| 2026‑12‑24 | **Quality of Life**: one short sentence per setting. Save stays in view, and each unsaved setting shows its previous value and can be undone. Settings are locked while the game runs, and the refresh rate chosen in the game is kept |
 | 2026‑12‑24 | **New look**: Lucide icons, JetBrains Mono for titles and numbers, and nothing cut off in narrow windows |
 | 2026‑12‑24 | **Lighter**: seasonal themes, music, voice clips and unused controller code removed. The Linux app went from about 67 MB to 20 MB |
 | 2026‑12‑24 | **Discord**: showing your game is off by default, and the PC app asks once at first start |

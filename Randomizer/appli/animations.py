@@ -6,7 +6,7 @@ import tkinter as tk
 from tkinter import font as tkfont
 
 from .theme import C, melange
-from .widgets import EtiquetteIcone
+from .widgets import EtiquetteIcone, Infobulle
 
 IMAGE = 8                                    # ms entre deux images (environ 120 par seconde)
 
@@ -39,6 +39,7 @@ class Onglets(tk.Frame):
     def __init__(self, parent, P, choix, variable, commande=None):
         super().__init__(parent, bg=C["carte"], padx=3, pady=3)
         self.variable, self.commande, self.boutons = variable, commande, {}
+        self.bloques = ()                                # valeurs grisées, impossibles à choisir
         for valeur, texte in choix:
             b = tk.Label(self, text=texte, font=P(10, "bold"), padx=16, pady=6, cursor="hand2", bg=C["carte"],
                          fg=C["doux"])
@@ -52,9 +53,20 @@ class Onglets(tk.Frame):
         self.bind("<Configure>", lambda _: self.after_idle(self.peindre, True))
 
     def choisir(self, valeur):
+        if valeur in self.bloques:
+            return
         self.variable.set(valeur)
         if self.commande:
             self.commande()
+
+    def bloquer(self, valeurs=()):
+        """Grise ces valeurs ; les autres redeviennent disponibles."""
+        if tuple(valeurs) != self.bloques:
+            self.bloques = tuple(valeurs)
+            for valeur, b in self.boutons.items():
+                b.configure(cursor="arrow" if valeur in self.bloques else "hand2")
+            self.trait.configure(bg=C["grise"] if len(self.bloques) == len(self.boutons) else C["accent"])
+            self.after_idle(self.peindre, True)
 
     def peindre(self, direct=False):
         """direct : sans animation (première fois, fenêtre redimensionnée)."""
@@ -71,14 +83,100 @@ class Onglets(tk.Frame):
             self.place_ = tuple(a + (b - a) * t for a, b in zip(depart, but))
             self.trait.place(x=round(self.place_[0]), width=round(self.place_[1]), rely=1, y=-3,
                              anchor="sw", bordermode="outside")
-            for b in self.boutons.values():
+            for v, b in self.boutons.items():
                 part = t if b is neuf else 1 - t if b is ancien else 0
-                b.configure(bg=melange(C["carte"], C["survol"], part), fg=melange(C["doux"], C["texte"], part))
+                b.configure(bg=melange(C["carte"], C["survol"], part), fg=C["grise"] if v in self.bloques else
+                            melange(C["doux"], C["texte"], part))
         if direct or not self.winfo_ismapped():
             ancien = None
             image(1)
         else:
             animer(self, 170, image)
+
+
+class Depliant(tk.Frame):
+    """Partie qui se déplie et se replie en douceur : le contenu va dans .corps. À placer une fois pour toutes avec
+    fill="x" ; repliée, elle ne prend qu'un pixel."""
+
+    def __init__(self, parent, ouvert=False):
+        super().__init__(parent, bg=parent["bg"], height=1)
+        self.corps = tk.Frame(self, bg=parent["bg"])
+        self.ouvert, self.part, self.tour = False, 0.0, 0
+        self.corps.bind("<Configure>", lambda _: self._regler())      # la hauteur suit le texte, qui passe à la ligne
+        self.ouvrir(ouvert, True)
+
+    def _regler(self):
+        self.configure(height=max(1, round(self.corps.winfo_reqheight() * self.part)))
+
+    def ouvrir(self, oui, direct=False, fin=None):
+        """direct : sans animation. fin : appelé une fois arrivé."""
+        if oui == self.ouvert:
+            return
+        self.ouvert, self.tour = oui, self.tour + 1
+        depart, but, tour = self.part, float(oui), self.tour
+        if oui:
+            self.corps.place(x=0, y=0, relwidth=1)
+
+        def image(t):
+            if self.tour != tour:                        # rouvert ou refermé entre-temps
+                return
+            self.part = depart + (but - depart) * t
+            if t >= 1 and not oui:
+                self.corps.place_forget()                # hors d'atteinte de la touche Tab
+            self._regler()
+        if direct or not self.winfo_viewable():
+            image(1)
+            if fin:
+                fin()
+        else:
+            animer(self, 180, image, lambda: fin and self.tour == tour and fin())
+
+
+class FlecheDetails(tk.Canvas):
+    """Flèche qui ouvre le texte complet d'une option, et pivote avec lui (la même que les groupes de Ma seed). Sans le
+    mot « Détails », répété à chaque ligne (ViliHun609, 24/12/2026) : il reste dans la bulle d'aide.
+    commande(ouvert) est appelée à chaque clic."""
+
+    def __init__(self, parent, P, bulle, commande=None):
+        self.pas = tkfont.Font(parent, font=P(11, "bold")).metrics("linespace")
+        super().__init__(parent, width=round(self.pas * 1.5), height=self.pas, bg=parent["bg"], borderwidth=0,
+                         highlightthickness=0, cursor="hand2", takefocus=1)
+        self.commande, self.ouvert, self.part, self.tour = commande, False, 0.0, 0
+        self.dessus, self.eteinte = False, False
+        self.trait = self.create_line(0, 0, 0, 0, width=max(2, round(self.pas * .12)), capstyle="round", joinstyle="round")
+        for e in ("<ButtonRelease-1>", "<space>", "<Return>"):
+            self.bind(e, lambda _: self.basculer())
+        for e, dessus in (("<Enter>", True), ("<Leave>", False), ("<FocusIn>", True), ("<FocusOut>", False)):
+            self.bind(e, lambda _, d=dessus: self._survoler(d))
+        Infobulle(self, P, bulle)
+        self._peindre()
+
+    def basculer(self):
+        self.ouvert, self.tour = not self.ouvert, self.tour + 1
+        depart, but, tour = self.part, float(self.ouvert), self.tour
+
+        def image(t):
+            if self.tour == tour:                        # sinon : recliquée entre-temps
+                self.part = depart + (but - depart) * t
+                self._peindre()
+        animer(self, 180, image)
+        if self.commande:
+            self.commande(self.ouvert)
+
+    def eteindre(self, oui):
+        """Plus sombre, à côté d'une option indisponible."""
+        self.eteinte = oui
+        self._peindre()
+
+    def _survoler(self, dessus):
+        self.dessus = dessus
+        self._peindre()
+
+    def _peindre(self):
+        r, x, y, a = self.pas * .29, self.pas * .75, self.pas / 2, self.part * math.pi / 2
+        self.coords(self.trait, *(v for i, j in ((-r * .5, -r), (r * .5, 0), (-r * .5, r))
+                                  for v in (x + i * math.cos(a) - j * math.sin(a), y + i * math.sin(a) + j * math.cos(a))))
+        self.itemconfigure(self.trait, fill=C["texte"] if self.dessus else C["discret"] if self.eteinte else C["doux"])
 
 
 class ChampRecherche(tk.Frame):

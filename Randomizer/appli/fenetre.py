@@ -162,6 +162,13 @@ class Application(tk.Tk):
         return generateur_seed, dossier, systeme.etat_jeu(dossier)
 
     def _metier_pret(self, r):
+        if isinstance(r, ModuleNotFoundError):       # lancée depuis les sources sans openpyxl : « jeu introuvable » était faux
+            nom, titre = r.name, self.t("module_titre")
+            self.puce_dll.regler(titre, "danger")
+            self.pages["accueil"].module_absent(titre)
+            from .widgets import dialogue
+            self.after(300, lambda: dialogue(self, titre, self.t("module_absent", nom=nom), "OK"))
+            return
         if isinstance(r, Exception):
             self.toast(str(r), "danger")
             return

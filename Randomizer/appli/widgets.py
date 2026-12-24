@@ -545,13 +545,37 @@ class Bouton(tk.Frame):
         self._peindre(False)
 
 
+def _image_interrupteur(largeur, hauteur, fond, piste, bouton, x0, x1):
+    """Piste et rond étiré de x0 à x1 (centres de ses deux bouts), lissés. Rapide (dessinée pendant le mouvement) : la
+    moitié du haut seulement, l'autre est son reflet, et les couleurs ne sont mélangées que sur les bords."""
+    cle = ("interrupteur", largeur, hauteur, fond, piste, bouton, x0, x1)
+    if cle in _images:
+        return _images[cle]
+    r, lignes = hauteur / 2, []
+    for y in range((hauteur + 1) // 2):
+        ligne, dy = [], (y + .5 - r) ** 2
+        for x in range(largeur):
+            px = x + .5
+            a = r - ((px - min(max(px, r), largeur - r)) ** 2 + dy) ** .5
+            c = piste if a >= 1 else fond if a <= 0 else melange(fond, piste, a)
+            b = r - 3 - ((px - min(max(px, x0), x1)) ** 2 + dy) ** .5
+            ligne.append(bouton if b >= 1 else c if b <= 0 else melange(c, bouton, b))
+        lignes.append("{" + " ".join(ligne) + "}")
+    img = tk.PhotoImage(width=largeur, height=hauteur)
+    img.put(" ".join(lignes + lignes[:hauteur // 2][::-1]))
+    _images[cle] = img
+    return img
+
+
 class Interrupteur(tk.Label):
-    """Interrupteur (glissière) lissé, lié à une BooleanVar."""
+    """Interrupteur (glissière) lissé, lié à une BooleanVar. Le rond glisse au clic (ViliHun609, 24/12/2026)."""
     L, H = 40, 22
+    CRANS = 30                                       # images au plus par glissement (chacune est dessinée puis gardée)
 
     def __init__(self, parent, variable, actif=True, commande=None):
         super().__init__(parent, bg=parent["bg"], borderwidth=0, cursor="hand2", takefocus=1)
         self.variable, self._actif, self.commande = variable, actif, commande
+        self._verrou, self._bords, self._glisse = False, (0.0, 0.0), 0     # bords : gauche et droit du rond, 0 à 1
         self.bind("<ButtonRelease-1>", lambda _: self.basculer())
         self.bind("<space>", lambda _: self.basculer())
         self.bind("<Return>", lambda _: self.basculer())
@@ -566,10 +590,35 @@ class Interrupteur(tk.Label):
             pass
 
     def basculer(self):
-        if self._actif:
-            self.variable.set(not self.variable.get())
+        if self._actif and not self._verrou:
+            avant = self._bords
+            self.variable.set(not self.variable.get())       # peint déjà l'arrivée
+            if self.winfo_exists() and self.winfo_ismapped() and self._bords != avant:
+                self._glisser(avant)
             if self.commande:
                 self.commande()
+
+    def verrouiller(self, oui):
+        """Impossible à changer pour l'instant, mais montre toujours sa valeur (éteint, .actif(False) la cache)."""
+        self._verrou = oui
+        self.configure(cursor="arrow" if oui else "hand2")
+        self.peindre()
+
+    def _glisser(self, depart):
+        """Le bord avant du rond part vite, l'arrière le rattrape : le rond s'étire puis se pose, comme le curseur de la
+        recherche."""
+        from .animations import animer                       # animations importe ce module
+        but, numero = self._bords[0], self._glisse
+        vers_droite = but > depart[0]
+
+        def image(t):
+            if self._glisse != numero:                       # repeint ou recliqué entre-temps
+                return
+            t = round((1 - (1 - t) ** (1 / 3)) * self.CRANS) / self.CRANS        # temps réel, sans le ralenti d'animer
+            avant, arriere = 1 - (1 - min(t / .7, 1)) ** 3, t * t * (3 - 2 * t)
+            g, d = (arriere, avant) if vers_droite else (avant, arriere)
+            self._dessiner(depart[0] + (but - depart[0]) * g, depart[1] + (but - depart[1]) * d)
+        animer(self, 240, image)
 
     def actif(self, oui):
         self._actif = oui
@@ -577,12 +626,23 @@ class Interrupteur(tk.Label):
         self.peindre()
 
     def peindre(self):
-        oui = bool(self.variable.get()) and self._actif
-        piste = C["accent"] if oui else (C["survol"] if self._actif else C["carte"])
-        bouton = "#ffffff" if self._actif else C["grise"]
-        x = self.L - self.H / 2 if oui else self.H / 2
+        self._glisse += 1
+        part = float(bool(self.variable.get()) and self._actif)
+        self._dessiner(part, part)
+
+    def _dessiner(self, gauche, droite):
+        """Place des deux bords du rond : 0 éteint, 1 allumé, entre les deux pendant le glissement."""
+        self._bords = gauche, droite
+        part = (gauche + droite) / 2
+        piste = melange(C["survol"], C["accent"], part) if self._actif else C["carte"]
+        if self._verrou:
+            piste = melange(piste, self["bg"], .55)
+        bouton = "#ffffff" if self._actif and not self._verrou else C["grise"]
+        course = self.L - self.H
         try:
-            self.configure(image=_capsule(self.L, self.H, self["bg"], piste, bouton, x))
+            self.configure(image=_image_interrupteur(self.L, self.H, self["bg"], piste, bouton,
+                                                     round(self.H / 2 + course * gauche, 2),
+                                                     round(self.H / 2 + course * droite, 2)))
         except tk.TclError:
             pass
 

@@ -10,6 +10,7 @@ from .. import systeme
 from .. import modele
 from ..i18n import NOUVEAUX
 from ..modele import DIFFICULTES, DIFFICULTES_DISPO, PRESETS, SECTIONS, TOUTES, VIEILLES_CLES
+from ..animations import Depliant, FlecheDetails
 from ..theme import C, DIFFICULTE_COULEURS, TONS, melange
 from ..widgets import (Barre, Bouton, Carte, Case, Defilable, Flux, Infobulle, Interrupteur, Pastille, Segment,
                        Texte, demander_texte, dialogue, ecrire, image_rond, journal)
@@ -266,7 +267,7 @@ class Generer(Page):
         if cle == "ennemis":                     # sa note dit « bouton ci-dessous » : remplacée par _peindre_besoin
             n = None
         if court and n:                                # placé avant le titre : il garde sa place en fenêtre étroite
-            ligne.bouton = tk.Label(haut, font=P(9), bg=C["panneau"], fg=C["doux"], cursor="hand2", takefocus=1)
+            ligne.bouton = FlecheDetails(haut, P, t("details"))
             ligne.bouton.pack(side="right", padx=(12, 0))
         titre = tk.Label(haut, text=libelle, font=P(11, "bold"), bg=C["panneau"], anchor="w",
                          cursor="hand2")
@@ -285,20 +286,14 @@ class Generer(Page):
         texte_note = t(n) if n else ""
         if cle == "portes":                      # l'intro est passée d'office (Jojo, 18/12/2026)
             texte_note += "\n\n" + t("note_portes_intro")
-        etiquette = Texte(textes_, P, texte_note.replace(" :", "\u00a0:"), taille=10) if n else None
+        plus = Depliant(textes_) if n and court else None              # « Détails » se déplie en douceur
+        etiquette = Texte(plus.corps if plus else textes_, P, texte_note.replace(" :", "\u00a0:"), taille=10) if n else None
         if etiquette and not court:
             etiquette.pack(fill="x", pady=(2, 0))
         elif etiquette:
-            def details(ouvrir):
-                ligne.bouton.configure(text=f"{t('details')} {'▾' if ouvrir else '▸'}")
-                if ouvrir:
-                    etiquette.pack(fill="x", pady=(6, 0), after=rangee)
-                    self.zone.montrer(ligne, etiquette)
-                else:
-                    etiquette.pack_forget()
-            details(False)
-            for e in ("<ButtonRelease-1>", "<space>", "<Return>"):
-                ligne.bouton.bind(e, lambda _: details(not etiquette.winfo_manager()))
+            etiquette.pack(fill="x", pady=(6, 0))
+            plus.pack(fill="x", after=rangee)
+            ligne.bouton.commande = lambda oui: plus.ouvrir(oui, fin=lambda: oui and self.zone.montrer(ligne, plus))
         # option grisée : ce qu'il faut activer d'abord (_peindre_besoin) ; une fois par groupe d'options décalées
         ligne.enfant_de = o.requiert if enfant else None
         repete = enfant and getattr(avant, "enfant_de", None) == o.requiert
@@ -779,7 +774,7 @@ class Generer(Page):
             if ligne.court:
                 self._peindre_note(ligne.court, "alerte" if o and o.ton == "alerte" else "note", dispo)
             if hasattr(ligne, "bouton"):
-                ligne.bouton.configure(fg=C["doux"] if dispo else C["discret"])
+                ligne.bouton.eteindre(not dispo)
             if hasattr(ligne, "risque"):
                 self._peindre_risque(ligne.risque, RISQUES[nom][1], dispo)
             if ligne.besoin:

@@ -118,6 +118,11 @@ class Accueil(Page):
             self._etape("lancement", bool(e.lancement), t(cle), ton)
             self.note_lancement.configure(text=t("lancement_note_ok" if e.lancement else "lancement_note"))
 
+    def module_absent(self, texte):
+        """Un module Python manque : rien n'a pu être vérifié, le jeu n'est pas en cause."""
+        for cle in self.cartes:
+            self._etape(cle, False, texte, "danger")
+
     def _etape(self, cle, fait, texte, ton):
         carte, numero, pastille, _, _ = self.cartes[cle]
         pastille.regler(texte, ton)
