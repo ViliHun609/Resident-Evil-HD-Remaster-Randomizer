@@ -16,6 +16,12 @@ def attente(debut):
     return max(2, round(IMAGE - (time.perf_counter() - debut) * 1000))
 
 
+def plus_tard(widget, ms, fonction):
+    """widget.after, sans minuterie orpheline : si le widget est détruit avant (langue changée), rien n'est appelé. Avec
+    widget.after, Tk oublie la commande mais pas la minuterie, et son nom peut resservir à une autre commande."""
+    return widget._root().after(ms, lambda: widget.winfo_exists() and fonction())
+
+
 def animer(widget, duree, dessiner, fin=None):
     """Appelle dessiner(t) avec t de 0 à 1 (ralenti à l'arrivée) pendant duree ms ; s'arrête si le widget disparaît."""
     debut = time.perf_counter()
@@ -27,7 +33,7 @@ def animer(widget, duree, dessiner, fin=None):
         t = min((ici - debut) * 1000 / duree, 1)
         dessiner(1 - (1 - t) ** 3)
         if t < 1:
-            widget.after(attente(ici), image)
+            plus_tard(widget, attente(ici), image)
         elif fin:
             fin()
     image()

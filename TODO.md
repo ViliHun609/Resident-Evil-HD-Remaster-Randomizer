@@ -9,7 +9,7 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
 - [x] Generate a seed: clearer tabs and options
 - [x] My seed: rebuilt, with animations
 - [x] Quality of Life: shorter texts, clearer layout, safer saving
-- [ ] Archipelago: same treatment
+- [x] Archipelago: rebuilt as numbered steps, with a live Play tab
 - [ ] Help the project
 - [ ] Credits
 - [ ] Use the My seed animations (tabs, folding, fades) on the other pages where they help
@@ -28,6 +28,23 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
 - [ ] A real Steam Deck
 - [ ] Windows
 - [ ] Japanese and Chinese texts, read by native speakers
+
+## Multiplayer (Archipelago)
+
+To test once the app's layout is finished, in this order. One copy of the game and one computer are enough: a “player” is
+only a name on the server, and players do not have to be online together. A GOG copy does not work with the mod.
+
+- [x] The app against a pretend server: connecting, refusals, progress, items sent and received
+- [ ] A real Archipelago server on this computer, with a script as the second player (needs the free Archipelago program)
+- [ ] The real game: does the Steam launch option start the connection on Linux? (never tried)
+- [ ] The real game with a second player played through Archipelago's text client: items arrive and leave
+- [ ] Two Resident Evil players, played one after the other with the same copy
+- [ ] DeathLink, losing the connection during a game, and reaching the ending
+
+To improve:
+
+- [ ] Steam Deck app: bring over the new page (steps, Play tab)
+- [ ] Decide after the real games what is missing
 
 ## Discord Rich Presence
 

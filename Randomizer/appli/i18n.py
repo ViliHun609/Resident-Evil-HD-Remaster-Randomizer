@@ -584,6 +584,391 @@ NOUVEAUX = {
         "Go to Home",
         "ホームへ",
         "前往主页"),
+    # page Archipelago (ViliHun609, 24/12/2026)
+    "apn_onglet_preparer": trois(
+        "Set up",
+        "準備",
+        "准备"),
+    "apn_intro": trois(
+        "Play with other people, each on their own game: your items can be in their games, and theirs in yours.",
+        "ほかの人と、それぞれ自分のゲームで一緒に遊べます。あなたのアイテムが相手のゲームに、相手のアイテムがあなたのゲームに入ります。",
+        "与其他人一起玩，每人玩自己的游戏：你的物品可能在他们的游戏里，他们的物品也可能在你的游戏里。"),
+    "apn_inactif": trois(
+        "Follow the steps below",
+        "下の手順に沿って進めてください",
+        "请按下面的步骤操作"),
+    "apn_monde": trois(
+        "World file",
+        "ワールドファイル",
+        "世界文件"),
+    "apn_monde_hote": trois(
+        "only for the host",
+        "ホストのみ",
+        "仅限房主"),
+    "apn_monde_court": trois(
+        "The host is the person who creates the game in Archipelago. If that is not you, skip this step.",
+        "ホストとは、Archipelago でゲームを作成する人です。あなたがホストでなければ、この手順は不要です。",
+        "房主是在 Archipelago 中创建游戏的人。如果不是你，请跳过这一步。"),
+    "apn_monde_detail": trois(
+        "The world file (.apworld) teaches Archipelago the items and places of Resident Evil. The button copies it into Archipelago, version 0.6.8 or newer. Restart the Archipelago Launcher afterwards.",
+        "ワールドファイル（.apworld）は、バイオハザードのアイテムと場所を Archipelago に教えるものです。ボタンを押すと Archipelago（0.6.8 以降）にコピーされます。その後、Archipelago Launcher を再起動してください。",
+        "世界文件（.apworld）让 Archipelago 认识《生化危机》的物品和地点。点击按钮会把它复制到 Archipelago（0.6.8 或更新版本）。之后请重启 Archipelago Launcher。"),
+    "apn_monde_ok": trois(
+        "Installed",
+        "インストール済み",
+        "已安装"),
+    "apn_monde_absent": trois(
+        "Not installed yet",
+        "未インストール",
+        "尚未安装"),
+    "apn_monde_ancien": trois(
+        "Update needed",
+        "更新が必要です",
+        "需要更新"),
+    "apn_monde_introuvable": trois(
+        "Archipelago not found",
+        "Archipelago が見つかりません",
+        "未找到 Archipelago"),
+    "apn_monde_sans": trois(
+        "Archipelago is not on this computer. You can save the file and give it to the host.",
+        "このパソコンに Archipelago がありません。ファイルを保存してホストに渡せます。",
+        "这台电脑上没有 Archipelago。你可以保存文件并交给房主。"),
+    "apn_monde_fichier": trois(
+        "Save the world file",
+        "ワールドファイルを保存",
+        "保存世界文件"),
+    "apn_monde_installe": trois(
+        "World installed. Restart the Archipelago Launcher if it was open.",
+        "ワールドをインストールしました。Archipelago Launcher が開いていた場合は再起動してください。",
+        "世界已安装。如果 Archipelago Launcher 已打开，请重启它。"),
+    "apn_monde_enregistre": trois(
+        "World file saved.",
+        "ワールドファイルを保存しました。",
+        "世界文件已保存。"),
+    "apn_monde_refuse": trois(
+        "Could not write into the Archipelago folder.",
+        "Archipelago のフォルダーに書き込めませんでした。",
+        "无法写入 Archipelago 文件夹。"),
+    "apn_yaml": trois(
+        "Your options file",
+        "あなたのオプションファイル",
+        "你的选项文件"),
+    "apn_yaml_court": trois(
+        "Tells Archipelago who you are and how you want to play. Create it, then send it to the host.",
+        "あなたの名前と遊び方を Archipelago に伝えるファイルです。作成したら、ホストに送ってください。",
+        "告诉 Archipelago 你是谁、想怎么玩。创建后请发送给房主。"),
+    "apn_yaml_detail": trois(
+        "This is the .yaml file. It contains your player name, and the character, difficulty and options chosen on the Generate a seed page. If you change those later, create the file again and send it before the host creates the game.",
+        ".yaml ファイルのことです。プレイヤー名と、「シード生成」ページで選んだキャラクター、難易度、オプションが入ります。後で変更した場合は、ホストがゲームを作成する前に、もう一度作成して送ってください。",
+        "即 .yaml 文件。其中包含你的玩家名，以及在“生成种子”页面选择的角色、难度和选项。如果之后有更改，请在房主创建游戏之前重新创建并发送。"),
+    "apn_nom": trois(
+        "Your player name",
+        "プレイヤー名",
+        "你的玩家名"),
+    "apn_nom_vide": trois(
+        "Enter your player name.",
+        "プレイヤー名を入力してください。",
+        "请输入玩家名。"),
+    "apn_deathlink": trois(
+        "When one player dies, everyone dies.",
+        "誰かが死ぬと、全員が死にます。",
+        "一人死亡，全员死亡。"),
+    "apn_yaml_reprend": trois(
+        "Uses your choices from Generate a seed: {choix}",
+        "「シード生成」での選択を使用：{choix}",
+        "使用“生成种子”中的选择：{choix}"),
+    "apn_yaml_ok": trois(
+        "Created",
+        "作成済み",
+        "已创建"),
+    "apn_yaml_change": trois(
+        "Your options changed since",
+        "その後オプションが変更されています",
+        "之后选项已更改"),
+    "apn_yaml_absent": trois(
+        "Not created yet",
+        "未作成",
+        "尚未创建"),
+    "apn_yaml_creer": trois(
+        "Create my file",
+        "ファイルを作成",
+        "创建我的文件"),
+    "apn_yaml_refaire": trois(
+        "Create it again",
+        "もう一度作成",
+        "重新创建"),
+    "apn_yaml_montrer": trois(
+        "Show the file",
+        "ファイルを表示",
+        "显示文件"),
+    "apn_yaml_options": trois(
+        "Change my options",
+        "オプションを変更",
+        "更改我的选项"),
+    "apn_yaml_fait": trois(
+        "File created. Send it to the host.",
+        "ファイルを作成しました。ホストに送ってください。",
+        "文件已创建。请发送给房主。"),
+    "apn_connexion": trois(
+        "Connection",
+        "接続",
+        "连接"),
+    "apn_connexion_court": trois(
+        "Once the game is created, the host gives you the server address. Enter it and click Enable.",
+        "ゲームが作成されると、ホストからサーバーのアドレスが届きます。入力して「有効化」を押してください。",
+        "游戏创建后，房主会给你服务器地址。输入后点击“启用”。"),
+    "apn_connexion_detail": trois(
+        "Enable connects once, puts the Archipelago seed in the game and remembers the connection. After that you do not need this app: a small program without a window connects each time the game starts, and stops with it.",
+        "「有効化」を押すと一度接続し、Archipelago のシードをゲームに入れて接続情報を記憶します。その後このアプリは不要です。ウィンドウのない小さなプログラムがゲームと一緒に起動して接続し、ゲームと一緒に終了します。",
+        "点击“启用”会连接一次，把 Archipelago 种子放入游戏并记住连接信息。之后不再需要本应用：一个没有窗口的小程序会随游戏启动并连接，也随游戏关闭。"),
+    "apn_serveur_vide": trois(
+        "Enter the server address the host gave you.",
+        "ホストから届いたサーバーのアドレスを入力してください。",
+        "请输入房主给你的服务器地址。"),
+    "apn_verrou": trois(
+        "Name, server and password are locked while Archipelago is enabled.",
+        "Archipelago が有効な間は、名前、サーバー、パスワードを変更できません。",
+        "启用 Archipelago 时，名称、服务器和密码会被锁定。"),
+    "apn_desactive": trois(
+        "Disabled. To play alone again, generate and install a normal seed.",
+        "無効にしました。また一人で遊ぶには、通常のシードを生成してインストールしてください。",
+        "已停用。要重新单人游玩，请生成并安装普通种子。"),
+    "apn_sans_dll": trois(
+        "Install the randomizer DLL on the Home page first.",
+        "先に「ホーム」ページでランダマイザー DLL をインストールしてください。",
+        "请先在主页安装随机器 DLL。"),
+    "apn_injoignable": trois(
+        "The server did not answer. Check the address and that the host's game is running.",
+        "サーバーから応答がありません。アドレスと、ホストのゲームが動いているかを確認してください。",
+        "服务器没有响应。请检查地址，并确认房主的游戏正在运行。"),
+    "apn_refus_nom": trois(
+        "No player has this name in the host's game. Capital letters count.",
+        "ホストのゲームにこの名前のプレイヤーはいません。大文字と小文字は区別されます。",
+        "房主的游戏中没有这个名字的玩家。请注意大小写。"),
+    "apn_refus_mdp": trois(
+        "Wrong password.",
+        "パスワードが違います。",
+        "密码错误。"),
+    "apn_refus_jeu": trois(
+        "In the host's game, this name plays something other than Resident Evil.",
+        "ホストのゲームでは、この名前のプレイヤーはバイオハザード以外のゲームを遊んでいます。",
+        "在房主的游戏中，这个名字玩的不是《生化危机》。"),
+    "apn_refus_version": trois(
+        "The host's Archipelago version does not match this app. Both should be up to date.",
+        "ホストの Archipelago のバージョンがこのアプリと合いません。両方を最新にしてください。",
+        "房主的 Archipelago 版本与本应用不匹配。请将两者都更新到最新。"),
+    "apn_remplacer_titre": trois(
+        "Replace your seed?",
+        "シードを置き換えますか？",
+        "要替换你的种子吗？"),
+    "apn_remplacer": trois(
+        "The Archipelago seed will take the place of seed {graine} in the game. To get that one back later, generate it again with the same number and options.",
+        "Archipelago のシードが、ゲーム内のシード {graine} と置き換わります。後で元に戻すには、同じ番号とオプションでもう一度生成してください。",
+        "Archipelago 种子将取代游戏中的种子 {graine}。以后要恢复它，请用相同的编号和选项重新生成。"),
+    "apn_active": trois(
+        "Archipelago is ready. Start the game and begin a new game.",
+        "Archipelago の準備ができました。ゲームを起動してニューゲームを始めてください。",
+        "Archipelago 已就绪。启动游戏并开始新游戏。"),
+    "apn_active_reste": trois(
+        "Enabled. One step left: the Steam launch option.",
+        "有効になりました。残りは Steam の起動オプションだけです。",
+        "已启用。还差一步：Steam 启动选项。"),
+    "apn_lancement": trois(
+        "Steam launch option",
+        "Steam の起動オプション",
+        "Steam 启动选项"),
+    "apn_lancement_court": trois(
+        "In Steam: right-click the game, Properties, General. Paste this line in place of the one from Home.",
+        "Steam でゲームを右クリックし、「プロパティ」→「一般」を開きます。「ホーム」のオプションの代わりに、この行を貼り付けてください。",
+        "在 Steam 中右键点击游戏，选择“属性”→“通用”。粘贴这一行，替换主页上的那一行。"),
+    "apn_lancement_detail": trois(
+        "It does the same as the line from Home, and also starts the program that connects you to Archipelago. You can leave it there when you play alone: that program then closes at once. Steam sometimes saves a change only when it closes.",
+        "「ホーム」の行と同じ働きに加えて、Archipelago に接続するプログラムも起動します。一人で遊ぶときもそのままで大丈夫です（プログラムはすぐに終了します）。Steam は、終了するまで変更を保存しないことがあります。",
+        "作用与主页上的那一行相同，并且会启动连接 Archipelago 的程序。单人游玩时可以保留它：该程序会立即关闭。Steam 有时只在关闭时才保存更改。"),
+    "apn_etat_en_jeu": trois(
+        "Connected, game running",
+        "接続中（ゲーム起動中）",
+        "已连接，游戏运行中"),
+    "apn_etat_reste": trois(
+        "Enabled, one step left",
+        "有効（残り 1 ステップ）",
+        "已启用，还差一步"),
+    "apn_vide_titre": trois(
+        "No Archipelago game yet",
+        "Archipelago のゲームはまだありません",
+        "还没有 Archipelago 游戏"),
+    "apn_vide": trois(
+        "Once Archipelago is enabled, you will see your progress, the other players and the latest items here.",
+        "Archipelago を有効にすると、進み具合、ほかのプレイヤー、最近のアイテムがここに表示されます。",
+        "启用 Archipelago 后，这里会显示你的进度、其他玩家和最近的物品。"),
+    "apn_vide_bouton": trois(
+        "Go to Set up",
+        "準備へ",
+        "前往准备"),
+    "apn_ta_partie": trois(
+        "Your game",
+        "あなたのゲーム",
+        "你的游戏"),
+    "apn_en_ligne": trois(
+        "Connected",
+        "接続中",
+        "已连接"),
+    "apn_reconnexion": trois(
+        "Reconnecting",
+        "再接続中",
+        "正在重新连接"),
+    "apn_hors_ligne": trois(
+        "Game not running",
+        "ゲーム未起動",
+        "游戏未运行"),
+    "apn_aide_en_ligne": trois(
+        "This page follows your game by itself.",
+        "このページはゲームの状況を自動で表示します。",
+        "此页面会自动跟踪你的游戏。"),
+    "apn_aide_hors_ligne": trois(
+        "Start the game to connect. Items sent to you in the meantime are not lost.",
+        "ゲームを起動すると接続します。その間に送られたアイテムも失われません。",
+        "启动游戏即可连接。期间发送给你的物品不会丢失。"),
+    "apn_trouves": trois(
+        "{n} of {total} places checked",
+        "{total} か所中 {n} か所を確認済み",
+        "已检查 {n} / {total} 个地点"),
+    "apn_pas_encore": trois(
+        "Your progress will appear after the next game start.",
+        "進み具合は、次にゲームを起動すると表示されます。",
+        "下次启动游戏后会显示你的进度。"),
+    "apn_joueurs": trois(
+        "Players ({n})",
+        "プレイヤー（{n}）",
+        "玩家（{n}）"),
+    "apn_toi": trois(
+        "you",
+        "あなた",
+        "你"),
+    "apn_derniers": trois(
+        "Latest items",
+        "最近のアイテム",
+        "最近的物品"),
+    "apn_aucun_objet": trois(
+        "Nothing yet. Items you send, receive or find will be listed here.",
+        "まだありません。送ったアイテム、受け取ったアイテム、見つけたアイテムがここに表示されます。",
+        "暂无。你发送、收到或找到的物品会列在这里。"),
+    "apn_sens_recu": trois(
+        "Received",
+        "受取",
+        "收到"),
+    "apn_sens_envoye": trois(
+        "Sent",
+        "送付",
+        "发送"),
+    "apn_sens_trouve": trois(
+        "Found",
+        "発見",
+        "找到"),
+    "apn_de": trois(
+        "from {qui}",
+        "{qui} から",
+        "来自 {qui}"),
+    "apn_a": trois(
+        "to {qui}",
+        "{qui} へ",
+        "给 {qui}"),
+    "apn_malle_court": trois(
+        "Items from other players arrive in the item box. You can open it from anywhere until you find a real one.",
+        "ほかのプレイヤーからのアイテムはアイテムボックスに届きます。本物のアイテムボックスを見つけるまでは、どこからでも開けます。",
+        "其他玩家的物品会送到物品箱。在找到真正的物品箱之前，你可以在任何地方打开它。"),
+    "apn_touche_court": trois(
+        "Click the button, then press the new key.",
+        "ボタンを押してから、新しいキーを押してください。",
+        "点击按钮，然后按下新按键。"),
+    "apn_manette_court": trois(
+        "One button, or two pressed together.",
+        "ボタン 1 つ、または 2 つの同時押し。",
+        "一个按钮，或同时按下两个按钮。"),
+    "apn_touche_attente": trois(
+        "Press a key… (Esc: cancel)",
+        "キーを押してください…（Esc：中止）",
+        "请按键…（Esc：取消）"),
+    "apn_malle_quand": trois(
+        "When it works",
+        "使えるとき",
+        "何时可用"),
+    "apn_malle_quand_court": trois(
+        "From your first received item until you enter a room with a real item box.",
+        "最初のアイテムを受け取ってから、本物のアイテムボックスがある部屋に入るまで。",
+        "从收到第一个物品起，直到进入有真正物品箱的房间为止。"),
+    "apn_point_objets": trois(
+        "Archipelago items",
+        "Archipelago アイテム",
+        "Archipelago 物品"),
+    "apn_point_objets_court": trois(
+        "Other players' items look like the Archipelago logo.",
+        "ほかのプレイヤーのアイテムは Archipelago のロゴの形をしています。",
+        "其他玩家的物品显示为 Archipelago 标志。"),
+    "apn_point_messages": trois(
+        "Messages",
+        "メッセージ",
+        "消息"),
+    "apn_point_messages_court": trois(
+        "The top-left corner shows what you send and receive.",
+        "画面の左上に、送ったものと受け取ったものが表示されます。",
+        "屏幕左上角会显示你发送和收到的物品。"),
+    "apn_point_recus": trois(
+        "Received items",
+        "受け取ったアイテム",
+        "收到的物品"),
+    "apn_point_recus_court": trois(
+        "They arrive in the item box, or in your inventory if it is full.",
+        "アイテムボックスに届きます。いっぱいのときは持ち物に入ります。",
+        "会送到物品箱；如果已满，则放入随身物品栏。"),
+    "apn_point_defense": trois(
+        "Defense items",
+        "防御アイテム",
+        "防御物品"),
+    "apn_point_defense_court": trois(
+        "Daggers, flash grenades and batteries go straight to your defense items.",
+        "ダガー、閃光手榴弾、バッテリーは、そのまま防御アイテムに入ります。",
+        "匕首、闪光手榴弹和电池会直接放入防御物品。"),
+    "apn_point_cles": trois(
+        "Keys and puzzle items",
+        "鍵と謎解きアイテム",
+        "钥匙和解谜物品"),
+    "apn_point_cles_court": trois(
+        "They can be in another player's game, but yours can always be finished.",
+        "ほかのプレイヤーのゲームにあることもありますが、必ずクリアできます。",
+        "它们可能在其他玩家的游戏里，但你的游戏始终可以通关。"),
+    "apn_point_fin": trois(
+        "Goal",
+        "ゴール",
+        "目标"),
+    "apn_point_fin_court": trois(
+        "Reaching the ending tells the server that you are done.",
+        "エンディングに到達すると、クリアしたことがサーバーに伝わります。",
+        "到达结局后，服务器会知道你已完成。"),
+    "apn_point_deathlink": trois(
+        "DeathLink",
+        "DeathLink",
+        "DeathLink"),
+    "apn_point_deathlink_court": trois(
+        "If it is on, one player's death kills everyone.",
+        "オンの場合、誰か一人が死ぬと全員が死にます。",
+        "开启后，一名玩家死亡会导致全员死亡。"),
+    "apn_seed_installee": trois(
+        "Archipelago seed installed ({n} places).",
+        "Archipelago のシードをインストールしました（{n} か所）。",
+        "已安装 Archipelago 种子（{n} 个地点）。"),
+    "apn_journal": trois(
+        "What happened in the app and during your games. Useful when reporting a problem.",
+        "アプリとゲーム中の出来事です。問題を報告するときに役立ちます。",
+        "应用和游戏过程中发生的事情。报告问题时很有用。"),
+    "apn_journal_vide": trois(
+        "Nothing yet.",
+        "まだ何もありません。",
+        "暂无内容。"),
+    "apn_journal_fichier": trois(
+        "Show the game's log file",
+        "ゲームのログファイルを表示",
+        "显示游戏日志文件"),
     "langue": ("Langue", "Language", "言語", "Idioma", "Idioma", "Язык", "语言", "Sprache", "Lingua"),
 }
 

@@ -278,6 +278,20 @@ def option_en_place(dinput8):
     return None if options is None else option_suffit(options, dinput8)
 
 
+def option_archipelago(dinput8):
+    """L'option de lancement qui démarre aussi le client Archipelago est-elle dans Steam ? None : on ne sait pas."""
+    if not SOUS_LINUX or SOUS_WINE:
+        return None
+    try:
+        import qualite_vie
+        import steam_raccourci
+        options = steam_raccourci.options_lancement(qualite_vie.ID_STEAM)
+    except Exception:                                     # simple confort : jamais bloquant
+        return None
+    return None if options is None else "--archipelago" in options.partition("%command%")[0] and option_suffit(
+        options, dinput8)
+
+
 def etat_jeu(dossier):
     """Photographie de l'état du jeu (lecture seule ; ~0,1 s la première fois pour le SHA-256 de bhd.exe)."""
     import generateur_seed as gen

@@ -27,7 +27,8 @@ Randomizer/
   lancer_deck.py, deck/       the Steam Deck app (pygame, controller, full screen; same core as the PC app)
   appli/                      the app (sidebar, 7 pages, 3 languages): fenetre.py, modele.py (every option once),
                               systeme.py (disk, preferences), widgets.py, theme.py, liste.py (long lists),
-                              animations.py, pages/
+                              animations.py, reglages.py (setting rows),
+                              suivi_archipelago.py (live Archipelago game), pages/
   mise_a_jour.py              automatic update from this fork's GitHub Releases
   noms_jeu.py                 official item names, read from the installed game's texts
   generateur_seed.py          seed generation (also command line)

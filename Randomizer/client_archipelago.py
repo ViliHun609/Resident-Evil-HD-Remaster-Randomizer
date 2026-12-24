@@ -106,6 +106,8 @@ class Client(threading.Thread):
         self.f_donnes = self.dossier / "randomizer_ap_donnes.txt"
         self._arret = threading.Event()
         self.ws = None
+        self.moi, self.graine, self.joueurs, self.jeux = None, 0, {}, {}
+        self.faits, self.total = set(), 0              # lieux déjà trouvés, nombre de lieux de la partie
 
     def choisir_scenario(self, personnage, difficulte):
         donnees = self.scenarios.get(f"{personnage}|{difficulte}") or self.scenarios.get("Chris|Facile") \
@@ -270,6 +272,7 @@ class Client(threading.Thread):
                 self.envoyer({"cmd": "ConnectUpdate", "tags": ["DeathLink"]})
                 self.dire("ap_deathlink_actif", "ok")
             a_voir = set(p.get("missing_locations", [])) | set(p.get("checked_locations", []))
+            self.a_voir, self.faits, self.total = a_voir, set(p.get("checked_locations", [])), len(a_voir)
             # inventaire / malle de départ (options random_knife / random_item_box) : objets donnés par la seed, lieux
             # validés dès la seed en place (rien à ramasser)
             self.lieux_depart = sorted(i for i in a_voir & set(self.lieux) if self.lieux[i].get("propre"))
@@ -469,6 +472,7 @@ class Client(threading.Thread):
                 elif cle in self.par_empreinte:
                     ids.append(self.par_empreinte[cle])
         if ids:
+            self.faits |= set(ids) & self.a_voir
             self.envoyer({"cmd": "LocationChecks", "locations": ids})
 
     # ------------------------------------------------------------------ seed
@@ -663,6 +667,7 @@ class Client(threading.Thread):
         depart = getattr(self, "lieux_depart", None)
         if depart and self.ws:
             try:
+                self.faits |= set(depart)
                 self.envoyer({"cmd": "LocationChecks", "locations": depart})
             except (OSError, ws_mini.Fermee):
                 pass
@@ -823,9 +828,9 @@ PORT_UNIQUE = 47382
 FICHIER_JOURNAL = "randomizer_archipelago_journal.txt"
 
 
-def mode_automatique(prefs, donnees, langue="fr", attente_jeu=180):
+def mode_automatique(prefs, donnees, langue="fr", attente_jeu=180, suivi=None):
     """prefs : préférences de l'appli (ap_auto, ap_serveur, ap_joueur, ap_mdp, ap_dossier). Renvoie un code de
-    sortie (0 : normal)."""
+    sortie (0 : normal). suivi : résumé de la partie pour l'appli (appli/suivi_archipelago.Suivi)."""
     import socket
     verrou = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     try:
@@ -838,6 +843,8 @@ def mode_automatique(prefs, donnees, langue="fr", attente_jeu=180):
     journal = dossier / FICHIER_JOURNAL
 
     def noter(message, genre):
+        if suivi:
+            suivi.evenement(message, genre)
         if genre == "etat":
             return
         try:
@@ -847,19 +854,23 @@ def mode_automatique(prefs, donnees, langue="fr", attente_jeu=180):
         except OSError:
             pass
 
-    noter("---- client Archipelago (lancé avec le jeu)", "info")
+    noter("---- Archipelago client (started with the game)", "info")
     debut = time.time()
     while not qualite_vie.jeu_lance():
         if time.time() - debut > attente_jeu:
-            noter("jeu pas lancé : arrêt", "info")
+            noter("game not started: client stopped", "info")
             return 0
         time.sleep(2)
     client = Client(prefs.get("ap_serveur", ""), prefs.get("ap_joueur", ""), prefs.get("ap_mdp", ""), dossier,
                     donnees, lambda: langue, noter, deathlink=prefs.get("ap_deathlink") == "1")
+    if suivi:
+        suivi.client = client
     client.start()
     absent = 0
     while client.is_alive():
         time.sleep(3)
+        if suivi:
+            suivi.ecrire()
         absent = 0 if qualite_vie.jeu_lance() else absent + 1
         if absent >= 2:                                   # jeu fermé (deux vérifications de suite)
             if client.infos_seed is not None:             # nouvelle partie Archipelago : seed installée maintenant
@@ -867,5 +878,7 @@ def mode_automatique(prefs, donnees, langue="fr", attente_jeu=180):
             break
     client.arreter()
     client.join(5)
-    noter("jeu fermé : arrêt du client", "info")
+    if suivi:
+        suivi.ecrire(fini=True)
+    noter("game closed: client stopped", "info")
     return 0

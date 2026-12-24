@@ -66,6 +66,8 @@ Importing survey logs: `python Randomizer/importer_journal.py journal.txt --pers
 
 `client_archipelago.py` (over the dependency-free `ws_mini.py`) is the client. `re_hd_remaster.apworld` (a zip containing the world's Python code) and `archipelago_donnees.json` are generated from the spreadsheet by `construire_apworld.py`, which is **not in this repository**. Changes to locations or logic here therefore don't reach Archipelago by themselves.
 
+- The client runs in its own invisible process during a game. `appli/suivi_archipelago.py` makes it write a summary (players, progress, latest items; never the address or password) to `archipelago_etat.json` in the preferences folder, which the page's Play tab re-reads.
+
 ### DLL (`DLL/`)
 
 `randomizer.c` poses as `xinput1_4.dll` and forwards the controller functions to the real one. A hardware breakpoint (DR0) at `bhd.exe+1512ED` catches item pick-ups. `messages_jeu.c` draws in-game messages, `discord.c` handles Discord activity (under Proton, the app relays it through `appli/discord_linux.py`).

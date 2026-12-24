@@ -906,7 +906,8 @@ def client_invisible():
         return 1
     prefs = systeme.Preferences().tout()
     langue = textes.langue_choisie(prefs.get("langue", "auto"))
-    return client_archipelago.mode_automatique(prefs, donnees, langue)
+    from .suivi_archipelago import Suivi
+    return client_archipelago.mode_automatique(prefs, donnees, langue, suivi=Suivi(langue))
 
 
 def lancer():
