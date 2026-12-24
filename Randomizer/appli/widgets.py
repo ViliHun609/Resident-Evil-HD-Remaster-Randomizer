@@ -498,13 +498,14 @@ class Bouton(tk.Frame):
         self.lib = tk.Label(boite, font=P(11 if grand else 10, "bold"))
         self.parties.append(self.lib)
         self.texte(texte)
+        self.part, self.dessus, self.tour = 0.0, False, 0      # part de la couleur de survol (0 à 1)
         for w in [self] + self.parties + self.parties_fond:
-            w.bind("<Enter>", lambda _: self._peindre(True))
-            w.bind("<Leave>", lambda _: self._peindre(False))
+            w.bind("<Enter>", lambda _: self._survoler(True))
+            w.bind("<Leave>", lambda _: self._survoler(False))
             w.bind("<ButtonRelease-1>", self._clic)
         self.bind("<Return>", self._clic)
         self.bind("<space>", self._clic)
-        self._peindre(False)
+        self._peindre()
 
     def texte(self, texte):
         """Libellé (vide : bouton icône seule)."""
@@ -518,13 +519,28 @@ class Bouton(tk.Frame):
             if hasattr(self, "ic"):
                 self.case_ic.pack_configure(padx=0)
 
-    def _peindre(self, survol):
+    def _survoler(self, dessus):
+        """La couleur de survol arrive et repart en fondu (ViliHun609, 24/12/2026)."""
+        if dessus == self.dessus:
+            return
+        from .animations import animer                         # ce module importe celui-ci
+        self.dessus, self.tour = dessus, self.tour + 1
+        depart, but, tour = self.part, float(dessus), self.tour
+
+        def image(t):
+            if self.tour == tour:                              # sinon : la souris est revenue ou repartie
+                part = round((depart + (but - depart) * t) * 8) / 8    # 8 teintes : les icônes teintées sont gardées
+                if part != self.part or t >= 1:
+                    self.part = part
+                    self._peindre()
+        animer(self, 110 if dessus else 170, image)
+
+    def _peindre(self):
         fond, survol_c, fg = self.genres()[self.genre]
         if not self._actif:
-            fond, fg = (C["carte"] if fond else None), C["grise"]
-        elif survol:
-            fond = survol_c
-        b = fond or self.fond_parent
+            b, fg = C["carte"] if fond else self.fond_parent, C["grise"]
+        else:
+            b = melange(fond or self.fond_parent, survol_c, self.part)
         self.configure(bg=b)
         for w in getattr(self, "parties_fond", []):
             w.configure(bg=b)
@@ -538,11 +554,11 @@ class Bouton(tk.Frame):
     def actif(self, oui=True):
         self._actif = bool(oui)
         self.configure(cursor="hand2" if oui else "arrow")
-        self._peindre(False)
+        self._peindre()
 
     def genre_(self, genre):
         self.genre = genre
-        self._peindre(False)
+        self._peindre()
 
 
 def _image_interrupteur(largeur, hauteur, fond, piste, bouton, x0, x1):

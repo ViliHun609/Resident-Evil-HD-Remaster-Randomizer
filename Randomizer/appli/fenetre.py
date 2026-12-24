@@ -139,15 +139,30 @@ class Application(tk.Tk):
             self.en_attente_gen.append(fonction)
 
     def toast(self, texte, ton="ok"):
-        """Petit message en bas de la fenêtre, effacé après quelques secondes (remplace les boîtes d'info)."""
+        """Petit message en bas de la fenêtre, effacé après quelques secondes (remplace les boîtes d'info). Il monte du
+        bas de la fenêtre et y redescend (ViliHun609, 24/12/2026)."""
         couleur = theme.TONS.get(ton, C["texte"])
         self.bandeau.configure(text=f"  {texte}  ", fg=couleur, bg=C["carte"])
-        self.bandeau.place(relx=.5, rely=1, y=-18, anchor="s")
         self.bandeau.lift()
+        self._glisser_toast(self.bandeau, True)
         if getattr(self, "_toast", None):
             self.after_cancel(self._toast)
         bandeau = self.bandeau
-        self._toast = self.after(4500, lambda: bandeau.winfo_exists() and bandeau.place_forget())
+        self._toast = self.after(4500, lambda: bandeau.winfo_exists() and self._glisser_toast(bandeau, False))
+
+    def _glisser_toast(self, bandeau, monte):
+        cache = bandeau.winfo_reqheight() + 6                  # juste sous le bord de la fenêtre
+        depart = getattr(bandeau, "y", None) if bandeau.winfo_manager() else None
+        depart, but = cache if depart is None else depart, -18 if monte else cache
+        bandeau.tour = tour = getattr(bandeau, "tour", 0) + 1
+
+        def image(t):
+            if bandeau.tour == tour:                           # sinon : un autre message est arrivé
+                bandeau.y = depart + (but - depart) * t
+                bandeau.place(relx=.5, rely=1, y=round(bandeau.y), anchor="s")
+                if t >= 1 and not monte:
+                    bandeau.place_forget()
+        animer(bandeau, 220, image)
 
     def _molette(self, e, sens):
         try:
@@ -297,8 +312,11 @@ class Application(tk.Tk):
 
     def construire_rail(self):
         P = self.P
-        rail = self.rail = tk.Frame(self.racine, bg=C["rail"], width=232)
-        rail.pack(side="left", fill="y")
+        self.rail = tk.Frame(self.racine, bg=C["rail"], width=232)
+        self.rail.pack(side="left", fill="y")
+        # le contenu garde sa largeur pendant que la barre glisse : il est recouvert, jamais écrasé
+        rail = self.rail_dedans = tk.Frame(self.rail, bg=C["rail"])
+        rail.place(x=0, y=0, width=232, relheight=1)
         rail.pack_propagate(False)
         haut = self.rail_haut = tk.Frame(rail, bg=C["rail"])
         haut.pack(fill="x", padx=12, pady=(18, 22))
@@ -482,8 +500,30 @@ class Application(tk.Tk):
         self.after(1500, self._precharger)
 
     def basculer_rail(self):
-        self.prefs.set("rail_reduit", "0" if self.prefs.get("rail_reduit") == "1" else "1")
-        self._appliquer_rail()
+        """La barre se replie ou se déplie en glissant, et la page la suit (ViliHun609, 24/12/2026)."""
+        reduit = self.prefs.get("rail_reduit") != "1"
+        self.prefs.set("rail_reduit", "1" if reduit else "0")
+        depart, self.rail_tour = self.rail.winfo_width(), self.rail_tour + 1
+        tour, plein = self.rail_tour, self._largeur_rail()
+        for bulle, _ in self.bulles_rail:
+            bulle.cacher()
+        if not reduit:                                         # les noms sont là dès le départ, la barre les découvre
+            self.rail_dedans.place_configure(width=plein)
+            self._disposer_rail(False)
+        but = 68 if reduit else plein
+
+        def image(t):
+            if self.rail_tour != tour:                         # rebasculée entre-temps
+                return
+            large = depart + (but - depart) * t
+            self.rail.configure(width=round(large))
+            if t >= 1:
+                self.rail_dedans.place_configure(width=but)
+                return self._disposer_rail(reduit)
+            part = max(0, min(1, (large - 68) / max(1, plein - 68)))
+            for _, _, ic, _, _ in self.entrees.values():       # les icônes vont vers leur place de la barre réduite
+                ic.case.pack_configure(padx=(round(3 + 9 * part), 8))
+        animer(self.racine, 240, image)
 
     def _largeur_rail(self):
         """Largeur de la barre dépliée : 232, ou plus si un nom de page (avec son cadenas) n'y tient pas (espagnol,
@@ -497,8 +537,17 @@ class Application(tk.Tk):
     def _appliquer_rail(self):
         """Barre latérale dépliée (icônes + noms + réglages) ou réduite à ses icônes (choix mémorisé)."""
         reduit = self.prefs.get("rail_reduit") == "1"
-        self.rail.configure(width=68 if reduit else self._largeur_rail())
-        self.bouton_rail.pack_configure(side="top" if reduit else "left")    # centré au-dessus des icônes
+        self.rail_tour = getattr(self, "rail_tour", 0) + 1
+        large = 68 if reduit else self._largeur_rail()
+        self.rail.configure(width=large)
+        self.rail_dedans.place_configure(width=large)
+        # même hauteur dans les deux cas : les entrées ne sautent pas quand la barre change
+        self.rail_haut.configure(height=max(self.bouton_rail.winfo_reqheight(), self.rail_marque.winfo_reqheight()))
+        self.rail_haut.pack_propagate(False)
+        self._disposer_rail(reduit)
+
+    def _disposer_rail(self, reduit):
+        self.bouton_rail.pack_configure(side="top" if reduit else "left", expand=reduit)     # centré au-dessus des icônes
         if reduit:
             self.rail_marque.pack_forget()
             self.rail_bas.pack_forget()

@@ -228,7 +228,7 @@ simple installation, and a lighter, clearer app.
 | 2026‑12‑24 | **Quality of Life**: one short sentence per setting. Save stays in view, and each unsaved setting shows its previous value and can be undone. Settings are locked while the game runs, and the refresh rate chosen in the game is kept |
 | 2026‑12‑24 | **Archipelago**, rebuilt: numbered steps that tick themselves, one player name, clear messages next to the field to fix, and a warning before a solo seed is replaced. A Play tab shows progress, players and the latest items, and the log includes what happened during the game |
 | 2026‑12‑24 | **Help the project**, rebuilt: “Prepare a report” gathers what is needed to find a problem, without personal details, and shows it before you share it. Survey mode is folded away |
-| 2026‑12‑24 | **Moving between pages**: the red marker slides along the sidebar, and pages roll in |
+| 2026‑12‑24 | **Animations**: the red marker slides along the sidebar, pages roll in, the sidebar glides open and closed, messages slide in and out, and buttons change colour softly |
 | 2026‑12‑24 | **New look**: Lucide icons, JetBrains Mono for titles and numbers, and nothing cut off in narrow windows |
 | 2026‑12‑24 | **Lighter**: seasonal themes, music, voice clips and unused controller code removed. The Linux app went from about 67 MB to 20 MB |
 | 2026‑12‑24 | **Discord**: showing your game is off by default, and the PC app asks once at first start |

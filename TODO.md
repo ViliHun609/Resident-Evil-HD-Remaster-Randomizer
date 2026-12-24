@@ -11,7 +11,8 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
 - [x] Quality of Life: shorter texts, clearer layout, safer saving
 - [x] Archipelago: rebuilt as numbered steps, with a live Play tab
 - [x] Help the project: problem report first, survey mode folded away
-- [x] Sliding red marker in the sidebar, pages that roll in
+- [x] Animations: red marker, pages, sidebar, small messages, buttons
+- [ ] Saves page: backups and save sets (see below)
 - [ ] Credits
 - [ ] Use the My seed animations (tabs, folding, fades) on the other pages where they help
 - [ ] Retake the README pictures of the pages that changed
@@ -29,6 +30,26 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
 - [ ] A real Steam Deck
 - [ ] Windows
 - [ ] Japanese and Chinese texts, read by native speakers
+
+## Saves page
+
+Back up the game's saves and switch between sets of 8 slots, such as “My normal game” and “Randomizer”.
+
+What is known: all 8 slots are in one file, `userdata/<Steam account>/304240/remote/biodata.bin` (457,376 bytes: 288 shared
+bytes, then 8 blocks of 57,136). The randomizer never edits this file, but the game saves a small seed note with the game in
+progress.
+
+Rules:
+
+- Only while the game is closed. Always back up the current saves first, check the copy, and never delete a backup alone
+- Test on copies before touching real saves
+
+To find out:
+
+- [ ] What Steam Cloud does after a switch
+- [ ] Whether an empty set can keep unlocked extras
+
+Later, separate project: more than 8 slots inside the game (its code and save menu would have to change).
 
 ## Multiplayer (Archipelago)
 
