@@ -1,0 +1,270 @@
+"""Animations de la Linux Edition (ViliHun609, 24/12/2026). Tk n'en a aucune : on redessine un peu à chaque image, en
+suivant le temps réel (même vitesse sur tous les ordinateurs), et plus rien ne tourne une fois le mouvement fini."""
+import math
+import time
+import tkinter as tk
+from tkinter import font as tkfont
+
+from .theme import C, melange
+from .widgets import EtiquetteIcone
+
+IMAGE = 12                                   # ms entre deux images
+
+
+def animer(widget, duree, dessiner, fin=None):
+    """Appelle dessiner(t) avec t de 0 à 1 (ralenti à l'arrivée) pendant duree ms ; s'arrête si le widget disparaît."""
+    debut = time.perf_counter()
+
+    def image():
+        if not widget.winfo_exists():
+            return
+        t = min((time.perf_counter() - debut) * 1000 / duree, 1)
+        dessiner(1 - (1 - t) ** 3)
+        if t < 1:
+            widget.after(IMAGE, image)
+        elif fin:
+            fin()
+    image()
+
+
+class Onglets(tk.Frame):
+    """Comme widgets.Segment (une valeur parmi quelques-unes), avec un trait rouge qui glisse sous l'onglet choisi."""
+
+    def __init__(self, parent, P, choix, variable, commande=None):
+        super().__init__(parent, bg=C["carte"], padx=3, pady=3)
+        self.variable, self.commande, self.boutons = variable, commande, {}
+        for valeur, texte in choix:
+            b = tk.Label(self, text=texte, font=P(10, "bold"), padx=16, pady=6, cursor="hand2", bg=C["carte"],
+                         fg=C["doux"])
+            b.pack(side="left", padx=1)
+            b.bind("<ButtonRelease-1>", lambda _, v=valeur: self.choisir(v))
+            self.boutons[valeur] = b
+        self.trait = tk.Frame(self, bg=C["accent"], height=2)
+        self.actuel, self.place_ = None, None            # onglet peint, (x, largeur) du trait
+        self._trace = variable.trace_add("write", lambda *_: self.peindre())
+        self.bind("<Destroy>", lambda e: e.widget is self and variable.trace_remove("write", self._trace))
+        self.bind("<Configure>", lambda _: self.after_idle(self.peindre, True))
+
+    def choisir(self, valeur):
+        self.variable.set(valeur)
+        if self.commande:
+            self.commande()
+
+    def peindre(self, direct=False):
+        """direct : sans animation (première fois, fenêtre redimensionnée)."""
+        if not self.winfo_exists() or (self.variable.get() == self.actuel and not direct):
+            return
+        ancien, self.actuel = self.boutons.get(self.actuel), self.variable.get()
+        neuf = self.boutons[self.actuel]
+        but = (neuf.winfo_x(), neuf.winfo_width())
+        depart, valeur = self.place_ or but, self.actuel
+
+        def image(t):
+            if self.actuel != valeur:                    # un autre onglet a été choisi entre-temps
+                return
+            self.place_ = tuple(a + (b - a) * t for a, b in zip(depart, but))
+            self.trait.place(x=round(self.place_[0]), width=round(self.place_[1]), rely=1, y=-3,
+                             anchor="sw", bordermode="outside")
+            for b in self.boutons.values():
+                part = t if b is neuf else 1 - t if b is ancien else 0
+                b.configure(bg=melange(C["carte"], C["survol"], part), fg=melange(C["doux"], C["texte"], part))
+        if direct or not self.winfo_ismapped():
+            ancien = None
+            image(1)
+        else:
+            animer(self, 170, image)
+
+
+class ChampRecherche(tk.Frame):
+    """Champ de recherche au curseur animé. Celui de Tk saute d'une lettre à l'autre : il est caché (couleur du fond) et
+    remplacé par une barre qui glisse et s'étire vers sa place ; les lettres tapées apparaissent en fondu, le contour
+    s'allume doucement quand on entre dans le champ."""
+    AVANT, ARRIERE = 17, 38                  # ms : le bord avant arrive plus vite que l'arrière, la barre s'étire
+
+    def __init__(self, parent, P, variable, largeur=30):
+        super().__init__(parent, bg=C["carte"], padx=10, highlightthickness=1, highlightbackground=C["bord"],
+                         highlightcolor=C["bord"], cursor="xterm")
+        self.P, self.variable = P, variable
+        self.police = tkfont.Font(self, font=P(10))
+        self.loupe = EtiquetteIcone(self, "chercher", 11, fg=C["discret"])
+        self.loupe.pack(side="left")
+        self.vider = tk.Label(self, text="×", font=P(13), fg=C["carte"], bg=C["carte"], padx=4, pady=0)
+        self.vider.pack(side="right")
+        self.vider.bind("<ButtonRelease-1>", lambda _: self._effacer())
+        self.nombre = tk.Label(self, font=P(9), fg=C["discret"], bg=C["carte"])
+        self.nombre.pack(side="right")
+        self.champ = tk.Entry(self, textvariable=variable, font=P(10), bg=C["carte"], fg=C["texte"], relief="flat",
+                              borderwidth=0, highlightthickness=0, width=largeur, insertbackground=C["carte"],
+                              insertofftime=0, selectbackground=C["accent"], selectforeground="#ffffff")
+        self.champ.pack(side="left", fill="x", expand=True, ipady=7, padx=(8, 4))
+        self.invite = tk.Label(self.champ, font=P(10), fg=C["discret"], bg=C["carte"], borderwidth=0, padx=0, pady=0,
+                               cursor="xterm")
+        self.barre = tk.Frame(self.champ, bg=C["texte"])
+        self.x = [0.0, 0.0]                              # bords avant et arrière du curseur
+        self.frappe = self.dernier = 0.0                 # moments de la dernière frappe et de la dernière image
+        self.tourne = self.dedans = False
+        self.lumiere = 0.0
+        self.longueur = 0
+        for w in (self, self.loupe, self.invite):
+            w.bind("<Button-1>", lambda _: self.champ.focus_set())
+        self.champ.bind("<FocusIn>", lambda _: self._focus(True))
+        self.champ.bind("<FocusOut>", lambda _: self._focus(False))
+        # raccourcis habituels, que Tk n'a pas sous Linux (Ctrl+A y va au début, coller garde le texte sélectionné…)
+        for touche, action in (("<Escape>", self._effacer), ("<Control-BackSpace>", self._effacer),
+                               ("<Control-Delete>", self._effacer_mot), ("<Control-a>", self._tout_choisir),
+                               ("<Control-z>", self._annuler), ("<<Paste>>", self._coller)):
+            self.champ.bind(touche, lambda _, f=action: (f(), "break")[1])
+        self.passe = [variable.get()]                    # textes précédents, pour Ctrl+Z
+        for e in ("<KeyRelease>", "<ButtonRelease-1>", "<B1-Motion>", "<Configure>"):
+            self.champ.bind(e, lambda _: self._reveiller(), add="+")
+        self._trace = variable.trace_add("write", lambda *_: self.after_idle(self._change))
+        self.bind("<Destroy>", lambda e: e.widget is self and variable.trace_remove("write", self._trace))
+        self._change()
+
+    def inviter(self, texte):
+        """Texte grisé affiché quand le champ est vide."""
+        self.invite.configure(text=texte)
+
+    def compter(self, n):
+        self.nombre.configure(text="" if n is None else str(n))
+
+    def _effacer(self):
+        """Vide toute la recherche ; le texte s'éteint au lieu de disparaître d'un coup."""
+        texte = self.champ.get()[self.champ.index("@0"):]
+        self.variable.set("")
+        self.champ.focus_set()
+        if not texte:
+            return
+        reste = tk.Label(self.champ, text=texte, font=self.P(10), bg=C["carte"], fg=C["texte"], borderwidth=0, padx=0,
+                         pady=0, highlightthickness=0, anchor="w")
+        reste.place(x=1, rely=.5, anchor="w")
+
+        def peindre(t):
+            if reste.winfo_exists():
+                if self.variable.get():                  # on retape déjà : place aux nouvelles lettres
+                    reste.destroy()
+                else:
+                    reste.configure(fg=melange(C["texte"], C["carte"], t))
+        animer(self.champ, 110, peindre, lambda: reste.winfo_exists() and reste.destroy())
+
+    def _effacer_mot(self):
+        self.champ.delete("insert", self.tk.call("tk::EntryNextWord", str(self.champ), "insert"))
+
+    def _tout_choisir(self):
+        self.champ.selection_range(0, "end")
+        self.champ.icursor("end")
+        self._reveiller()
+
+    def _coller(self):
+        try:
+            texte = " ".join(self.clipboard_get().split())
+        except tk.TclError:                              # presse-papiers vide, ou une image
+            return
+        if self.champ.selection_present():
+            self.champ.delete("sel.first", "sel.last")
+        self.champ.insert("insert", texte)
+
+    def _annuler(self):
+        if len(self.passe) > 1:
+            self.passe.pop()
+            self.variable.set(self.passe[-1])
+            self.champ.icursor("end")
+
+    # ------------------------------------------------------------------ contour
+    def _focus(self, dedans):
+        self.dedans = dedans
+        depart, but = self.lumiere, 1.0 if dedans else 0.0
+
+        def peindre(t):
+            if self.dedans == dedans:                    # sinon : une animation plus récente a pris la suite
+                self.lumiere = depart + (but - depart) * t
+                bord = melange(C["bord"], C["accent"], self.lumiere)
+                self.configure(highlightbackground=bord, highlightcolor=bord)
+                self.loupe.configure(fg=melange(C["discret"], C["texte"], self.lumiere))
+        animer(self, 130, peindre)
+        if dedans:
+            self.x = [self._but()] * 2
+            self._reveiller()
+        else:
+            self.barre.place_forget()
+
+    # ------------------------------------------------------------------ texte
+    def _change(self):
+        if not self.winfo_exists():
+            return
+        texte = self.variable.get()
+        self.vider.configure(fg=C["doux"] if texte else C["carte"], cursor="hand2" if texte else "xterm")
+        if texte:
+            self.invite.place_forget()
+        else:
+            self.invite.place(x=1, rely=.5, anchor="w")
+        if len(texte) == self.longueur + 1 and self.dedans:
+            self._fondu(texte)
+        self.longueur = len(texte)
+        if texte != self.passe[-1]:
+            self.passe = self.passe[-99:] + [texte]
+        self._reveiller()
+
+    def _fondu(self, texte):
+        """La lettre qu'on vient de taper à la fin apparaît en fondu : une étiquette identique posée juste dessus."""
+        if self.champ.index("insert") != len(texte) or self.champ.xview() != (0.0, 1.0) or not texte[-1].strip():
+            return
+        x, l, h = self._abscisse(len(texte) - 1), self.police.measure(texte[-1]), self.police.metrics("linespace")
+        y = (self.champ.winfo_height() - h) // 2
+        lettre = tk.Label(self.champ, text=texte[-1], font=self.P(10), bg=C["carte"], fg=C["carte"], borderwidth=0, padx=0,
+                          pady=0, highlightthickness=0, anchor="nw")
+        lettre.place(x=x, y=y, width=l, height=h)
+        self.barre.lift()
+        mienne = texte
+
+        def peindre(t):
+            if lettre.winfo_exists():
+                if not self.variable.get().startswith(mienne):       # effacée entre-temps
+                    lettre.destroy()
+                else:
+                    lettre.configure(fg=melange(melange(C["carte"], C["accent"], min(t * 3, 1)), C["texte"], t))
+        animer(self.champ, 120, peindre, lambda: lettre.winfo_exists() and lettre.destroy())
+
+    # ------------------------------------------------------------------ curseur
+    def _abscisse(self, i):
+        """Position en pixels de la lettre i. Mesurée avec la police : Entry.bbox ne renvoie que des zéros avec
+        Tk 8.6.16. « @0 » : première lettre visible quand le texte dépasse du champ ; 1 : marge interne de Tk."""
+        premiere = self.champ.index("@0")
+        return 1 + self.police.measure(self.champ.get()[premiere:i])
+
+    def _but(self):
+        """Où le curseur doit être, en pixels."""
+        return self._abscisse(self.champ.index("insert"))
+
+    def _reveiller(self):
+        self.frappe = time.perf_counter()
+        if self.dedans and not self.tourne:
+            self.tourne, self.dernier = True, self.frappe
+            self._image()
+
+    def _image(self):
+        if not self.winfo_exists():
+            return
+        if not self.dedans:
+            self.tourne = False
+            return
+        t = time.perf_counter()
+        dt, self.dernier = min((t - self.dernier) * 1000, 50), t
+        but = self._but()
+        for i, inertie in enumerate((self.AVANT, self.ARRIERE)):
+            self.x[i] += (but - self.x[i]) * (1 - math.exp(-dt / inertie))
+            if abs(but - self.x[i]) < .4:
+                self.x[i] = but
+        arrive = self.x == [but, but]
+        depuis = t - self.frappe
+        # à chaque frappe : un peu plus haut et rouge, puis il se pose ; au repos, il respire au lieu de clignoter
+        elan = max(0, 1 - depuis / .16)
+        souffle = (1 - math.cos((depuis - .6) * 2 * math.pi / 1.2)) / 2 if depuis > .6 else 0
+        couleur = melange(melange(C["texte"], C["accent"], elan), C["carte"], souffle)
+        ligne = self.champ.winfo_height()
+        haut = ligne * (.52 + .16 * elan)
+        gauche, droite = min(self.x), max(self.x)
+        self.barre.configure(bg=couleur)
+        self.barre.place(x=round(gauche), y=round((ligne - haut) / 2), width=max(2, round(droite - gauche) + 2),
+                         height=round(haut))
+        self.after(IMAGE if elan or not arrive else 33, self._image)

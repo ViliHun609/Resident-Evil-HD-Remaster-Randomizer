@@ -56,10 +56,12 @@ FICHIERS = {
     # appli) n'est plus publiée
     "Randomizer/lancer.pyw": "Randomizer/lancer.pyw",
     "Randomizer/appli/__init__.py": "Randomizer/appli/__init__.py",
+    "Randomizer/appli/animations.py": "Randomizer/appli/animations.py",
     "Randomizer/appli/credits_donnees.py": "Randomizer/appli/credits_donnees.py",
     "Randomizer/appli/discord_linux.py": "Randomizer/appli/discord_linux.py",
     "Randomizer/appli/fenetre.py": "Randomizer/appli/fenetre.py",
     "Randomizer/appli/i18n.py": "Randomizer/appli/i18n.py",
+    "Randomizer/appli/liste.py": "Randomizer/appli/liste.py",
     "Randomizer/appli/modele.py": "Randomizer/appli/modele.py",
     "Randomizer/appli/portraits.py": "Randomizer/appli/portraits.py",
     "Randomizer/appli/systeme.py": "Randomizer/appli/systeme.py",

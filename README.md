@@ -155,8 +155,9 @@ The app has a **sidebar** on the left with seven pages. At the bottom of the sid
 shrinks the sidebar to its icons. At the top of every page: the game status (randomizer installed, seed installed),
 whether Archipelago is enabled, and the **Launch the game** button.
 
-- **Home** — three steps, each with a ✓ once it is done: the **game folder**, the **randomizer DLL** (install,
-  update, uninstall; on Linux / Steam Deck, the launch option to copy into Steam) and the **installed seed**.
+- **Home** — the setup steps, each with a ✓ once it is done: the **game folder**, the **randomizer DLL** (install,
+  update, uninstall), the **installed seed** and, on Linux, the **Steam launch option** (found by reading Steam's
+  settings; Steam may only save a change when it closes).
 - **Generate a seed** — unlocked once the DLL is in place. A row of tabs at the top: *Character and difficulty*,
   *Weapons & item box*, *Keys and puzzle items*, *Chaos*, *Enemies* and *Doors*. Every option is a line with its switch and an explanation, coloured by risk (grey: info, amber: careful,
   red: can make the game impossible); lists (weapons, keys, puzzle items…) unfold under their option. Chris and
@@ -164,9 +165,10 @@ whether Archipelago is enabled, and the **Launch the game** button.
   visible: character and difficulty, number of active options, **presets** (Discovery, Classic, Chaos, or your own,
   saved under a name), the seed number (the die draws one at random) and **Generate seed** — same seed + same
   options = same result. Keep *Install the seed in the game* ticked to install it right away (game closed).
-- **My seed** — **Hints** (where each important item is, area then exact room, and what each room hides, each hint
-  hidden until you click it) and **Spoiler** (starting inventory, then every change, coloured by item type, with
-  search and sorting; hidden behind a veil until you click *Show the spoiler*).
+- **My seed** — a summary of the seed (starting items, options), then three tabs: **Find an item** (the area first, then
+  the exact room if you need it, with a tick for what you have found), **Check a room** (says whether something important
+  is there, not what) and **Full spoiler** (every change by area, with filters; hidden until you click *Show spoiler*).
+  Revealed hints and ticks are remembered for each seed.
 - **Quality of Life** — the game's display settings (resolution, refresh rate, fullscreen / windowed / borderless,
   30 / 60 / 90 / 120 FPS, vertical sync), door skip, hidden cursor, skip the logos and the startup video, and skip the new
   game introduction. Applied at the next game launch.
@@ -389,6 +391,11 @@ This is a modified version of [Michiy0's Resident Evil HD Remaster Randomizer](h
 
 | Date | Change |
 |---|---|
+| 2026-12-24 | Home page: a fourth step for the Steam launch option, ticked when the app finds it in Steam's settings |
+| 2026-12-24 | “Generate a seed”: character, game type and difficulty are three separate choices, one below the other |
+| 2026-12-24 | “Generate a seed”: one short sentence per option with the full text under “Details”, risk labels in Chaos, a count on each tab, “Select all / none” for the lists, and a hint on what a greyed-out option needs |
+| 2026-12-24 | “My seed” rebuilt: seed summary, “Find an item” with “Found” ticks, “Check a room”, filters in the spoiler, progress saved for each seed, animated categories, progress bars and search box, usual search shortcuts (Ctrl+F, Ctrl+Backspace, Ctrl+A, Ctrl+Z) |
+| 2026-12-24 | Narrow windows: “Launch the game”, the presets and the seed number are no longer cut off or hidden |
 | 2026-12-24 | Removed the seasonal themes, animations, music, voice clips and unused controller code. The Linux app went from about 67 MB to 20 MB |
 | 2026-12-24 | Showing your game on Discord is off by default; the PC app asks once at first start |
 | 2026-12-24 | The app offers English, Japanese and Chinese; the other languages are no longer shown |

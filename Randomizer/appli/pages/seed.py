@@ -1,126 +1,119 @@
-"""Ma seed : Indices et Spoiler réunis (un sélecteur), une seule recherche pour les deux. Le spoiler reste caché
-derrière un voile tant qu'on ne l'a pas demandé ; chaque case d'indice se révèle d'un clic."""
+"""Ma seed (refaite dans la Linux Edition, 24/12/2026) : un résumé de la seed, puis trois onglets qui répondent chacun à
+une question. « Trouver un objet » (la zone d'abord, puis la pièce, et une case « trouvé »), « Vérifier une pièce » (y
+a-t-il quelque chose d'important ?) et « Spoiler complet », caché tant qu'on ne l'a pas demandé.
+Les indices révélés et les objets trouvés sont gardés pour chaque seed (suivi_seeds.json, avec les préférences)."""
+import hashlib
 import json
 import tkinter as tk
 import unicodedata
-from tkinter import ttk
 
 from .. import systeme
-from ..theme import FAMILLES, C
-from ..widgets import Bouton, Carte, EtiquetteIcone, Segment, Texte
+from ..animations import ChampRecherche, Onglets
+from ..liste import Liste
+from ..modele import ARGUMENTS, TOUTES
+from ..theme import DIFFICULTE_COULEURS, FAMILLES, C, melange
+from ..widgets import Bouton, Carte, EtiquetteIcone, Flux, Texte, dialogue
 from . import Page
+
+VUES = ("objets", "pieces", "spoiler")
+SEEDS_SUIVIES = 50                       # les plus anciennes sont oubliées
 
 
 def sans_accents(texte):
     return "".join(unicodedata.normalize("NFD", c)[0] for c in texte).lower()
 
 
-def tableau(parent, P, colonnes, largeurs, titres):
-    cadre = tk.Frame(parent, bg=C["panneau"])
-    t = ttk.Treeview(cadre, columns=colonnes, show="headings", style="Tableau.Treeview", selectmode="browse")
-    for col, l, titre in zip(colonnes, largeurs, titres):
-        t.heading(col, text=titre.upper(), anchor="w")
-        t.column(col, width=l, minwidth=80, anchor="w", stretch=True)
-    t.tag_configure("impair", background=C["carte"])
-    for famille, couleur in FAMILLES.items():
-        t.tag_configure(famille, foreground=couleur)
-    t.tag_configure("important", foreground="#ff6b6b")
-    t.tag_configure("cache", foreground=C["grise"])
-    barre = ttk.Scrollbar(cadre, orient="vertical", style="Fin.Vertical.TScrollbar", command=t.yview)
-    t.configure(yscrollcommand=barre.set)
-    barre.pack(side="right", fill="y")
-    t.pack(side="left", fill="both", expand=True)
-    return cadre, t
+class Suivi:
+    """Ce que le joueur a révélé et trouvé, pour une seed. Clés : place de l'objet dans la seed et code de la pièce, donc
+    indépendantes de la langue."""
+
+    def __init__(self, seed):
+        contenu = [seed.get("graine"), seed.get("personnage"), seed.get("difficulte"), seed["remplacements"]]
+        self.ident = hashlib.sha1(json.dumps(contenu, sort_keys=True).encode()).hexdigest()[:16]
+        d = self._lire().get(self.ident, {})
+        self.vus = dict(d.get("vus", {}))                # objet -> 1 (zone) ou 2 (pièce)
+        self.trouves, self.pieces = set(d.get("trouves", ())), set(d.get("pieces", ()))
+
+    @staticmethod
+    def _fichier():
+        return systeme.dossier_preferences() / "suivi_seeds.json"
+
+    def _lire(self):
+        try:
+            d = json.loads(self._fichier().read_text(encoding="utf-8"))
+            return d if isinstance(d, dict) else {}
+        except (OSError, ValueError):
+            return {}
+
+    def garder(self):
+        tout = self._lire()
+        tout.pop(self.ident, None)                       # remise à la fin : la plus récente
+        if self.vus or self.trouves or self.pieces:
+            tout[self.ident] = {"vus": self.vus, "trouves": sorted(self.trouves), "pieces": sorted(self.pieces)}
+        tout = dict(list(tout.items())[-SEEDS_SUIVIES:])
+        try:
+            f = self._fichier()
+            f.parent.mkdir(parents=True, exist_ok=True)
+            provisoire = f.with_suffix(".tmp")           # remplacé d'un coup : jamais de fichier à moitié écrit
+            provisoire.write_text(json.dumps(tout), encoding="utf-8")
+            provisoire.replace(f)
+        except OSError:
+            pass                                         # suivi perdu, sans gravité
+
+    def effacer(self):
+        self.vus, self.trouves, self.pieces = {}, set(), set()
+        self.garder()
 
 
 class Seed(Page):
     def construire(self):
-        P, t = self.P, self.t
-        self.vue = tk.StringVar(self, "indices")
+        P = self.P
+        self.vue = tk.StringVar(self, "objets")
         self.recherche = tk.StringVar(self)
-        self.recherche.trace_add("write", lambda *_: self.remplir())
-        self.reveles, self.graine_indices, self.spoiler_visible = set(), None, False
-        self.tri = ("lieu", False)
-        barre = tk.Frame(self, bg=C["fond"])
-        barre.pack(fill="x", pady=(0, 12))
-        Segment(barre, P, (("indices", t("onglet_indices")), ("spoiler", t("onglet_spoiler"))), self.vue,
-                self.changer_vue).pack(side="left")
-        champ = tk.Frame(barre, bg=C["carte"], padx=10)
-        champ.pack(side="right")
-        EtiquetteIcone(champ, "chercher", 11, fg=C["discret"]).pack(
-            side="left")
-        e = tk.Entry(champ, textvariable=self.recherche, font=P(10), bg=C["carte"], fg=C["texte"], relief="flat",
-                     insertbackground=C["texte"], width=28, highlightthickness=0)
-        e.pack(side="left", ipady=7, padx=(8, 0))
-        self.compte = tk.Label(barre, font=P(9), fg=C["discret"], bg=C["fond"])
-        self.compte.pack(side="right", padx=12)
+        self.recherche.trace_add("write", lambda *_: self.remplir(garder=False))
+        self.contenu = self.suivi = None
+        self.spoiler_visible, self.masquer_trouves, self.filtres = False, False, set()
+        self.ouverts = {}                                # (vue, groupe) -> déplié ou non, quand le joueur a choisi
+
+        self.resume = Carte(self, P, padding=16)
+        self.barre = tk.Frame(self, bg=C["fond"])
+        onglets = tuple((v, self.t(f"seed_vue_{v}")) for v in VUES)
+        self.onglets = Onglets(self.barre, P, onglets, self.vue, self.changer_vue)
+        self.champ = ChampRecherche(self.barre, P, self.recherche)
+        self.barre.bind("<Configure>", lambda e: self._placer_barre(e.width))
         self.note = Texte(self, P, "", fg=C["doux"], bg=C["fond"])
-        self.note.pack(fill="x", pady=(0, 10))
-        self.legende = tk.Frame(self, bg=C["fond"])
-        self.legende.pack(fill="x", pady=(0, 10))
+        self.puces = Flux(self, ecart=6)
         self.corps = tk.Frame(self, bg=C["fond"])
-        self.corps.pack(fill="both", expand=True)
+        self.liste = Liste(self.corps, P, self.replier, self.cocher, self.reveler)
+        self.voile = self._message("oeil", "seed_voile", "afficher_spoiler", self.montrer_spoiler)
+        self.aucune = self._message("seed", "spoiler_aucun", "seed_creer", lambda: self.app.afficher("generer"))
+        self.puces_peintes = None
+        self.app.bind("<Control-f>", lambda _: self.winfo_exists() and self.champ.winfo_ismapped()
+                      and self.champ.champ.focus_set())
+        self.app.quand_metier_pret(self.a_l_affichage)
 
-        # indices : deux tableaux côte à côte
-        self.v_indices = tk.Frame(self.corps, bg=C["fond"])
-        self.v_indices.columnconfigure((0, 1), weight=1, uniform="ind")
-        self.v_indices.rowconfigure(0, weight=1)
-        self.tables = {}
-        for i, (cle, cols, larg) in enumerate((("carte_indices_objets", ("objet", "zone", "piece"), (170, 130, 190)),
-                                               ("carte_indices_pieces", ("piece", "indice"), (240, 200)))):
-            carte = Carte(self.v_indices, P, t(cle), padding=14)
-            carte.grid(row=0, column=i, sticky="nsew", padx=(0, 8) if i == 0 else (8, 0))
-            cadre, tab = tableau(carte.corps, P, cols, larg, [t(f"col_indice_{c}") for c in cols])
-            cadre.pack(fill="both", expand=True)
-            tab.bind("<ButtonRelease-1>", lambda e, c=cle: self.reveler(c, e))
-            self.tables[cle] = tab
+    def _message(self, icone, texte, bouton, commande):
+        """Carte centrée à la place de la liste : une icône, une phrase, un bouton."""
+        carte = Carte(self.corps, self.P)
+        EtiquetteIcone(carte.corps, icone, 28, fg=C["accent"]).pack(pady=(30, 8))
+        Texte(carte.corps, self.P, self.t(texte), justify="center", anchor="center").pack(fill="x", padx=60)
+        Bouton(carte.corps, self.P, self.t(bouton), commande, genre="primaire").pack(pady=(16, 30))
+        return carte
 
-        # spoiler : un tableau, caché derrière un voile
-        self.v_spoiler = tk.Frame(self.corps, bg=C["fond"])
-        self.voile = Carte(self.v_spoiler, P)
-        EtiquetteIcone(self.voile.corps, "oeil", 28, fg=C["accent"]).pack(pady=(30, 8))
-        self.voile_texte = Texte(self.voile.corps, P, "", fg=C["doux"], justify="center", anchor="center")
-        self.voile_texte.pack(fill="x", padx=60)
-        Bouton(self.voile.corps, P, t("afficher_spoiler"), self.montrer_spoiler, genre="primaire").pack(pady=(16, 30))
-        cadre, self.tab_spoiler = tableau(self.v_spoiler, P, ("lieu", "origine", "nouveau"), (330, 360, 430),
-                                          [t(f"col_{c}") for c in ("lieu", "origine", "nouveau")])
-        self.cadre_spoiler = cadre
-        for col in ("lieu", "origine", "nouveau"):
-            self.tab_spoiler.heading(col, command=lambda c=col: self.trier(c))
-        self.changer_vue()
-
-    def sous_titre(self):
-        titre, seed = self.seed()
-        return f"{titre} · {self.t('graine')} {seed['graine']}" if seed else self.t("spoiler_aucun")
-
-    def a_l_affichage(self):
-        self.remplir()
-
-    def nouvelle_seed(self):
-        self.spoiler_visible = False
-        self.changer_vue()
-
-    def changer_vue(self):
-        for v in (self.v_indices, self.v_spoiler):
-            v.pack_forget()
-        (self.v_indices if self.vue.get() == "indices" else self.v_spoiler).pack(fill="both", expand=True)
-        for w in self.legende.winfo_children():
-            w.destroy()
-        familles = ("cle", "enigme", "arme") if self.vue.get() == "indices" else tuple(FAMILLES)
-        for f in familles:
-            tk.Label(self.legende, text="●", fg=FAMILLES[f], bg=C["fond"], font=self.P(9)).pack(side="left")
-            tk.Label(self.legende, text=self.t(f"legende_{f}"), fg=C["doux"], bg=C["fond"], font=self.P(9)).pack(
-                side="left", padx=(4, 14))
-        self.remplir()
-
-    def montrer_spoiler(self):
-        self.spoiler_visible = True
-        self.remplir()
-
-    def trier(self, col):
-        actuelle, inverse = self.tri
-        self.tri = (col, not inverse if col == actuelle else False)
-        self.remplir()
+    def _placer_barre(self, largeur):
+        """Recherche à droite des onglets, ou dessous si la place manque."""
+        large = largeur >= self.onglets.winfo_reqwidth() + self.champ.winfo_reqwidth() + 16
+        if large == getattr(self, "_barre_large", None):
+            return
+        self._barre_large = large
+        self.onglets.pack_forget()
+        self.champ.pack_forget()
+        if large:
+            self.onglets.pack(side="left")
+            self.champ.pack(side="right")
+        else:
+            self.onglets.pack(anchor="w")
+            self.champ.pack(fill="x", pady=(8, 0))
 
     # ------------------------------------------------------------------ données
     def seed(self):
@@ -144,86 +137,301 @@ class Seed(Page):
                 pass
         return None, None
 
-    def remplir(self):
-        gen = self.app.gen
-        if gen is None:
+    def sous_titre(self):
+        return self.titre if self.contenu else ""
+
+    def a_l_affichage(self):
+        if self.app.gen is None or not self.winfo_exists():
             return
-        titre, seed = self.seed()
-        cherche = sans_accents(self.recherche.get().strip())
-        langue = self.app.langue
-        self.app.sous_titre.configure(text=self.sous_titre()) if self.app.page == "seed" else None
-        if self.vue.get() == "indices":
-            self._indices(gen, seed, cherche, langue)
+        self.titre, seed = self.seed()
+        suivi = Suivi(seed) if seed else None
+        if not seed or not self.suivi or suivi.ident != self.suivi.ident:
+            self.spoiler_visible, self.filtres, self.ouverts = False, set(), {}
+        self.contenu, self.suivi = seed, suivi
+        for w in (self.resume, self.barre, self.note, self.puces, self.corps, self.aucune):
+            w.pack_forget()
+        self.puces_peintes = None
+        if seed:
+            self._lire_seed(seed)
+            self._peindre_resume(seed)
+            self.resume.pack(fill="x", pady=(0, 14))
+            self.barre.pack(fill="x", pady=(0, 10))
+            self.note.pack(fill="x", pady=(0, 8))
+            self.puces.pack(fill="x", pady=(0, 10))
+            self.corps.pack(fill="both", expand=True)
+            self.changer_vue()
         else:
-            self._spoiler(gen, titre, seed, cherche, langue)
+            self.corps.pack(fill="both", expand=True)
+            self.liste.pack_forget()
+            self.voile.pack_forget()
+            self.aucune.pack(fill="x")
+        if self.app.page == "seed":
+            self.app.sous_titre.configure(text=self.sous_titre())
 
-    def _indices(self, gen, seed, cherche, langue):
-        graine = seed["graine"] if seed else None
-        if graine != self.graine_indices:
-            self.graine_indices, self.reveles = graine, set()
-        importants = seed and gen.objets_importants(seed)
-        self.note.configure(text=self.t("note_indices", graine=graine) if importants else
-                            self.t("indices_aucun") if seed else self.t("spoiler_aucun"))
-        objets, pieces = gen.indices(seed, langue) if importants else ([], [])
-        cache = self.t("indice_cache")
-        n = 0
-        for nom, lignes in (("carte_indices_objets", objets),
-                            ("carte_indices_pieces", [(l, self.t("indice_important" if f else "indice_rien"), f)
-                                                      for l, _, f in pieces])):
-            tab = self.tables[nom]
-            tab.delete(*tab.get_children())
-            lignes = [(f"l{k}", v) for k, v in enumerate(lignes) if not cherche or cherche in sans_accents(v[0])]
-            n += len(lignes)
-            for i, (iid, v) in enumerate(lignes):
-                vu = lambda c: (nom, iid, c) in self.reveles         # noqa: E731
-                tags = ["impair"] if i % 2 else []
-                if nom == "carte_indices_objets":
-                    valeurs = (v[0], v[1] if vu("#2") else cache, v[2] if vu("#3") else cache)
-                    if v[3]:
-                        tags.append(v[3])
-                else:
-                    valeurs = (v[0], v[1] if vu("#2") else cache)
-                    if vu("#2") and v[2]:
-                        tags.append("important")
-                tab.insert("", "end", iid=iid, values=valeurs, tags=tags)
-        self.compte.configure(text=self.t("resultats_recherche", n=n) if cherche and seed else "")
+    def nouvelle_seed(self):
+        self.a_l_affichage()
 
-    def reveler(self, table, e):
-        tab = self.tables[table]
-        ligne, col = tab.identify_row(e.y), tab.identify_column(e.x)
-        if ligne and col != "#1":
-            self.reveles.add((table, ligne, col))
+    def etat_change(self, etat):
+        if self.app.page == "seed" and hasattr(self, "aucune"):
+            self.a_l_affichage()
+
+    def _endroit(self, piece, nom):
+        """(zone, pièce sans la zone) : « Mansion 1F - Bar » est rangé sous « Manoir 1F » et s'appelle « Bar »."""
+        gen, langue = self.app.gen, self.app.langue
+        zone = gen.zone_lieu({"piece": piece, "nom_piece": nom}, langue)
+        if piece in gen.PIECES_SPECIALES:
+            return zone, zone
+        return (self.t("seed_autres") if zone == "?" else zone), (nom.split(" - ", 1)[-1] if zone != "?" else nom) or piece
+
+    def _lire_seed(self, seed):
+        """Prépare une fois les lignes des trois onglets."""
+        gen, langue = self.app.gen, self.app.langue
+        importants = gen.objets_importants(seed)
+        self.objets, pieces = [], {}
+        for i, r in enumerate(seed["remplacements"]):
+            ident = r["nouveau"]["id"]
+            zone, piece = self._endroit(r["piece"], r.get("nom_piece") or "")
+            if ident in importants:
+                self.objets.append({"cle": f"o{i}", "nom": gen.nom_objet(ident, langue).strip('"«» '), "zone": zone,
+                                    "piece": piece, "famille": gen.categorie_objet(ident) or "cle"})
+            if r["piece"] not in gen.PIECES_SPECIALES:
+                p = pieces.setdefault(r["piece"].lower(), {"cle": f"p{r['piece'].lower()}", "zone": zone, "piece": piece,
+                                                          "important": False})
+                p["important"] |= ident in importants
+        self.objets.sort(key=lambda o: sans_accents(o["nom"]))
+        noms = [o["nom"] for o in self.objets]
+        rang = {}
+        for o in self.objets:                            # plusieurs exemplaires (disques MO, vieilles clés) : numérotés
+            n = noms.count(o["nom"])
+            if n > 1:
+                rang[o["nom"]] = rang.get(o["nom"], 0) + 1
+                o["titre"] = f"{o['nom']} ({rang[o['nom']]}/{n})"
+        self.pieces = [pieces[k] for k in sorted(pieces)]
+        speciales = {gen.tr("malle_depart", langue): gen.PIECE_MALLE,
+                     gen.tr("inventaire_depart", langue): gen.PIECE_INVENTAIRE}
+        self.changements = []
+        for code, nom, avant, apres, famille in gen.lignes_spoiler(seed, langue):
+            zone, piece = (code, nom) if code in speciales else self._endroit(code, nom)
+            self.changements.append({"zone": zone, "piece": piece, "avant": avant, "apres": apres,
+                                     "famille": "meme" if avant == apres else famille or "autre",
+                                     "texte": sans_accents(f"{code} {zone} {piece} {avant} {apres}")})
+
+    # ------------------------------------------------------------------ résumé
+    def _peindre_resume(self, seed):
+        P, t, gen, langue = self.P, self.t, self.app.gen, self.app.langue
+        c = self.resume.corps
+        for w in c.winfo_children():
+            w.destroy()
+        options, diff = seed.get("options", {}), seed.get("difficulte", "Facile")
+        haut = tk.Frame(c, bg=C["panneau"])
+        haut.pack(fill="x")
+        droite = tk.Frame(haut, bg=C["panneau"])
+        droite.pack(side="right")
+        tk.Label(droite, text=t("graine").upper(), font=P(8, "bold"), fg=C["discret"], bg=C["panneau"]).pack(side="left")
+        tk.Label(droite, text=seed["graine"], font=P(13, "bold", titre=True), fg=C["texte"], bg=C["panneau"]).pack(
+            side="left", padx=(8, 6))
+        Bouton(droite, P, "", lambda: self._copier(seed["graine"]), genre="fantome", icone_="copier").pack(side="left")
+        tk.Label(haut, text=seed.get("personnage", "Chris"), font=P(15, "bold", titre=True), fg=C["texte"],
+                 bg=C["panneau"]).pack(side="left")
+        partie = t("partie_ufp" if options.get("une_fois_de_plus") else "partie_nouvelle")
+        tk.Label(haut, text=f"{t('diff_' + diff)}  ·  {partie}", font=P(10, "bold"), bg=C["panneau"],
+                 fg=DIFFICULTE_COULEURS.get(diff, C["doux"])).pack(side="left", padx=(12, 0))
+        depart = ", ".join(gen.nom_objet(o["id"], langue) + gen._fois(o, langue) for o in gen.inventaire_depart(seed))
+        noms = {"armes": "armes_aleatoires", "ennemis": None, "armes_bonus": "armes_bonus", **ARGUMENTS}
+        actives = [t(o.texte) for v, o in TOUTES.items()
+                   if (seed.get("ennemis") if v == "ennemis" else options.get(noms.get(v)))]
+        for titre, texte in (("seed_depart", depart), ("seed_options", "  ·  ".join(actives) or t("seed_aucune_option"))):
+            ligne = tk.Frame(c, bg=C["panneau"])
+            ligne.pack(fill="x", pady=(8, 0))
+            tk.Label(ligne, text=t(titre), font=P(10, "bold"), fg=C["texte"], bg=C["panneau"]).pack(side="left", anchor="n")
+            Texte(ligne, P, texte).pack(side="left", fill="x", expand=True, padx=(10, 0))
+
+    def _copier(self, graine):
+        systeme.copier_texte(self.app, str(graine))
+        self.app.toast(self.t("seed_copiee"), "ok")
+
+    # ------------------------------------------------------------------ onglets, filtres
+    def changer_vue(self):
+        if self.contenu:
+            self.champ.inviter(self.t(f"seed_chercher_{self.vue.get()}"))
+            self.remplir(garder=False)
+
+    def _peindre_puces(self):
+        """Filtres de l'onglet : des boutons qu'on allume (rien d'allumé : tout est montré)."""
+        t, vue = self.t, self.vue.get()
+        avance = bool(self.suivi.vus or self.suivi.trouves or self.suivi.pieces)
+        etat = (self.suivi.ident, vue, self.spoiler_visible, frozenset(self.filtres), self.masquer_trouves, avance)
+        if etat == self.puces_peintes:                   # rien à refaire à chaque lettre de la recherche
+            return
+        self.puces_peintes = etat
+        for w in self.puces.winfo_children():
+            w.destroy()
+
+        def puce(texte, active, commande, couleur=None):
+            fond = melange(C["carte"], couleur or C["accent"], .22) if active else C["carte"]
+            bord = (couleur or C["accent"]) if active else C["bord"]
+            b = tk.Frame(self.puces, bg=fond, padx=10, pady=3, cursor="hand2", highlightthickness=1,
+                         highlightbackground=bord, highlightcolor=bord)
+            if couleur:
+                tk.Label(b, text="●", font=self.P(8), fg=couleur, bg=fond).pack(side="left", padx=(0, 6))
+            tk.Label(b, text=texte, font=self.P(9, "bold"), fg=C["texte"] if active else C["doux"], bg=fond).pack(side="left")
+            for w in (b, *b.winfo_children()):
+                w.bind("<ButtonRelease-1>", lambda _: commande())
+        if vue == "spoiler" and self.spoiler_visible:
+            puce(t("seed_tout"), not self.filtres, lambda: self._filtrer(None))
+            presentes = {l["famille"] for l in self.changements}
+            for f, couleur in FAMILLES.items():
+                if f in presentes:
+                    texte = t("seed_inchanges") if f == "meme" else t(f"legende_{f}")
+                    puce(texte, f in self.filtres, lambda x=f: self._filtrer(x), couleur)
+        elif vue == "objets" and self.objets:
+            puce(t("seed_masquer_trouves"), self.masquer_trouves, self._basculer_trouves)
+        if vue != "spoiler" and avance:
+            puce(t("seed_effacer"), False, self.effacer)
+        if self.puces.winfo_children():
+            self.puces.pack(fill="x", pady=(0, 10), before=self.corps)
+            self.puces.placer()
+        else:
+            self.puces.pack_forget()
+
+    def _filtrer(self, famille):
+        self.filtres = set() if famille is None else self.filtres ^ {famille}
+        self.remplir(garder=False)
+
+    def _basculer_trouves(self):
+        self.masquer_trouves = not self.masquer_trouves
+        self.remplir(garder=False)
+
+    def effacer(self):
+        t = self.t
+        if dialogue(self.app, t("seed_effacer"), t("seed_effacer_texte"), t("seed_effacer"), t("annuler")):
+            self.suivi.effacer()
             self.remplir()
 
-    def _spoiler(self, gen, titre, seed, cherche, langue):
-        tab = self.tab_spoiler
-        tab.delete(*tab.get_children())
-        if not seed:
-            self.note.configure(text=self.t("spoiler_aucun"))
-            self.cadre_spoiler.pack_forget()
-            self.voile.pack_forget()
+    # ------------------------------------------------------------------ actions des lignes
+    def montrer_spoiler(self):
+        self.spoiler_visible = True
+        self.remplir(garder=False)
+
+    def replier(self, groupe):
+        if self.recherche.get().strip():                 # une recherche garde tout ouvert
             return
-        if not self.spoiler_visible:
-            self.note.configure(text="")
-            self.voile_texte.configure(text=self.t("spoiler_masque", titre=titre))
-            self.cadre_spoiler.pack_forget()
-            self.voile.pack(fill="both", expand=True)
-            self.compte.configure(text="")
+        cle = (self.vue.get(), groupe)
+        self.ouverts[cle] = not self._ouvert(groupe)
+        self.remplir(pli=groupe)
+
+    def _ouvert(self, groupe):
+        vue = self.vue.get()
+        # pièces : repliées au départ, on ouvre la zone où on se trouve ; une recherche ouvre tout
+        return bool(self.recherche.get().strip()) or self.ouverts.get((vue, groupe), vue != "pieces")
+
+    def cocher(self, cle):
+        self.suivi.trouves ^= {cle}
+        self.suivi.garder()
+        self.remplir()
+
+    def reveler(self, cle):
+        if self.vue.get() == "pieces":
+            self.suivi.pieces.add(cle)
+        else:
+            self.suivi.vus[cle] = min(self.suivi.vus.get(cle, 0) + 1, 2)
+        self.suivi.garder()
+        self.remplir()
+
+    # ------------------------------------------------------------------ lignes affichées
+    def remplir(self, garder=True, pli=None):
+        if not self.contenu:
             return
-        self.voile.pack_forget()
-        self.cadre_spoiler.pack(fill="both", expand=True)
-        self.note.configure(text="  ·  ".join(gen.resume_spoiler(seed, langue)))
-        lignes = [(f"{p} · {n}" if n else p, avant, apres, famille)
-                  for p, n, avant, apres, famille in gen.lignes_spoiler(seed, langue)]
-        if cherche:
-            lignes = [l for l in lignes if cherche in sans_accents(" ".join(l[:3]))]
-        col, inverse = self.tri
-        lignes.sort(key=lambda l: sans_accents(l[("lieu", "origine", "nouveau").index(col)]), reverse=inverse)
-        for i, (lieu, avant, apres, famille) in enumerate(lignes):
-            tags = ["impair"] if i % 2 else []
-            tags.append("meme" if avant == apres else famille) if (avant == apres or famille) else None
-            tab.insert("", "end", values=(lieu, avant, apres), tags=tags)
-        self.compte.configure(text=self.t("resultats_recherche", n=len(lignes)) if cherche else "")
+        t, vue, cherche = self.t, self.vue.get(), sans_accents(self.recherche.get().strip())
+        self._peindre_puces()
+        cache = vue == "spoiler" and not self.spoiler_visible
+        for w, montre in ((self.voile, cache), (self.liste, not cache)):
+            if not montre:
+                w.pack_forget()
+            elif not w.winfo_manager():
+                w.pack(fill="x" if w is self.voile else "both", expand=w is self.liste)
+        if vue == "spoiler":
+            # portes, pièce de départ et réglages des ennemis (la graine et l'inventaire sont déjà dans le résumé)
+            note = "" if cache else "  ·  ".join(self.app.gen.resume_spoiler(self.contenu, self.app.langue)[2:])
+        else:
+            note = t(f"seed_note_{vue}") if self.objets else t("indices_aucun")
+        self.note.configure(text=note)
+        if note and not self.note.winfo_manager():
+            self.note.pack(fill="x", pady=(0, 8), after=self.barre)
+        elif not note:
+            self.note.pack_forget()
+        lignes, n = ([], 0) if cache else getattr(self, f"_lignes_{vue}")(cherche)
+        self.champ.compter(n if cherche and not cache else None)
+        vide = t("seed_rien_trouve", texte=self.recherche.get().strip()) if cherche else \
+            t("seed_tous_trouves") if vue == "objets" and self.objets else ""
+        self.liste.remplir(lignes, vide, garder, pli)
+
+    def _lignes_objets(self, cherche):
+        t, suivi, lignes, total = self.t, self.suivi, [], 0
+        for famille in ("cle", "enigme", "arme"):
+            tous = [o for o in self.objets if o["famille"] == famille]
+            # recherche sur le nom seulement : chercher une pièce dirait quels objets y sont
+            montres = [o for o in tous if (not cherche or cherche in sans_accents(o["nom"]))
+                       and not (self.masquer_trouves and o["cle"] in suivi.trouves)]
+            if not montres:
+                continue
+            total += len(montres)
+            n = sum(o["cle"] in suivi.trouves for o in tous)
+            ouvert = self._ouvert(famille)
+            lignes.append({"groupe": famille, "titre": t(f"legende_{famille}"), "couleur": FAMILLES[famille],
+                           "info": t("seed_trouves", n=n, total=len(tous)), "part": n / len(tous), "ouvert": ouvert})
+            for o in montres if ouvert else ():
+                etape, trouve = suivi.vus.get(o["cle"], 0), o["cle"] in suivi.trouves
+                fini = etape == 2 or etape == 1 and o["piece"] == o["zone"]       # malle, inventaire : pas de pièce
+                lieu = "" if not etape else o["zone"] if etape == 1 or fini and o["piece"] == o["zone"] else \
+                    f"{o['zone']}  ·  {o['piece']}"
+                lignes.append({"cle": o["cle"], "coche": trouve, "eteinte": trouve,
+                               "colonnes": [(0, o.get("titre", o["nom"]), C["texte"], True), (.36, lieu, C["ambre"], False)],
+                               "bouton": "" if fini or trouve else t("seed_voir_piece" if etape else "seed_voir_zone")})
+        return lignes, total
+
+    def _par_zone(self, elements):
+        zones = {}
+        for e in elements:
+            zones.setdefault(e["zone"], []).append(e)
+        return zones.items()
+
+    def _lignes_pieces(self, cherche):
+        t, suivi, lignes, total = self.t, self.suivi, [], 0
+        if not self.objets:
+            return [], 0
+        for zone, pieces in self._par_zone(p for p in self.pieces if not cherche or cherche in sans_accents(
+                f"{p['cle'][1:]} {p['zone']} {p['piece']}")):
+            total += len(pieces)
+            ouvert = self._ouvert(zone)
+            n = sum(p["cle"] in suivi.pieces for p in pieces)
+            lignes.append({"groupe": zone, "titre": zone, "ouvert": ouvert,
+                           "info": t("seed_verifiees", n=n, total=len(pieces))})
+            for p in pieces if ouvert else ():
+                vu = p["cle"] in suivi.pieces
+                reponse = (t("indice_important"), C["ambre"], True) if p["important"] else (
+                    t("indice_rien"), C["discret"], False)
+                lignes.append({"cle": p["cle"], "bouton": "" if vu else t("seed_verifier"),
+                               "colonnes": [(0, p["piece"], C["texte"], False), (.55, *(reponse if vu else (
+                                   "", C["doux"], False)))]})
+        return lignes, total
+
+    def _lignes_spoiler(self, cherche):
+        t, lignes, k = self.t, [], 0
+        montres = [l for l in self.changements if (not self.filtres or l["famille"] in self.filtres)
+                   and (not cherche or cherche in l["texte"])]
+        for zone, changements in self._par_zone(montres):
+            ouvert, avant = self._ouvert(zone), None
+            lignes.append({"groupe": zone, "titre": zone, "ouvert": ouvert,
+                           "info": t("seed_changements", n=len(changements))})
+            for l in changements if ouvert else ():
+                k += 1                                   # nom de la pièce estompé quand il se répète
+                couleur = FAMILLES.get(l["famille"], C["texte"])
+                lignes.append({"cle": f"s{k}", "point": couleur, "eteinte": l["famille"] == "meme", "colonnes": [
+                    (0, l["piece"], C["discret"] if l["piece"] == avant else C["texte"], False),
+                    (.36, l["avant"], C["doux"], False), (.63, f"→  {l['apres']}", couleur, True)]})
+                avant = l["piece"]
+        return lignes, len(montres)
 
 
 PAGE = Seed

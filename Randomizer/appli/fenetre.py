@@ -91,6 +91,7 @@ class Application(tk.Tk):
         self.bind_all("<MouseWheel>", lambda e: self._molette(e, -1 if e.delta > 0 else 1))
         self.bind_all("<Button-4>", lambda e: self._molette(e, -1))
         self.bind_all("<Button-5>", lambda e: self._molette(e, 1))
+        self.bind("<FocusIn>", self._revenu)
         self.afficher("accueil")
         self.update_idletasks()
         theme.barre_titre_sombre(self)
@@ -187,6 +188,14 @@ class Application(tk.Tk):
         """Relit l'état du jeu (dans un fil : le SHA-256 de bhd.exe ne bloque jamais l'interface)."""
         self.prefs.set("dossier_jeu", self.dossier_jeu.get())
         self.executer(systeme.etat_jeu, self._etat_recu, self.dossier_jeu.get())
+
+    def _revenu(self, e):
+        """Retour sur l'appli (depuis Steam par exemple) : l'option de lancement est revérifiée si elle manquait."""
+        import time
+        if (e.widget is self and self.page == "accueil" and self.etat.lancement is False and
+                time.monotonic() - getattr(self, "_revenu_a", 0) > 5):
+            self._revenu_a = time.monotonic()
+            self.actualiser_etat()
 
     def _etat_recu(self, etat):
         if isinstance(etat, Exception):
@@ -551,8 +560,17 @@ class Application(tk.Tk):
         complet = f"Archipelago : {self.t(cle)}" if en_cours else self.t(cle)
         niveau = self._ap_niveau = self._niveau_entete(complet)
         self.puce_ap.regler(complet if niveau == 0 else "Archipelago", ton)
+        # encore trop étroit : « Lancer le jeu » passe sur sa propre ligne, sous les tuiles
+        sous = niveau == 3 and (self.tuile_etat.winfo_reqwidth() + self.bouton_jouer.winfo_reqwidth() + 24 + 30 + 24 +
+                                self.puce_ap.point.winfo_reqwidth() + 10) > self.entete.winfo_width()
+        if sous != (self.bouton_jouer.pack_info()["side"] == "bottom"):
+            if sous:
+                self.bouton_jouer.pack(side="bottom", fill="x", pady=(8, 0), before=self.tuile_etat)
+            else:
+                self.bouton_jouer.pack(side="left", fill="y", pady=0, after=self.tuile_ap)
         # niveau 3 et rangée encore trop large : l'icône seule, là aussi
-        etroit = niveau == 3 and (self.tuile_etat.winfo_reqwidth() + self.bouton_jouer.winfo_reqwidth() + 24 + 30 +
+        etroit = niveau == 3 and (self.tuile_etat.winfo_reqwidth() +
+                                  (0 if sous else self.bouton_jouer.winfo_reqwidth() + 12) + 12 + 30 +
                                   self.puce_ap.point.winfo_reqwidth() + 10 + tkfont.Font(font=self.P(10, "bold")).measure(
                                       "Archipelago")) > self.entete.winfo_width()
         image = image_icone("archipelago", pixels_icone(self, 12), C["panneau"], self.puce_ap.texte_["fg"])

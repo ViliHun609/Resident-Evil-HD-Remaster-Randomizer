@@ -274,6 +274,26 @@ def lire_vdf_texte(texte):
     return courant
 
 
+def options_lancement(identifiant):
+    """Options de lancement du jeu (numéro Steam) pour le compte utilisé en dernier, "" si aucune ; None si Steam ou ses
+    réglages sont introuvables. Lecture seule. Steam peut n'enregistrer un changement qu'en se fermant."""
+    trouvees = None
+    for racine in racines_steam():
+        compte = compte_recent(racine)
+        if compte is None:
+            continue
+        try:
+            texte = (compte / "config" / "localconfig.vdf").read_text(encoding="utf-8", errors="replace")
+            noeud = lire_vdf_texte(texte)
+        except (OSError, IndexError, TypeError):
+            continue
+        for nom in ("userlocalconfigstore", "software", "valve", "steam", "apps", identifiant):
+            noeud = next((v for k, v in noeud.items() if k.lower() == nom and isinstance(v, dict)), {})
+        options = next((v for k, v in noeud.items() if k.lower() == "launchoptions" and isinstance(v, str)), "")
+        trouvees = trouvees or re.sub(r"\\(.)", r"\1", options)
+    return trouvees
+
+
 def ecrire_vdf_texte(dico, niveau=0):
     tab, lignes = "\t" * niveau, []
     for cle, v in dico.items():

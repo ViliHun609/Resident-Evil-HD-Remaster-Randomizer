@@ -1,17 +1,21 @@
-"""Accueil : les trois étapes (jeu, DLL, seed) l'une sous l'autre, chacune avec son état et ses actions ; l'option
-Proton en dessous (Linux). Remplace l'onglet Installation et le pied de page de l'appli actuelle."""
+"""Accueil : les trois étapes (jeu, DLL, seed) l'une sous l'autre, chacune avec son état et ses actions, puis
+l'option de lancement Steam (Linux). Remplace l'onglet Installation et le pied de page de l'appli actuelle."""
 import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, ttk
 
 from .. import i18n, systeme
 from ..theme import C
-from ..widgets import Bouton, Carte, badge, Defilable, Infobulle, Pastille, Texte, dialogue
+from ..widgets import Bouton, badge, Defilable, Infobulle, Pastille, Texte, dialogue
 from . import Page
 
 
+ETAPES = (("jeu", "etape_jeu"), ("dll", "etape_dll"), ("seed", "etape_seed")) + (
+    (("lancement", "etape_lancement"),) if systeme.SOUS_LINUX else ())
+
+
 class Accueil(Page):
-    sous = "accueil_sous"
+    sous = "accueil_sous_linux" if systeme.SOUS_LINUX else "accueil_sous"
 
     def construire(self):
         P, t = self.P, self.t
@@ -24,7 +28,7 @@ class Accueil(Page):
         etapes.pack(fill="x")
         etapes.columnconfigure(0, weight=1)
         self.cartes = {}
-        for i, (cle, titre) in enumerate((("jeu", "etape_jeu"), ("dll", "etape_dll"), ("seed", "etape_seed"))):
+        for i, (cle, titre) in enumerate(ETAPES):
             carte = tk.Frame(etapes, bg=C["panneau"], highlightthickness=1, highlightbackground=C["bord"])
             # les trois étapes l'une sous l'autre, sur toute la largeur : jeu, DLL, seed (Jojo, 12/12/2026)
             carte.grid(row=i, column=0, sticky="nsew", pady=(0 if i == 0 else 12, 0))   # resserré : tient sans défiler
@@ -57,8 +61,6 @@ class Accueil(Page):
         self.b_retirer.pack(side="left", padx=(8, 0))
         Infobulle(self.b_retirer, P, t("desinstaller_dll"))
         Bouton(actions, P, t("journal_du_jeu"), self.ouvrir_journal_jeu).pack(side="left", padx=(8, 0))
-        if systeme.SOUS_LINUX:           # aussi ici, visible sans défiler (Jojo, 22/12/2026 : introuvable sur le Deck)
-            Bouton(actions, P, t("copier_option"), self.copier_proton, icone_="copier").pack(side="left", padx=(8, 0))
         # 3. Seed
         _, _, _, corps, actions = self.cartes["seed"]
         self.texte_seed = Texte(corps, P, "", fg=C["discret"], taille=9)
@@ -70,18 +72,16 @@ class Accueil(Page):
         self.b_suppr = Bouton(actions, P, t("supprimer_seed"), self.retirer_seed, genre="danger", icone_="supprimer")
         self.b_suppr.pack(side="left", padx=(8, 0))
 
-        # Proton (Linux / Steam Deck seulement) ; « Ajouter à Steam » est dans la barre latérale (Jojo, 12/12/2026)
+        # 4. Option de lancement (Linux / Steam Deck) : cochée quand on la trouve dans les réglages de Steam
         if systeme.SOUS_LINUX:
-            steam = Carte(c, P, t("proton_titre"))
-            steam.pack(fill="x", pady=(12, 0))
-            ligne = tk.Frame(steam.corps, bg=C["panneau"])
-            ligne.pack(fill="x")
+            _, _, _, corps, actions = self.cartes["lancement"]
             self.option_proton = tk.StringVar(self, systeme.OPTION_PROTON)
-            e = ttk.Entry(ligne, textvariable=self.option_proton, font=(P.mono, 10))
+            Bouton(actions, P, t("copier"), self.copier_proton, icone_="copier").pack(side="right", padx=(8, 0))
+            e = ttk.Entry(actions, textvariable=self.option_proton, font=(P.mono, 10))
             e.state(["readonly"])
             e.pack(side="left", fill="x", expand=True)
-            Bouton(ligne, P, t("copier"), self.copier_proton, icone_="copier").pack(side="left", padx=(8, 0))
-            Texte(steam.corps, P, t("proton_note"), fg=C["discret"], taille=9).pack(fill="x", pady=(6, 0))
+            self.note_lancement = Texte(corps, P, "", fg=C["discret"], taille=9)
+            self.note_lancement.pack(fill="x")
 
     # ------------------------------------------------------------------ état
     def etat_change(self, e):
@@ -113,12 +113,16 @@ class Accueil(Page):
         self.b_suppr.actif(bool(e.seed))
         if hasattr(self, "option_proton"):
             self.option_proton.set(systeme.OPTION_PROTON_DINPUT8 if e.dinput8 else systeme.OPTION_PROTON)
+            cle, ton = {True: ("lancement_ok", "ok"), False: ("lancement_absent", "alerte"),
+                        None: ("lancement_inconnu", "neutre")}[e.lancement]
+            self._etape("lancement", bool(e.lancement), t(cle), ton)
+            self.note_lancement.configure(text=t("lancement_note_ok" if e.lancement else "lancement_note"))
 
     def _etape(self, cle, fait, texte, ton):
         carte, numero, pastille, _, _ = self.cartes[cle]
         pastille.regler(texte, ton)
         # badge dessiné et lissé (coche verte quand l'étape est faite, numéro sinon)
-        numero.configure(text="" if fait else str(("jeu", "dll", "seed").index(cle) + 1),
+        numero.configure(text="" if fait else str([c for c, _ in ETAPES].index(cle) + 1),
                          image=badge(26, C["panneau"], C["ok_fond"] if fait else C["carte"], C["ok"] if fait else None))
         carte.configure(highlightbackground=C["ok_fond"] if fait else C["bord"])
 

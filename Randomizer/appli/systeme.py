@@ -4,6 +4,7 @@ Les modules métier de l'appli (Randomizer/*.py) sont importés tels quels, en l
 (generateur_seed tire openpyxl : ~0,5 s) ne sont chargés qu'à la demande, dans un fil, jamais au démarrage."""
 import hashlib
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -241,10 +242,40 @@ class EtatJeu:
     releve: bool = False
     dinput8: bool = False
     tourne: bool = False
+    lancement: bool = None        # option de lancement Steam en place ? None : on ne sait pas
 
     @property
     def pret(self):
         return self.trouve and self.dll == "ok"
+
+
+def option_suffit(options, dinput8=False):
+    """Ces options de lancement font-elles charger notre DLL par Proton (et dinput8.dll si elle est là) ? D'autres
+    réglages à côté ne gênent pas."""
+    avant, commande, _ = options.partition("%command%")
+    declarations = re.findall(r"""(?:^|\s)WINEDLLOVERRIDES=("[^"]*"|'[^']*'|\S+)""", avant)
+    if not commande or not declarations:
+        return False
+    regles = {}
+    for regle in declarations[-1].strip("\"'").split(";"):
+        dlls, egal, ordre = regle.partition("=")
+        for dll in dlls.split(",") if egal else ():
+            dll = dll.strip().lower()
+            regles[dll[:-4] if dll.endswith(".dll") else dll] = ordre.strip().lower()
+    return all(regles.get(dll, "").startswith("n") for dll in ("xinput1_4",) + (("dinput8",) if dinput8 else ()))
+
+
+def option_en_place(dinput8):
+    """L'option de lancement est-elle déjà dans Steam ? None sous Windows ou si Steam est introuvable."""
+    if not SOUS_LINUX or SOUS_WINE:
+        return None
+    try:
+        import qualite_vie
+        import steam_raccourci
+        options = steam_raccourci.options_lancement(qualite_vie.ID_STEAM)
+    except Exception:                                     # simple confort : jamais bloquant
+        return None
+    return None if options is None else option_suffit(options, dinput8)
 
 
 def etat_jeu(dossier):
@@ -266,7 +297,8 @@ def etat_jeu(dossier):
         etat_dll = "ok" if a_jour else "ancienne"
     return EtatJeu(dossier=str(d), trouve=True, dll=etat_dll, version_ok=version_ok(d),
                    seed=gen.seed_installee(d), releve=lire_ini(d, "Releve") == "1",
-                   dinput8=(d / "dinput8.dll").exists(), tourne=jeu_lance())
+                   dinput8=(d / "dinput8.dll").exists(), tourne=jeu_lance(),
+                   lancement=option_en_place((d / "dinput8.dll").exists()))
 
 
 def trouver_jeu():

@@ -194,6 +194,289 @@ NOUVEAUX = {
     "credits_fork_role": ("Responsable de ce fork", "Maker of this fork", "このフォークの制作者", "Responsable de este fork",
                           "Responsável por este fork", "Автор этого форка", "此分支的制作者", "Betreut diesen Fork",
                           "Cura questo fork"),
+    "accueil_sous_linux": trois("Four steps to get started: the game, the DLL, a seed and the Steam launch option.",
+                                "はじめに4つの手順：ゲーム、DLL、シード、Steam の起動オプション。",
+                                "开始前的四个步骤：游戏、DLL、种子和 Steam 启动选项。"),
+    "etape_lancement": trois("Steam launch option", "Steam の起動オプション", "Steam 启动选项"),
+    "lancement_ok": trois("Already set in Steam", "Steam に設定済み", "已在 Steam 中设置"),
+    "lancement_absent": trois("Not found in Steam", "Steam に見つかりません", "未在 Steam 中找到"),
+    "lancement_inconnu": trois("Could not check Steam's settings", "Steam の設定を確認できませんでした",
+                               "无法检查 Steam 的设置"),
+    "lancement_note": trois(
+        "Paste this once in Steam (game Properties → Launch Options) so the DLL is loaded. Already done? Steam may only save it when it closes.",
+        "DLL を読み込むため、これを Steam（ゲームのプロパティ → 起動オプション）に一度だけ貼り付けてください。設定済みの場合、Steam を終了するまで保存されないことがあります。",
+        "请将此选项粘贴到 Steam（游戏属性 → 启动选项）一次，以便加载 DLL。已经设置过？Steam 可能在关闭时才会保存。"),
+    "lancement_note_ok": trois("Nothing to do: Proton will load the DLL.", "操作は不要です：Proton が DLL を読み込みます。",
+                               "无需操作：Proton 会加载 DLL。"),
+    "choix_perso": trois("Character", "キャラクター", "角色"),
+    "choix_type": trois("Game type", "ゲームの種類", "游戏类型"),
+    "choix_difficulte": trois("Difficulty", "難易度", "难度"),
+    # page Générer : une phrase par option (« court_ » + variable), le texte complet derrière « Détails »
+    "details": trois(
+        "Details",
+        "詳細",
+        "详情"),
+    "besoin": trois(
+        "Turn on first: {options}",
+        "先にオンにする項目：{options}",
+        "请先开启：{options}"),
+    "besoin_ou": trois(
+        " or ",
+        " または ",
+        " 或 "),
+    "besoin_fichiers": trois(
+        "Extract the enemy files first (above)",
+        "先に上の「敵のファイル」を抽出してください",
+        "请先提取上方的敌人文件"),
+    "liste_compte": trois(
+        "{n} of {total} selected",
+        "{total} 個中 {n} 個を選択",
+        "已选 {n}/{total}"),
+    "liste_tout": trois(
+        "Select all",
+        "すべて選択",
+        "全选"),
+    "liste_rien": trois(
+        "Select none",
+        "すべて解除",
+        "全不选"),
+    "chaos_intro": trois(
+        "These options can ruin a run. Keep several saves.",
+        "ゲームが進められなくなることがあります。セーブデータを複数残してください。",
+        "这些选项可能毁掉一局游戏。请保留多个存档。"),
+    "chaos_logique": trois(
+        "Game logic",
+        "ロジック",
+        "游戏逻辑"),
+    "chaos_objets": trois(
+        "Story items in risky places",
+        "重要アイテムの危険な配置",
+        "重要物品的危险位置"),
+    "chaos_mort": trois(
+        "Weapons and explosions",
+        "武器と爆発",
+        "武器与爆炸"),
+    "risque_bloque": trois(
+        "Can get stuck",
+        "詰む可能性",
+        "可能卡关"),
+    "risque_fin": trois(
+        "May be unwinnable",
+        "クリア不能の可能性",
+        "可能无法通关"),
+    "risque_perte": trois(
+        "Items can be lost",
+        "アイテム消失",
+        "可能丢失物品"),
+    "risque_mort": trois(
+        "Instant death",
+        "即死",
+        "即死"),
+    "risque_faible": trois(
+        "Weak start",
+        "厳しい序盤",
+        "开局艰难"),
+    "court_visibles": trois(
+        "See the new item in the room before you pick it up.",
+        "拾う前に、部屋で新しいアイテムが見えます。",
+        "拾取前就能在房间里看到新物品。"),
+    "court_cle_placard": trois(
+        "The costume room key is in the item box from the start.",
+        "衣装部屋のカギが最初からアイテムボックスに入っています。",
+        "服装间的钥匙从一开始就在道具箱里。"),
+    "court_arme_depart": trois(
+        "You start with one of the shuffled weapons.",
+        "シャッフルされた武器のひとつを持って始まります。",
+        "开局就有一把随机武器。"),
+    "court_couteau": trois(
+        "The knife is hidden elsewhere: you may start with no weapon at all.",
+        "ナイフは別の場所に隠され、武器なしで始まることがあります。",
+        "小刀会藏在别处：开局可能没有任何武器。"),
+    "court_cles": trois(
+        "Door keys are hidden among the items. The game stays finishable.",
+        "ドアの鍵をアイテムに混ぜます。必ずクリアできます。",
+        "门钥匙混入物品中。游戏始终可以通关。"),
+    "court_enigmes": trois(
+        "Cranks, masks, crests and more are hidden among the items. The game stays finishable.",
+        "クランクや仮面、紋章などをアイテムに混ぜます。必ずクリアできます。",
+        "曲柄、面具、徽章等混入物品中。游戏始终可以通关。"),
+    "court_bouteilles": trois(
+        "The 4 V-JOLT bottles can be anywhere, maybe too late for Plant 42.",
+        "V-JOLT 用の空き瓶4本がどこにでも出ます。植物42に間に合わないこともあります。",
+        "4 个 V-JOLT 空瓶可能在任何地方，也许赶不上植物42之战。"),
+    "court_bouteilles_avant": trois(
+        "The 4 V-JOLT bottles are shuffled, but always reachable before Plant 42.",
+        "V-JOLT 用の空き瓶4本を混ぜますが、必ず植物42より前に入手できます。",
+        "4 个 V-JOLT 空瓶会随机放置，但总能在植物42之前拿到。"),
+    "court_fin_garantie": trois(
+        "You can finish the game, but some items and rooms may stay out of reach.",
+        "クリアはできますが、入手できないアイテムや入れない部屋が残ることがあります。",
+        "可以通关，但有些物品和房间可能始终无法到达。"),
+    "court_sans_logique": trois(
+        "Keys and puzzle items go anywhere, with no check that you can finish.",
+        "鍵と謎解きアイテムを、クリアできるか確認せずに配置します。",
+        "钥匙和谜题物品随意放置，不检查能否通关。"),
+    "court_serre_dangereuse": trois(
+        "Weapons and keys can replace the plants, and the wrong pipe destroys them.",
+        "武器や鍵が植物の代わりに置かれ、パイプを間違えると失われます。",
+        "武器和钥匙可能取代植物，开错管道就会被毁掉。"),
+    "court_fusees": trois(
+        "Find the rockets before the heliport, and pick up the item left in their place.",
+        "ヘリポートの前に信号弾を見つけ、元の場所のアイテムも拾ってください。",
+        "在到达停机坪前找到信号弹，并拾取原位置上的物品。"),
+    "court_embleme_dore": trois(
+        "Bring the emblem when you take the item in the bar's hidden room, or stay locked in.",
+        "バーの隠し部屋でアイテムを取るときはエンブレムが必要です。ないと閉じ込められます。",
+        "在酒吧密室拿取物品时必须带着徽章，否则会被锁在里面。"),
+    "court_lance_flammes": trois(
+        "Have the flamethrower before you take the item in the boulder passage, or be stuck.",
+        "大岩の通路のアイテムを取る前に火炎放射器が必要です。ないと進めなくなります。",
+        "在巨石通道拿取物品前必须持有火焰喷射器，否则会被困住。"),
+    "court_autodefense": trois(
+        "Your starting weapon can be this gun, which has a single bullet.",
+        "開始時の武器が、弾が1発だけのこの銃になることがあります。",
+        "开局武器可能是这把只有一发子弹的手枪。"),
+    "court_forest": trois(
+        "A zombie covered in grenades can appear in the mansion. Never shoot him.",
+        "手榴弾だらけのゾンビが洋館に現れることがあります。撃ってはいけません。",
+        "一只挂满手榴弹的僵尸可能出现在洋馆。千万别开枪。"),
+    "court_capsule": trois(
+        "It explodes if you run, shoot or get attacked while carrying it.",
+        "持ったまま走る、撃つ、攻撃を受けると爆発します。",
+        "携带时奔跑、开枪或受到攻击都会爆炸。"),
+    "court_armes_bonus": trois(
+        "Adds weapons with unlimited ammo in place of random items.",
+        "ランダムなアイテムの代わりに、無限弾の武器を追加します。",
+        "用无限弹药的武器取代随机物品。"),
+    "court_ennemis": trois(
+        "Other enemies can appear in each room. You choose which ones and how often.",
+        "各部屋に別の敵が現れます。種類と頻度を選べます。",
+        "各房间可能出现其他敌人。种类和频率由你选择。"),
+    "court_portes": trois(
+        "Every door can lead somewhere else. The game stays finishable.",
+        "すべてのドアの行き先が変わります。必ずクリアできます。",
+        "每扇门都可能通向别处。游戏始终可以通关。"),
+    "court_portes_serrures": trois(
+        "Each key opens different doors than usual.",
+        "それぞれの鍵が、いつもと違うドアを開けます。",
+        "每把钥匙打开的门与平时不同。"),
+    "court_portes_placard": trois(
+        "The costume room door is shuffled too, and its key is hidden.",
+        "衣装部屋のドアもシャッフルされ、カギは隠されます。",
+        "服装间的门也会随机，钥匙会藏起来。"),
+    # page Ma seed
+    "seed_vue_objets": trois(
+        "Find an item",
+        "アイテムを探す",
+        "查找物品"),
+    "seed_vue_pieces": trois(
+        "Check a room",
+        "部屋を調べる",
+        "检查房间"),
+    "seed_vue_spoiler": trois(
+        "Full spoiler",
+        "すべてのネタバレ",
+        "完整剧透"),
+    "seed_chercher_objets": trois(
+        "Search an item…",
+        "アイテムを検索…",
+        "搜索物品…"),
+    "seed_chercher_pieces": trois(
+        "Search a room…",
+        "部屋を検索…",
+        "搜索房间…"),
+    "seed_chercher_spoiler": trois(
+        "Search an item or a room…",
+        "アイテムや部屋を検索…",
+        "搜索物品或房间…"),
+    "seed_note_objets": trois(
+        "Stuck? See the area first, then the exact room if you still need it. Tick what you have found.",
+        "行き詰まったら、まずエリア、必要なら正確な部屋を表示します。見つけたものにはチェックを入れましょう。",
+        "卡关了？先看区域，需要时再看具体房间。找到的物品可以打勾。"),
+    "seed_note_pieces": trois(
+        "Open the area you are in and check a room. It only says whether something important is there, not what.",
+        "今いるエリアを開いて部屋を調べます。重要なものがあるかどうかだけを表示します。",
+        "打开你所在的区域并检查房间。只会告诉你是否有重要物品，不会说是什么。"),
+    "seed_voile": trois(
+        "The full spoiler shows every change in this seed.",
+        "すべてのネタバレには、このシードの変更がすべて表示されます。",
+        "完整剧透会显示该种子的所有改动。"),
+    "seed_creer": trois(
+        "Create a seed",
+        "シードを作成",
+        "创建种子"),
+    "seed_autres": trois(
+        "Other places",
+        "その他の場所",
+        "其他地点"),
+    "seed_depart": trois(
+        "Starting items",
+        "開始時の持ち物",
+        "初始物品"),
+    "seed_options": trois(
+        "Options",
+        "オプション",
+        "选项"),
+    "seed_aucune_option": trois(
+        "None",
+        "なし",
+        "无"),
+    "seed_copiee": trois(
+        "Seed number copied",
+        "シード番号をコピーしました",
+        "已复制种子编号"),
+    "seed_tout": trois(
+        "Everything",
+        "すべて",
+        "全部"),
+    "seed_inchanges": trois(
+        "Unchanged",
+        "変更なし",
+        "未改变"),
+    "seed_masquer_trouves": trois(
+        "Hide found items",
+        "見つけたものを隠す",
+        "隐藏已找到的物品"),
+    "seed_effacer": trois(
+        "Clear my progress",
+        "記録を消去",
+        "清除记录"),
+    "seed_effacer_texte": trois(
+        "This hides the revealed hints again and unticks the found items, for this seed only.",
+        "このシードだけ、表示したヒントを再び隠し、チェックをすべて外します。",
+        "仅针对此种子：重新隐藏已显示的提示，并取消所有勾选。"),
+    "seed_rien_trouve": trois(
+        "Nothing matches “{texte}”.",
+        "「{texte}」に一致するものはありません。",
+        "没有与“{texte}”匹配的结果。"),
+    "seed_tous_trouves": trois(
+        "Everything is found!",
+        "すべて見つけました！",
+        "全部找到了！"),
+    "seed_trouves": trois(
+        "{n} of {total} found",
+        "{total} 個中 {n} 個発見",
+        "已找到 {n}/{total}"),
+    "seed_verifiees": trois(
+        "{n} of {total} checked",
+        "{total} 部屋中 {n} 部屋を確認",
+        "已检查 {n}/{total}"),
+    "seed_changements": trois(
+        "Changes: {n}",
+        "変更 {n} 件",
+        "{n} 处改动"),
+    "seed_voir_zone": trois(
+        "Show area",
+        "エリアを表示",
+        "显示区域"),
+    "seed_voir_piece": trois(
+        "Show room",
+        "部屋を表示",
+        "显示房间"),
+    "seed_verifier": trois(
+        "Check",
+        "調べる",
+        "检查"),
     "soutien_titre": trois("Support the original creator", "原作者を支援する", "支持原作者"),
     "soutien_role": trois("Creator of the randomizer", "ランダマイザーの作者", "随机化器的作者"),
     "soutien_texte": trois(
