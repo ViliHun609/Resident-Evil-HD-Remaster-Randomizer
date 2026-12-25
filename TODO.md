@@ -15,7 +15,7 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
 - [x] Saves page: backups and save sets (sets and empty sets tested in the real game on 2026-12-25)
 - [x] Credits: tiles that follow the window's width
 - [x] Use the My seed animations (tabs, folding, fades) on the other pages where they help
-- [x] Generate a seed: the sliding line for character and difficulty too
+- [x] The sliding line for character and difficulty, and for the Stable / Test switch
 - [x] Retake the README pictures of the pages that changed
 
 ## Then: installer and first release

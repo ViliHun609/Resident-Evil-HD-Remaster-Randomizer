@@ -104,12 +104,12 @@ class TraitGlissant:
     """Le trait des Onglets, pour de grandes cartes posées côte à côte dans un cadre : il glisse sous la carte choisie et
     prend sa couleur (ViliHun609, 25/12/2026). peindre(valeur, part) redessine une carte, de 0 (éteinte) à 1 (choisie)."""
 
-    def __init__(self, cadre, cartes, peindre):
+    def __init__(self, cadre, cartes, peindre, hauteur=3):
         self.cadre, self.cartes, self.peindre = cadre, cartes, peindre
-        self.trait = tk.Frame(cadre, height=3)
+        self.trait = tk.Frame(cadre, height=hauteur)
         self.choisie, self.tour = None, 0
         self.parts = {v: 0.0 for v in cartes}            # éclairage actuel : un clic en cours de route repart de là
-        self.place_, self.couleur = None, None           # (x, largeur) et couleur du trait en ce moment
+        self.place_, self.couleur = None, None           # (x, largeur, bas) et couleur du trait
         for carte in cartes.values():                    # sa place n'est connue qu'une fois posée par Tk
             carte.bind("<Configure>", lambda _: self._recaler(), add="+")
 
@@ -128,12 +128,11 @@ class TraitGlissant:
             self._finir(couleur)
             return
         tour, parts, place, avant = self.tour, dict(self.parts), self.place_ or self._but(), self.couleur or couleur
-        but = self._but()
 
         def image(t):
             if self.tour != tour:                        # une autre carte a été choisie entre-temps
                 return
-            self._poser(tuple(a + (b - a) * t for a, b in zip(place, but)), melange(avant, couleur, t))
+            self._poser(tuple(a + (b - a) * t for a, b in zip(place, self._but())), melange(avant, couleur, t))
             for v, part in parts.items():
                 self.parts[v] = part + ((v == valeur) - part) * t
                 self.peindre(v, self.parts[v])
@@ -141,12 +140,12 @@ class TraitGlissant:
 
     def _but(self):
         carte = self.cartes[self.choisie]
-        return carte.winfo_x(), carte.winfo_width()
+        return carte.winfo_x(), carte.winfo_width(), carte.winfo_y() + carte.winfo_height()
 
     def _poser(self, place, couleur):
         self.place_, self.couleur = place, couleur
         self.trait.configure(bg=couleur)
-        self.trait.place(x=round(place[0]), width=round(place[1]), rely=1, anchor="sw")
+        self.trait.place(x=round(place[0]), width=round(place[1]), y=round(place[2]), anchor="sw", bordermode="outside")
         self.trait.lift()
 
     def _finir(self, couleur):

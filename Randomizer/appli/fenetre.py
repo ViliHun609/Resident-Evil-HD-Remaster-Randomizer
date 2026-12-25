@@ -12,7 +12,7 @@ import webbrowser
 from tkinter import font as tkfont, ttk
 
 from . import i18n, systeme, theme
-from .animations import animer
+from .animations import TraitGlissant, animer, plus_tard
 from .theme import C, melange
 from .widgets import (Bouton, Defilable, EtiquetteIcone, Infobulle, Pastille, case_icone, image_icone, logo_steam,
                       logo_steam_officiel, pixels_icone)
@@ -481,6 +481,7 @@ class Application(tk.Tk):
             mot.bind("<ButtonRelease-1>", lambda _, v=valeur: (self.choix_canal.set(v), self._changer_canal()))
             Infobulle(mot, P, self.t("info_versions_test"))
             self.mots_canal[valeur] = mot
+        self.trait_canal = TraitGlissant(canal, self.mots_canal, self._peindre_canal, 2)      # ViliHun609, 25/12/2026
         self.bouton_maj = Bouton(maj, P, "", self._mettre_a_jour, genre="primaire", icone_="maj", centre=True)
 
         auto = f"{self.t('langue_auto')} ({i18n.LANGUES[self._langue_systeme()]})"
@@ -976,7 +977,18 @@ class Application(tk.Tk):
     def _changer_canal(self):
         self.versions_test.set(self.choix_canal.get() == "test")
         self.prefs.set("versions_test", "1" if self.versions_test.get() else "0")
-        self._afficher_maj()
+        self._glisser_canal()
+        # le reste une fois le trait arrivé : le bouton de mise à jour, en apparaissant, pousse tout ce bloc vers le haut
+        trait, tour = self.trait_canal, self.trait_canal.tour
+        plus_tard(trait.cadre, 260, lambda: trait.tour == tour and self._afficher_maj())
+
+    def _glisser_canal(self):
+        canal = self.choix_canal.get()
+        self.trait_canal.aller(canal, C["ambre"] if canal == "test" else C["accent"])
+
+    def _peindre_canal(self, valeur, part):
+        self.mots_canal[valeur].configure(fg=melange(C["grise"], C["ambre"] if valeur == "test" else C["texte"], part),
+                                          bg=melange(C["rail"], C["panneau"], part))
 
     def _maj_courante(self):
         r = self.resultat_maj
@@ -985,10 +997,7 @@ class Application(tk.Tk):
     def _afficher_maj(self):
         """Icône, texte et bouton de la zone des mises à jour, selon la dernière réponse de GitHub et le canal."""
         maj = self._maj_courante()
-        for valeur, mot in self.mots_canal.items():
-            choisi = valeur == self.choix_canal.get()
-            mot.configure(fg=(C["ambre"] if valeur == "test" else C["texte"]) if choisi else C["grise"],
-                          bg=C["panneau"] if choisi else C["rail"])
+        self._glisser_canal()
         if maj:
             couleur = C["ambre"] if maj.get("test") else C["accent"]
             for ic in (self.maj_icone, self.maj_icone_reduit):

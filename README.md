@@ -242,7 +242,7 @@ simple installation, and a lighter, clearer app.
 | 2026‑12‑25 | **Version numbers** are dates, such as 2026.12.25, so they cannot be confused with the original's. Releases are built and tried on six distros by GitHub |
 | 2026‑12‑25 | **Two screens on Linux**: when the smaller screen counts as the main one, the game loses its resolution (“Unknown”) and opens in a small window. Quality of Life and the Launch button now say so, and one click changes the main screen |
 | 2026‑12‑25 | **Automatic backups**: the saves of a random game are backed up when the game closes. Your own backups can have a name and are listed separately, and Saves always shows a reminder to back up |
-| 2026‑12‑25 | **Generate a seed**: the coloured line slides between characters and difficulties, like on the tabs |
+| 2026‑12‑25 | **Sliding choices**: on Generate a seed, the coloured line slides between characters and difficulties, like on the tabs. The Stable / Test switch in the sidebar does the same |
 | 2026‑12‑24 | **Game running**: on Linux, a screen recorder or another program that only mentions the game no longer locks the app. |
 | 2026‑12‑24 | **Credits**, rebuilt: tiles that fit any window width, a link to the original project, and thanks for the tools and fonts used |
 | 2026‑12‑24 | **New look**: Lucide icons, JetBrains Mono for titles and numbers, and nothing cut off in narrow windows |
