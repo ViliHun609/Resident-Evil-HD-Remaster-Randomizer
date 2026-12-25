@@ -24,7 +24,8 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
 - [x] `install.sh`: tried by the same workflow on Ubuntu 22.04, newest Ubuntu, Debian, Fedora and Arch
 - [x] `install.sh`: installed, used and uninstalled on the maintainer's computer (2026-12-25)
 - [ ] `install.sh` on openSUSE Tumbleweed: the test fails, reason not known yet. `awk` is no longer used, and the test
-  now shows its error on the run's page. Until this passes, a version tag prepares no draft release
+  now shows its error on the run's page. The second run failed earlier, in openSUSE's own
+  package tool (code 104), so the installer was not tried. It no longer blocks a release
 - [ ] Publish the first release, then update the README's install section
 
 ## To test

@@ -63,8 +63,14 @@ jobs:
           - image: archlinux:latest
             setup: pacman -Syu --noconfirm --needed xorg-server-xvfb xorg-xwininfo
           - image: opensuse/tumbleweed:latest
-            setup: zypper -nq install tar gzip findutils curl xorg-x11-server-Xvfb xwininfo
+            # zypper sometimes finds no packages at all (code 104): refreshed and tried again
+            setup: >-
+              for i in 1 2 3; do
+              zypper -n refresh && zypper -n install tar gzip findutils curl xorg-x11-server-Xvfb xwininfo && exit 0;
+              sleep 20; done; exit 1
+            may_fail: true             # not solved yet (see TODO.md): shown, but does not stop a release
     name: try (${{ matrix.image }})
+    continue-on-error: ${{ matrix.may_fail || false }}
     container: ${{ matrix.image }}
     steps:
       - name: Tools

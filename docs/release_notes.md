@@ -11,6 +11,7 @@ bash install.sh
 Then open the app from your app menu and follow the Home page.
 
 - For 64-bit Intel or AMD computers with a common distro (glibc 2.35 or newer).
+- Installing is tested on Ubuntu, Debian, Fedora and Arch. On openSUSE the test does not pass yet, so it may not work there.
 - You need the game on Steam. This download contains no game files.
 - Windows and the Steam Deck app are not in this release: use the [original project](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases/latest) for those.
 
