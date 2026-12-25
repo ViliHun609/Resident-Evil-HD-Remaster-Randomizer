@@ -1,11 +1,13 @@
 """Ma seed (refaite dans la Linux Edition, 24/12/2026) : un résumé de la seed, puis trois onglets qui répondent chacun à
 une question. « Trouver un objet » (la zone d'abord, puis la pièce, et une case « trouvé »), « Vérifier une pièce » (y
-a-t-il quelque chose d'important ?) et « Spoiler complet », caché tant qu'on ne l'a pas demandé.
+a-t-il quelque chose d'important ?) et « Spoiler complet », caché tant qu'on ne l'a pas demandé. Un quatrième, « Trouver un
+chemin » d'une pièce à une autre, si les portes sont mélangées (calcul du projet d'origine, 25/12/2026).
 Les indices révélés et les objets trouvés sont gardés pour chaque seed (suivi_seeds.json, avec les préférences)."""
 import hashlib
 import json
 import tkinter as tk
 import unicodedata
+from tkinter import ttk
 
 from .. import systeme
 from ..animations import ChampRecherche, Onglets
@@ -15,7 +17,7 @@ from ..theme import DIFFICULTE_COULEURS, FAMILLES, C, melange
 from ..widgets import Bouton, Carte, EtiquetteIcone, Flux, Texte, dialogue
 from . import Page
 
-VUES = ("objets", "pieces", "spoiler")
+VUES = ("objets", "pieces", "spoiler", "chemin")
 SEEDS_SUIVIES = 50                       # les plus anciennes sont oubliées
 
 
@@ -85,6 +87,7 @@ class Seed(Page):
         self.puces = Flux(self, ecart=6)
         self.corps = tk.Frame(self, bg=C["fond"])
         self.liste = Liste(self.corps, P, self.replier, self.cocher, self.reveler)
+        self._construire_chemin()
         self.voile = self._message("oeil", "seed_voile", "afficher_spoiler", self.montrer_spoiler)
         self.aucune = self._message("seed", "spoiler_aucun", "seed_creer", lambda: self.app.afficher("generer"))
         self.puces_peintes = None
@@ -101,19 +104,97 @@ class Seed(Page):
         return carte
 
     def _placer_barre(self, largeur):
-        """Recherche à droite des onglets, ou dessous si la place manque."""
+        """Recherche à droite des onglets, ou dessous si la place manque ; aucune pour un chemin, qui a ses deux champs."""
         large = largeur >= self.onglets.winfo_reqwidth() + self.champ.winfo_reqwidth() + 16
-        if large == getattr(self, "_barre_large", None):
+        etat = large, self.vue.get() != "chemin"
+        if etat == getattr(self, "_barre_etat", None):
             return
-        self._barre_large = large
+        self._barre_etat = etat
         self.onglets.pack_forget()
         self.champ.pack_forget()
-        if large:
-            self.onglets.pack(side="left")
-            self.champ.pack(side="right")
-        else:
-            self.onglets.pack(anchor="w")
-            self.champ.pack(fill="x", pady=(8, 0))
+        self.onglets.pack(**({"side": "left"} if large else {"anchor": "w"}))
+        if etat[1]:
+            self.champ.pack(**({"side": "right"} if large else {"fill": "x", "pady": (8, 0)}))
+
+    # ------------------------------------------------------------------ recherche de chemin (portes aléatoires)
+    def _construire_chemin(self):
+        P, t = self.P, self.t
+        self.carte_chemin = Carte(self.corps, P, padding=14)
+        c = self.carte_chemin.corps
+        c.columnconfigure((0, 1), weight=1, uniform="chemin")
+        self.lieux, self.choix, self.etapes, self.portes_lues = {}, [], None, None
+        for i, cle in enumerate(("chemin_de", "chemin_vers")):
+            marge = (0, 6) if i == 0 else (6, 0)
+            tk.Label(c, text=t(cle), font=P(10, "bold"), fg=C["texte"], bg=C["panneau"]).grid(
+                row=0, column=i, sticky="w", padx=marge)
+            champ = ttk.Combobox(c, font=P(10), height=16)
+            champ.grid(row=1, column=i, sticky="ew", padx=marge, pady=(4, 0))
+            champ.bind("<KeyRelease>", lambda e, x=champ: self._filtrer_lieux(x, e))
+            champ.bind("<<ComboboxSelected>>", lambda _: self.chercher_chemin())
+            champ.bind("<Return>", lambda _, x=champ: self._valider_lieu(x))
+            self.choix.append(champ)
+        self.court = tk.StringVar(self, "simple")
+        bas = tk.Frame(c, bg=C["panneau"])
+        bas.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(12, 0))
+        Onglets(bas, P, (("simple", t("chemin_simple")), ("court", t("chemin_court"))), self.court,
+                self.chercher_chemin, petit=True).pack(side="left", anchor="n")
+        self.reponse = Texte(bas, P, "", fg=C["doux"])
+        self.reponse.pack(side="left", fill="x", expand=True, padx=(14, 0), pady=(5, 0))
+
+    def _lieux_possibles(self, texte):
+        cherche = sans_accents(texte.strip())
+        return [n for n in self.lieux if cherche in sans_accents(n)]
+
+    def _filtrer_lieux(self, champ, e):
+        if e.keysym not in ("Return", "Up", "Down", "Tab", "Escape"):
+            champ.configure(values=self._lieux_possibles(champ.get()))
+
+    def _valider_lieu(self, champ):
+        """Entrée : le nom exact, ou la première pièce qui contient ce qui est tapé."""
+        possibles = self._lieux_possibles(champ.get())
+        if champ.get() not in self.lieux and possibles and champ.get().strip():
+            champ.set(possibles[0])
+        self.chercher_chemin()
+
+    def chercher_chemin(self):
+        t, (de, vers) = self.t, (self.lieux.get(c.get()) for c in self.choix)
+        for c in self.choix:
+            c.configure(values=list(self.lieux))
+            c.selection_clear()
+        self.etapes, texte = None, ""
+        if de and vers:
+            self.etapes = self.app.gen.chemin(self.contenu, de, vers, self.court.get() == "court", self.app.langue)
+            texte = t("chemin_deja") if de == vers else t("chemin_aucun") if self.etapes is None else t(
+                "chemin_resume", n=len(self.etapes), m=sum(bool(e[3]) for e in self.etapes))
+        self.reponse.configure(text=texte)
+        self.remplir(garder=False)
+
+    def _preparer_chemin(self, seed):
+        """L'onglet n'existe que si les portes sont mélangées. Autre seed : ses pièces, et celle du départ au hasard."""
+        portes, bouton = seed.get("portes"), self.onglets.boutons["chemin"]
+        if bool(portes) != bool(bouton.winfo_manager()):
+            bouton.pack(side="left", padx=1) if portes else bouton.pack_forget()
+            self._barre_etat = None
+            self.after_idle(lambda: self.winfo_exists() and self._placer_barre(self.barre.winfo_width()))
+        if not portes and self.vue.get() == "chemin":
+            self.vue.set("objets")
+        if portes and portes != self.portes_lues:
+            self.lieux, self.etapes = {nom: p for p, nom in self.app.gen.pieces_chemin(seed)}, None
+            depart = next((n for n, p in self.lieux.items() if p == portes["depart"]), "")
+            for c, valeur in zip(self.choix, (depart, "")):
+                c.configure(values=list(self.lieux))
+                c.set(valeur)
+            self.reponse.configure(text="")
+        self.portes_lues = portes
+
+    def _lignes_chemin(self, _):
+        if not self.etapes:
+            return [], 0
+        lignes = [{"groupe": "chemin", "titre": self.etapes[0][0], "ouvert": self._ouvert("chemin"), "info": ""}]
+        for i, (_, porte, arrivee, besoin) in enumerate(self.etapes if lignes[0]["ouvert"] else (), 1):
+            lignes.append({"cle": f"c{i}", "colonnes": [(0, f"{i}.  {porte}", C["texte"], False), (
+                .38, f"→  {arrivee}", C["texte"], True), (.74, besoin, C["ambre"], False)]})
+        return lignes, 0
 
     # ------------------------------------------------------------------ données
     def seed(self):
@@ -153,6 +234,7 @@ class Seed(Page):
         self.puces_peintes = None
         if seed:
             self._lire_seed(seed)
+            self._preparer_chemin(seed)
             self._peindre_resume(seed)
             self.resume.pack(fill="x", pady=(0, 14))
             self.barre.pack(fill="x", pady=(0, 10))
@@ -237,9 +319,11 @@ class Seed(Page):
         tk.Label(haut, text=f"{t('diff_' + diff)}  ·  {partie}", font=P(10, "bold"), bg=C["panneau"],
                  fg=DIFFICULTE_COULEURS.get(diff, C["doux"])).pack(side="left", padx=(12, 0))
         depart = ", ".join(gen.nom_objet(o["id"], langue) + gen._fois(o, langue) for o in gen.inventaire_depart(seed))
-        noms = {"armes": "armes_aleatoires", "ennemis": None, "armes_bonus": "armes_bonus", **ARGUMENTS}
+        noms = {"armes": "armes_aleatoires", "ennemis": None, "armes_bonus": "armes_bonus", **ARGUMENTS,
+                "autodefense_partout": "autodefense_partout"}
+        retires = {f"sans_{f}" for f in options.get("objets_retires", ())}
         actives = [t(o.texte) for v, o in TOUTES.items()
-                   if (seed.get("ennemis") if v == "ennemis" else options.get(noms.get(v)))]
+                   if v in retires or (seed.get("ennemis") if v == "ennemis" else options.get(noms.get(v)))]
         for titre, texte in (("seed_depart", depart), ("seed_options", "  ·  ".join(actives) or t("seed_aucune_option"))):
             ligne = tk.Frame(c, bg=C["panneau"])
             ligne.pack(fill="x", pady=(8, 0))
@@ -253,7 +337,10 @@ class Seed(Page):
     # ------------------------------------------------------------------ onglets, filtres
     def changer_vue(self):
         if self.contenu:
-            self.champ.inviter(self.t(f"seed_chercher_{self.vue.get()}"))
+            if self.vue.get() != "chemin":
+                self.champ.inviter(self.t(f"seed_chercher_{self.vue.get()}"))
+            if self.barre.winfo_width() > 1:
+                self._placer_barre(self.barre.winfo_width())
             self.remplir(garder=False)
 
     def _peindre_puces(self):
@@ -286,7 +373,7 @@ class Seed(Page):
                     puce(texte, f in self.filtres, lambda x=f: self._filtrer(x), couleur)
         elif vue == "objets" and self.objets:
             puce(t("seed_masquer_trouves"), self.masquer_trouves, self._basculer_trouves)
-        if vue != "spoiler" and avance:
+        if vue in ("objets", "pieces") and avance:
             puce(t("seed_effacer"), False, self.effacer)
         if self.puces.winfo_children():
             self.puces.pack(fill="x", pady=(0, 10), before=self.corps)
@@ -345,14 +432,20 @@ class Seed(Page):
         t, vue, cherche = self.t, self.vue.get(), sans_accents(self.recherche.get().strip())
         self._peindre_puces()
         cache = vue == "spoiler" and not self.spoiler_visible
-        for w, montre in ((self.voile, cache), (self.liste, not cache)):
+        chemin = vue == "chemin"
+        for w, montre in ((self.voile, cache), (self.carte_chemin, chemin),
+                          (self.liste, not cache and (not chemin or bool(self.etapes)))):
             if not montre:
                 w.pack_forget()
             elif not w.winfo_manager():
-                w.pack(fill="x" if w is self.voile else "both", expand=w is self.liste)
+                w.pack(fill="both" if w is self.liste else "x", expand=w is self.liste,
+                       pady=(0, 10) if w is self.carte_chemin else 0,
+                       **({"before": self.liste} if w is not self.liste and self.liste.winfo_manager() else {}))
         if vue == "spoiler":
             # portes, pièce de départ et réglages des ennemis (la graine et l'inventaire sont déjà dans le résumé)
             note = "" if cache else "  ·  ".join(self.app.gen.resume_spoiler(self.contenu, self.app.langue)[2:])
+        elif chemin:
+            note, cherche = t("seed_note_chemin" if self.etapes else "note_chemin"), ""
         else:
             note = t(f"seed_note_{vue}") if self.objets else t("indices_aucun")
         self.note.configure(text=note)

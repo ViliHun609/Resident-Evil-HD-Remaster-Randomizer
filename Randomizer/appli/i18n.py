@@ -133,8 +133,7 @@ NOUVEAUX = {
                       "Aktualisieren", "Aggiorna"),
     "aucun_prereglage": ("Aucun préréglage", "No preset", "プリセットなし", "Sin ajuste rápido", "Sem predefinição",
                          "Без пресета", "无预设", "Keine Vorlage", "Nessuna preimpostazione"),
-    "carte_armes_malle": ("Armes & Malle", "Weapons & item box", "武器とアイテムボックス", "Armas y baúl",
-                          "Armas e baú", "Оружие и сундук", "武器与道具箱", "Waffen & Kiste", "Armi e baule"),
+    "carte_armes_malle": trois("Weapons & items", "武器とアイテム", "武器与物品"),
     "prereglage_enregistrer": ("+ Enregistrer mes options…", "+ Save my options…", "＋ 現在の設定を保存…",
                                "+ Guardar mis opciones…", "+ Salvar minhas opções…", "+ Сохранить мои настройки…",
                                "＋ 保存我的选项…", "+ Meine Optionen speichern…", "+ Salva le mie opzioni…"),
@@ -1459,6 +1458,42 @@ NOUVEAUX = {
         'For example “Before modding”. Leave it empty to use the date.',
         '例：「MOD導入前」。空欄の場合は日付が使われます。',
         '例如“安装模组前”。留空则使用日期。'),
+    "court_sans_soins": trois(
+        "No herbs, sprays or first aid boxes to pick up.",
+        "ハーブ、スプレー、救急箱が落ちていません。",
+        "捡不到草药、喷雾和急救箱。"),
+    "court_sans_munitions": trois(
+        "No ammo to pick up. Weapons you find are still loaded.",
+        "弾薬が落ちていません。見つけた武器には弾が入っています。",
+        "捡不到弹药。找到的武器里仍有子弹。"),
+    "court_sans_rubans": trois(
+        "No ink ribbons to pick up: you can hardly save.",
+        "インクリボンが落ちていません。セーブがほとんどできません。",
+        "捡不到色带：几乎无法存档。"),
+    "court_sans_defense": trois(
+        "No daggers, flash grenades or battery packs to break free with.",
+        "ダガー、閃光手榴弾、バッテリーパックが落ちていません。",
+        "捡不到匕首、闪光手榴弹和电池，无法用来挣脱。"),
+    "court_autodefense_partout": trois(
+        "The items you choose become guns with a single bullet.",
+        "選んだアイテムが、弾が1発だけの護身用の銃になります。",
+        "你选择的物品会变成只有一发子弹的防身手枪。"),
+    "court_portes_digicode": trois(
+        "The keypad door in the residence is open: no code to find.",
+        "寄宿舎のキーパッドの扉が開いています。コードは不要です。",
+        "宿舍的密码门已打开，不用找密码。"),
+    "court_portes_rebecca": trois(
+        "Take all the time you need to reach Rebecca.",
+        "レベッカのもとへ行くのに時間制限がありません。",
+        "前往救瑞贝卡没有时间限制。"),
+    "seed_vue_chemin": trois(
+        "Find a path",
+        "道を探す",
+        "查找路线"),
+    "seed_note_chemin": trois(
+        "Left: the door to take, named after the room it led to in the original game. Middle: where it leads now. Right: what you need.",
+        "左：通る扉（元のゲームでの行き先の名前）。中央：今の行き先。右：必要なもの。",
+        "左：要走的门（以原版中通往的房间命名）。中：现在通往哪里。右：需要什么。"),
     "credits_original": trois(
         'Original project',
         '元のプロジェクト',

@@ -68,6 +68,9 @@ class Generer(Page):
                 if "carte_chaos" not in self.sections:
                     self.section_chaos(c)
                 continue
+            if cle == "carte_retirer":                     # dans l'onglet Arme/Objet/Malle, à part (Jojo, 24/12/2026)
+                self.section_retirer(self.sections["carte_armes"].corps)
+                continue
             carte = Carte(c, P, t(TITRES_SECTIONS.get(cle, cle)), padding=0, contour_ton=False, bandeau=True)
             self.sections[cle] = carte
             if cle in DEUX_COLONNES:
@@ -106,6 +109,18 @@ class Generer(Page):
         else:
             ecrire(self.journal, t("pret"), effacer=True)
             self._statut(t("pret"))
+
+    # ------------------------------------------------------------------ retirer des objets (onglet Arme/Objet/Malle)
+    def section_retirer(self, corps):
+        P, t = self.P, self.t
+        titre = tk.Frame(corps, bg=C["panneau"])
+        titre.pack(fill="x", padx=18, pady=(22, 0))
+        tk.Label(titre, text=t("carte_retirer").upper(), font=P(12, "bold", titre=True), bg=C["panneau"], anchor="w",
+                 fg=C["texte"]).pack(side="left")
+        tk.Frame(titre, bg=C["bord"], height=1).pack(side="left", fill="x", expand=True, padx=(12, 0))
+        Texte(corps, P, t("note_retirer"), fg=C["doux"], taille=10).pack(fill="x", padx=18, pady=(6, 2))
+        for i, o in enumerate(SECTIONS["carte_retirer"]):
+            self.ligne_option(corps, o, premiere=i == 0)
 
     # ------------------------------------------------------------------ chaos : dangereux, puis fun
     def section_chaos(self, parent):
@@ -399,8 +414,13 @@ class Generer(Page):
                                   None))
         elif nom == "bonus":
             cases = [(t(cle), m.bonus_coches[ident], 1, None) for cle, ident, _ in gen.ARMES_BONUS]
+        elif nom == "autodefense":
+            cases = [(t(f"legende_{gen.FAMILLES_LEGENDE[f]}"), v, 1, None) for f, v in m.autodefense_coches.items()]
         elif nom == "ennemis":            # types d'ennemis à mélanger (Jojo, 18/12/2026) ; grisés tant que « à venir »
             self.reglages_ennemis(grille)
+        elif nom == "niveau":
+            self.niveau_portes(cadre)
+            return
         else:
             import logique_cles
             choix = logique_cles.CLES_CHOIX if nom == "cles" else logique_cles.ENIGMES_CHOIX
@@ -525,6 +545,24 @@ class Generer(Page):
         if compte.winfo_exists():
             n = sum(v.get() for v in simples) + sum(x.get() for p, xs in parents if p.get() for x in xs)
             compte.configure(text=self.t("liste_compte", n=n, total=len(simples) + sum(len(xs) for _, xs in parents)))
+
+    def niveau_portes(self, cadre):
+        """Facile / Normal / Difficile (Jojo, 25/12/2026) : le trait qui glisse, puis l'explication du seul niveau choisi
+        (ViliHun609, 25/12/2026)."""
+        P, t, var = self.P, self.t, self.m.portes_niveau
+        tk.Label(cadre, text=t("portes_niveau"), font=P(10, "bold"), fg=C["texte"], bg=C["panneau"]).pack(
+            anchor="w", pady=(10, 6))
+        Onglets(cadre, P, [(n, t(f"niveau_{n}")) for n in ("facile", "normal", "difficile")], var).pack(anchor="w")
+        note = Texte(cadre, P, "", taille=10)
+        note.pack(fill="x", pady=(8, 0))
+        Texte(cadre, P, t("note_portes_niveau").replace(" :", "\u00a0:"), fg=C["discret"], taille=9).pack(
+            fill="x", pady=(6, 4))
+
+        def peindre(*_):
+            note.configure(text=t(f"note_niveau_{var.get()}").replace(" :", "\u00a0:"))
+        suivi = var.trace_add("write", peindre)
+        note.bind("<Destroy>", lambda e: e.widget is note and var.trace_remove("write", suivi), add="+")
+        peindre()
 
     def reglages_ennemis(self, grille):
         """Une case et une barre par ennemi, sur deux colonnes ; Lisa et Tyrant : combien par seed (Jojo, 23/12/2026)."""
@@ -777,9 +815,10 @@ class Generer(Page):
         for nom, (ligne, titre, note, inter, sous) in self.lignes.items():
             o = TOUTES.get(nom)
             if o is None:                                        # clé du placard
-                dispo = not m.ufp
+                dispo = not m.ufp and not m.cle_placard_cachee
                 if note:
-                    note.configure(text=t("note_cle_placard_ufp" if m.ufp else "note_cle_placard"))
+                    note.configure(text=t("note_cle_placard_portes" if m.cle_placard_cachee else "note_cle_placard_ufp" if m.ufp
+                                        else "note_cle_placard"))
             else:
                 dispo = m.disponible(nom)
                 visible = not o.perso or o.perso == perso

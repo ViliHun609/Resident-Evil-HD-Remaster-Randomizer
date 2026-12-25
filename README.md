@@ -16,7 +16,8 @@
 
 - **Shuffles items**: ammo, herbs and ink ribbons, and if you want, weapons, keys and puzzle items. By default, the app
   makes sure the game can still be finished.
-- **Shuffles enemies and doors** (alpha: still being tested, PC app only).
+- **Shuffles enemies and doors** (alpha: still being tested, PC app only). Random doors have three levels: Easy, Normal and Hard.
+- **Makes it harder if you like**: remove healing, ammo, ink ribbons or defense items.
 - **Works for Chris and Jill**, from Very Easy to Hard, in a new game or in *Once Again*. Hard is for *Once Again* only.
 - **Helps when you are stuck**: hints that reveal the area first, then the room, and a checklist of what you have found.
 - **Adds comfort**: door skip, borderless window, 90 / 120 FPS, skipping the logos and the introduction.
@@ -130,7 +131,7 @@ new game, the difficulty is your answer to “What is your play style?”:
 |---|---|
 | **Home** | Set everything up, install or remove the DLL and the seed |
 | **Generate a seed** | Choose your character and options, or start from a preset |
-| **My seed** | Find an item, check a room, or see the full spoiler |
+| **My seed** | Find an item, check a room, find a path when doors are random, or see the full spoiler |
 | **Saves** | Back up your saves, and keep separate sets of 8 slots for normal and random games |
 | **Quality of Life** | Change the display settings, skip doors, logos and the introduction |
 | **Archipelago** | Play with other people ([guide](docs/archipelago.md)) |
@@ -225,7 +226,7 @@ files.
 
 ## Differences from the original
 
-This is a modified version of [Michiy0's Resident Evil HD Remaster Randomizer](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer), based on its version 0.9.14.2. Its goals: Linux first, a
+This is a modified version of [Michiy0's Resident Evil HD Remaster Randomizer](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer), based on its version 0.9.14.3. Its goals: Linux first, a
 simple installation, and a lighter, clearer app.
 
 | Date | Change |
@@ -243,6 +244,7 @@ simple installation, and a lighter, clearer app.
 | 2026‑12‑25 | **Two screens on Linux**: when the smaller screen counts as the main one, the game loses its resolution (“Unknown”) and opens in a small window. Quality of Life and the Launch button now say so, and one click changes the main screen |
 | 2026‑12‑25 | **Automatic backups**: the saves of a random game are backed up when the game closes. Your own backups can have a name and are listed separately, and Saves always shows a reminder to back up |
 | 2026‑12‑25 | **Sliding choices**: on Generate a seed, the coloured line slides between characters and difficulties, like on the tabs. The Stable / Test switch in the sidebar does the same |
+| 2026‑12‑25 | **Original's version 0.9.14.3** brought in: levels for random doors, removed items, self-defense guns everywhere, Archipelago world 0.7.7. Its path search is a **Find a path** tab in My seed |
 | 2026‑12‑24 | **Game running**: on Linux, a screen recorder or another program that only mentions the game no longer locks the app. |
 | 2026‑12‑24 | **Credits**, rebuilt: tiles that fit any window width, a link to the original project, and thanks for the tools and fonts used |
 | 2026‑12‑24 | **New look**: Lucide icons, JetBrains Mono for titles and numbers, and nothing cut off in narrow windows |

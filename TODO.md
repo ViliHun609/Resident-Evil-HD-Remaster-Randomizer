@@ -28,14 +28,14 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
   reason (code 104), so this test does not block a release
 - [x] First release published: 2026.12.25. `install.sh` downloads it, and the README's install section is up to date
 
-## Next: the original's 0.9.14.3 (2026-12-25, a test version)
+## Now: the original's 0.9.14.3 (branch `merge-0.9.14.3`)
 
-Not started. Bring it in before big features of our own.
-
-- [ ] Random doors: Easy, Normal and Hard levels, medical room keypad already open, Rebecca without a countdown
-- [ ] Remove healing, ammo, ink ribbons or defense items; self-defense guns everywhere (Chaos)
-- [ ] My seed: separate Items, Enemies and Doors views, with a path search between two rooms, in our page design
-- [ ] Archipelago world 0.7.7: names the starting weapon when you connect
+- [x] Merged: random door levels, medical room keypad, Rebecca without a countdown, removed items, self-defense guns everywhere,
+  Archipelago world 0.7.7
+- [x] In our design: door levels with the sliding line, a short sentence for each new option, “Find a path” tab in My seed
+- [x] Same seed number and options give the same ordinary seed as before (24 compared)
+- [ ] Try it in the real game (the DLL changed), see below
+- [ ] Release it as a test version (pre-release), with new release notes
 
 ## To test
 
@@ -45,6 +45,9 @@ Not started. Bring it in before big features of our own.
 - [x] The automatic backup after a real random game, and named backups (2026-12-25)
 - [x] Resolution kept after two launches in a row, with the right main screen (2026-12-25)
 - [x] A real random game with this app (2026-12-25)
+- [ ] 0.9.14.3: an ordinary seed still works with the new DLL
+- [ ] 0.9.14.3: removed items, and self-defense guns everywhere
+- [ ] 0.9.14.3: random doors with each level, the keypad door (408), “Find a path”, the hidden Closet Key, Rebecca (Chris)
 - [ ] A real Steam Deck
 - [ ] Windows
 - [ ] Japanese and Chinese texts, read by native speakers
