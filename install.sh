@@ -10,7 +10,8 @@ APP="Resident Evil HD Remaster Randomizer"        # program name: the app's upda
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 DEST="$DATA/re-hd-randomizer-linux"
 DESKTOP="$DATA/applications/re-hd-randomizer-linux.desktop"
-TMP=""
+NOTE="$DEST/.installed"                           # version and SHA-256 of the program this script installed
+TMP="" VERSION=""
 
 say()  { printf '==> %s\n' "$*"; }
 warn() { printf 'Warning: %s\n' "$*" >&2; }
@@ -27,6 +28,24 @@ Usage: bash install.sh [option]
   --uninstall   remove the app (seeds and settings are kept)
   --help        show this help
 EOF
+}
+
+# Version installed by this script. Empty when it is not known, for example after the app has updated itself.
+installed_version() {
+    local version="" sha=""
+    [ -f "$NOTE" ] && [ -f "$DEST/$APP" ] || return 0
+    read -r version sha < "$NOTE" || true
+    if [ "$(sha256sum < "$DEST/$APP" | cut -d' ' -f1)" = "$sha" ]; then printf '%s' "$version"; fi
+}
+
+app_is_open() {
+    local link target
+    for link in /proc/[0-9]*/exe; do
+        target="$(readlink "$link" 2>/dev/null)" || continue
+        # "(deleted)": still running from the file that an update has just replaced
+        case "$target" in "$REAL_DEST/$APP"|"$REAL_DEST/$APP (deleted)") return 0 ;; esac
+    done
+    return 1
 }
 
 distro() { (. /etc/os-release 2>/dev/null && printf '%s' "${ID:-}") || true; }
@@ -62,12 +81,16 @@ find_release() {
             *) digest="" ;;
         esac
     done < <(grep -oE '"(digest|browser_download_url)": *"[^"]*"' "$TMP/release.json" || true)
-    [ -n "$ASSET_URL" ]
+    [ -n "$ASSET_URL" ] || return 1
+    VERSION="${ASSET_URL#*/releases/download/}"
+    VERSION="${VERSION%%/*}"
+    VERSION="${VERSION#v}"
 }
 
 fetch_release() {
     local need=2.35 glibc
-    glibc="$(getconf GNU_LIBC_VERSION | awk '{print $2}')"
+    glibc="$(getconf GNU_LIBC_VERSION)"
+    glibc="${glibc##* }"
     [ "$(printf '%s\n%s\n' "$need" "$glibc" | sort -V | head -n1)" = "$need" ] ||
         die "your distro is too old for the ready-made build (glibc $glibc, $need needed). Try: bash install.sh --source"
     [[ "$ASSET_URL" == "https://github.com/$REPO/releases/download/"* ]] || die "unexpected download address: $ASSET_URL"
@@ -137,6 +160,7 @@ build_source() {
     # temporary HOME: the build's Python environment goes away with the temporary folder
     mkdir "$TMP/home"
     PIP_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/pip" HOME="$TMP/home" sh "$src/Randomizer/construire_linux.sh"
+    VERSION="$(sed -n 's/^VERSION = "\(.*\)".*/\1/p' "$src/Randomizer/appli/version.py" | tr -d '\r')"
     PROGRAM="$src/Randomizer/dist/$APP"
     [ -f "$PROGRAM" ] || die "the build finished without producing the program."
     ICON="$src/Randomizer/icone.png"
@@ -148,6 +172,7 @@ install_files() {
     cp "$PROGRAM" "$DEST/.new"
     chmod 755 "$DEST/.new"
     mv -f "$DEST/.new" "$DEST/$APP"
+    printf '%s %s\n' "${VERSION:-unknown}" "$(sha256sum < "$DEST/$APP" | cut -d' ' -f1)" > "$NOTE"
     if [ -n "$ICON" ]; then cp "$ICON" "$DEST/icon.png"; else warn "the icon is missing from the archive."; fi
     cat > "$DESKTOP" <<EOF
 [Desktop Entry]
@@ -165,7 +190,7 @@ EOF
 
 uninstall() {
     [ -e "$DEST/$APP" ] || [ -e "$DESKTOP" ] || die "the app is not installed in $DEST."
-    rm -f -- "$DEST/$APP" "$DEST/$APP.nouveau" "$DEST/$APP.ancien" "$DEST/.new" "$DEST/icon.png" "$DESKTOP"
+    rm -f -- "$DEST/$APP" "$DEST/$APP.nouveau" "$DEST/$APP.ancien" "$DEST/.new" "$NOTE" "$DEST/icon.png" "$DESKTOP"
     rmdir -- "$DEST" 2>/dev/null || say "Your seeds and other files are kept in $DEST"
     say "The app is removed. Your settings are kept."
     echo "The game folder was not touched. If the randomizer DLL is still installed there, delete"
@@ -173,7 +198,7 @@ uninstall() {
 }
 
 main() {
-    local mode=auto
+    local mode=auto old="" had=""
     case "${1:-}" in
         "") ;;
         --source) mode=source ;;
@@ -185,16 +210,26 @@ main() {
     if [ "$mode" = uninstall ]; then uninstall; return; fi
     check_system
     TMP="$(mktemp -d)"
+    REAL_DEST="$(readlink -f "$DEST" 2>/dev/null || printf '%s' "$DEST")"
+    if [ -e "$DEST/$APP" ]; then had=1; old="$(installed_version)"; fi
     if [ "$mode" = auto ] && find_release; then
+        if [ "$old" = "$VERSION" ] && [ -f "$DESKTOP" ]; then
+            say "Version $VERSION is already installed and up to date. Nothing to do."
+            return
+        fi
+        if [ -n "$had" ]; then say "Updating ${old:-the installed app} to $VERSION"; else say "Installing version $VERSION"; fi
         fetch_release
     else
         [ "$mode" = source ] || say "There is no ready-made Linux release yet: building from source."
         build_source
     fi
     install_files
-    say "Installed in $DEST"
-    echo "Open \"RE HD Remaster Randomizer – Linux Edition\" from your app menu."
-    echo "Then follow the Home page: install the DLL, and copy the launch option into Steam."
+    say "Version $VERSION is installed in $DEST"
+    if app_is_open; then warn "the app is open. Close it and open it again to use the new version."; fi
+    echo "You can now open \"RE HD Remaster Randomizer – Linux Edition\" from your app launcher."
+    if [ -z "$had" ]; then
+        echo "Then follow the Home page: install the DLL, and copy the launch option into Steam."
+    fi
 }
 
 main "$@"

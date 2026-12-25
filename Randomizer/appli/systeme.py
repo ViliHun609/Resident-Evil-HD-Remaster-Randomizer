@@ -33,6 +33,15 @@ SOUS_LINUX = not SOUS_WINDOWS or SOUS_WINE or bool(os.environ.get("RANDOMIZER_LI
 OPTION_PROTON = 'WINEDLLOVERRIDES="xinput1_4=n,b" %command%'
 OPTION_PROTON_DINPUT8 = 'WINEDLLOVERRIDES="xinput1_4=n,b;dinput8=n,b" %command%'
 DOSSIER_SEEDS = BASE / "seeds"
+
+if FIGE and SOUS_LINUX:
+    # le programme compilé met ses propres bibliothèques dans LD_LIBRARY_PATH : Steam, le navigateur ou xdg-open, lancés
+    # avec, peuvent refuser de démarrer. On remet la valeur d'origine pour tout ce que l'appli ouvre ; elle-même n'en a
+    # plus besoin, cette variable n'est lue qu'au démarrage d'un programme (ViliHun609, 25/12/2026)
+    _origine = os.environ.pop("LD_LIBRARY_PATH_ORIG", None)
+    os.environ.pop("LD_LIBRARY_PATH", None)
+    if _origine:
+        os.environ["LD_LIBRARY_PATH"] = _origine
 DOSSIER_YAML = BASE / "yaml_archipelago"
 
 

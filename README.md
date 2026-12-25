@@ -61,7 +61,7 @@ tools, which it offers to install on Arch, Debian, Ubuntu and Fedora based distr
 
 | To… | Run |
 |---|---|
-| Update | Use the app's update button, or `bash install.sh` again |
+| Update | Use the app's update button, or `bash install.sh` again. It says so when you already have the newest version |
 | Uninstall (your seeds and settings are kept) | `bash install.sh --uninstall` |
 
 Before uninstalling, click **Uninstall the DLL** on the app's Home page and remove the launch option in Steam.

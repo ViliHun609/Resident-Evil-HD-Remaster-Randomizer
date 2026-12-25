@@ -22,8 +22,9 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
 - [x] Version number: the date, such as 2026.12.25 (the updater only understands plain numbers)
 - [x] Build releases on GitHub: `.github/workflows/release.yml` (first run worked on 2026-12-25)
 - [x] `install.sh`: tried by the same workflow on Ubuntu 22.04, newest Ubuntu, Debian, Fedora and Arch
-- [ ] `install.sh` on openSUSE Tumbleweed: the test fails, reason not known yet. First idea: `awk` is missing there, so stop
-  using it, and make the test show its error on the run's page. Until this passes, a version tag prepares no draft release
+- [x] `install.sh`: installed, used and uninstalled on the maintainer's computer (2026-12-25)
+- [ ] `install.sh` on openSUSE Tumbleweed: the test fails, reason not known yet. `awk` is no longer used, and the test
+  now shows its error on the run's page. Until this passes, a version tag prepares no draft release
 - [ ] Publish the first release, then update the README's install section
 
 ## To test
