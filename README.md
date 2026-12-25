@@ -56,8 +56,7 @@ bash install.sh
 The app then appears in your app menu.
 
 The script downloads the newest [release](https://github.com/ViliHun609/Resident-Evil-HD-Remaster-Randomizer/releases), checks that the file is not damaged, and installs it in
-your home folder. While there is no release, it builds the app on your computer instead: that takes longer and needs a few
-tools, which it offers to install on Arch, Debian, Ubuntu and Fedora based distros. It always asks first.
+your home folder. It is tested on Ubuntu, Debian, Fedora, Arch and openSUSE.
 
 | To… | Run |
 |---|---|
@@ -70,7 +69,8 @@ Before uninstalling, click **Uninstall the DLL** on the app's Home page and remo
 
 - ARM computers and distros without glibc (such as Alpine) are not supported. The script does not work on NixOS.
 - The app is installed in `~/.local/share/re-hd-randomizer-linux/`.
-- `bash install.sh --source` always builds from source, even once there is a release.
+- `bash install.sh --source` builds the app on your computer instead. That takes longer and needs a few tools, which the script
+  offers to install on Arch, Debian, Ubuntu and Fedora based distros. It always asks first.
 
 </details>
 

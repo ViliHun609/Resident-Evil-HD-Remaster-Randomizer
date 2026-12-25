@@ -23,10 +23,9 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
 - [x] Build releases on GitHub: `.github/workflows/release.yml` (first run worked on 2026-12-25)
 - [x] `install.sh`: tried by the same workflow on Ubuntu 22.04, newest Ubuntu, Debian, Fedora and Arch
 - [x] `install.sh`: installed, used and uninstalled on the maintainer's computer (2026-12-25)
-- [ ] `install.sh` on openSUSE Tumbleweed: the test fails, reason not known yet. `awk` is no longer used, and the test
-  now shows its error on the run's page. The second run failed earlier, in openSUSE's own
-  package tool (code 104), so the installer was not tried. It no longer blocks a release
-- [ ] Publish the first release, then update the README's install section
+- [x] `install.sh` on openSUSE Tumbleweed: passes since 2026-12-25, without `awk`. Its package tool failed once for another
+  reason (code 104), so this test does not block a release
+- [x] First release published: 2026.12.25. `install.sh` downloads it, and the README's install section is up to date
 
 ## To test
 
