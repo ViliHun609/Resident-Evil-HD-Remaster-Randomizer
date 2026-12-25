@@ -18,7 +18,8 @@ VENV="$HOME/.randomizer-venv"
 # toujours vérifié, même si l'environnement existe déjà
 "$VENV/bin/pip" install --quiet openpyxl pyinstaller
 "$VENV/bin/python" -c "import openpyxl"
-. "$RES/tcl_propre.sh" "$VENV/bin/python" /tmp/rehdr_appli_tcl
+set -- "$VENV/bin/python" /tmp/rehdr_appli_tcl      # « . fichier arguments » : dash (Ubuntu) ignore les arguments
+. "$RES/tcl_propre.sh"
 
 "$VENV/bin/python" -m PyInstaller --noconfirm --clean --onefile --windowed --name "Resident Evil HD Remaster Randomizer" \
     --paths "$RES" --collect-submodules appli \

@@ -1399,6 +1399,42 @@ NOUVEAUX = {
         "Your random game has saves that aren't backed up yet. Back them up now, so you can't lose them by accident.",
         'ランダマイザーのセーブがまだバックアップされていません。誤って失わないよう、今すぐバックアップしてください。',
         '你的随机游戏有尚未备份的存档。请立即备份，以免意外丢失。'),
+    "qdv_inconnue": trois(
+        'unknown',
+        '不明',
+        '未知'),
+    "qdv_ecran_principal": trois(
+        "The game thinks {petit} ({taille}) is your main screen, so it forgets {voulue} and can open in a small window next time. Make {grand} the main screen, then save a resolution.",
+        'ゲームは{petit}（{taille}）をメイン画面と認識しているため、{voulue}の設定が失われ、次回は小さいウィンドウで開くことがあります。{grand}をメイン画面にしてから、解像度を保存してください。',
+        '游戏把 {petit}（{taille}）当作主屏幕，因此会丢失 {voulue} 的设置，下次可能以小窗口打开。请将 {grand} 设为主屏幕，然后保存分辨率。'),
+    "qdv_ecran_changer": trois(
+        'Make {grand} the main screen',
+        '{grand}をメイン画面にする',
+        '将 {grand} 设为主屏幕'),
+    "qdv_ecran_fait": trois(
+        '{grand} is the main screen until you log out',
+        'ログアウトするまで{grand}がメイン画面になります',
+        '在注销之前，{grand} 将作为主屏幕'),
+    "qdv_ecran_echec": trois(
+        "The main screen could not be changed. Try your desktop's display settings.",
+        'メイン画面を変更できませんでした。デスクトップのディスプレイ設定をお試しください。',
+        '无法更改主屏幕。请尝试在桌面的显示设置中更改。'),
+    "qdv_resolution_perdue": trois(
+        'The game lost its resolution and can open in a small window. Check the one below, then click Save.',
+        'ゲームの解像度設定が失われたため、小さいウィンドウで開くことがあります。下の解像度を確認して保存してください。',
+        '游戏丢失了分辨率设置，可能以小窗口打开。请检查下方的分辨率，然后保存。'),
+    "qdv_lancer_titre": trois(
+        'The game may open in the wrong size',
+        'ゲームが正しくないサイズで開く可能性があります',
+        '游戏可能以错误的尺寸打开'),
+    "qdv_lancer_texte": trois(
+        "Its saved resolution can't be used on your main screen. Quality of Life shows how to fix it.",
+        '保存されている解像度は、メイン画面では使えません。直し方は「快適性」ページに表示されます。',
+        '保存的分辨率无法在主屏幕上使用。请在“便利设置”页面查看解决方法。'),
+    "qdv_voir": trois(
+        'Fix it',
+        '修正する',
+        '去修复'),
     "credits_original": trois(
         'Original project',
         '元のプロジェクト',

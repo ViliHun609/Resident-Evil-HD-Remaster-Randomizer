@@ -36,6 +36,10 @@ FICHIERS = {
     "LICENSE": "LICENSE",
     ".gitignore": ".gitignore",
     "install.sh": "install.sh",                           # installation sous Linux
+    ".github/workflows/release.yml": ".github/workflows/release.yml",
+    ".github/test_install.sh": ".github/test_install.sh",
+    "Randomizer/empaqueter_linux.sh": "Randomizer/empaqueter_linux.sh",
+    "docs/release_notes.md": "docs/release_notes.md",
     # les lisez-moi mis dans les archives
     "docs/LISEZ-MOI_windows.txt": "docs/LISEZ-MOI_windows.txt",
     "docs/LISEZ-MOI_linux.txt": "docs/LISEZ-MOI_linux.txt",

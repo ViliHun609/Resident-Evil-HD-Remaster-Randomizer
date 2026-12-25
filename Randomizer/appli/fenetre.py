@@ -836,12 +836,24 @@ class Application(tk.Tk):
         if systeme.jeu_lance():
             self.toast(self.t("jeu_deja_lance"), "alerte")
             return
-        if not self._serie_convient():
+        if not self._serie_convient() or not self._resolution_convient():
             return
         import qualite_vie
         systeme.ouvrir("steam://rungameid/" + qualite_vie.ID_STEAM)
         self.toast(self.t("lancer_jeu") + "…", "ok")
         self.after(8000, self.actualiser_etat)
+
+    def _resolution_convient(self):
+        """Résolution que le jeu ne trouvera pas (voir qualite_vie.ecrans) : on prévient, sans rien changer."""
+        import qualite_vie
+        if not qualite_vie.souci_au_lancement(self.dossier_jeu.get() or None):
+            return True
+        from .widgets import dialogue
+        if dialogue(self, self.t("qdv_lancer_titre"), self.t("qdv_lancer_texte"), self.t("sauv_lancer"),
+                    self.t("qdv_voir")):
+            return True
+        self.afficher("qualite")
+        return False
 
     def _serie_convient(self):
         """Série de sauvegardes et seed qui ne vont pas ensemble : on prévient avant de lancer, sans rien changer."""

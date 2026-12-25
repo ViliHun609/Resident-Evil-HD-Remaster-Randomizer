@@ -55,12 +55,13 @@ bash install.sh
 
 The app then appears in your app menu.
 
-> **This fork has no ready-made release yet**, so the script builds the app on your computer. That takes longer and needs a
-> few tools. On Arch, Debian, Ubuntu and Fedora based distros it offers to install them, and always asks first.
+The script downloads the newest [release](https://github.com/ViliHun609/Resident-Evil-HD-Remaster-Randomizer/releases), checks that the file is not damaged, and installs it in
+your home folder. While there is no release, it builds the app on your computer instead: that takes longer and needs a few
+tools, which it offers to install on Arch, Debian, Ubuntu and Fedora based distros. It always asks first.
 
 | To… | Run |
 |---|---|
-| Update | `bash install.sh` again |
+| Update | Use the app's update button, or `bash install.sh` again |
 | Uninstall (your seeds and settings are kept) | `bash install.sh --uninstall` |
 
 Before uninstalling, click **Uninstall the DLL** on the app's Home page and remove the launch option in Steam.
@@ -78,7 +79,7 @@ Before uninstalling, click **Uninstall the DLL** on the app's Home page and remo
 There are two apps: the Linux app above, for Desktop Mode, and a **Steam Deck app** made for the controller and Game Mode.
 Both make the same seeds.
 
-`install.sh` cannot build on SteamOS, because its system is read-only. **Until this fork has a release**, use the
+`install.sh` cannot build on SteamOS, because its system is read-only. **Until this fork has a Deck release**, use the
 `…-steamdeck.tar.gz` archive of the [original project](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases/latest). It is the
 original version, and it updates itself from the original project.
 
@@ -237,6 +238,8 @@ simple installation, and a lighter, clearer app.
 | 2026‑12‑24 | **Help the project**, rebuilt: “Prepare a report” gathers what is needed to find a problem, without personal details, and shows it before you share it. Survey mode is folded away |
 | 2026‑12‑24 | **Animations**: the red marker slides along the sidebar, pages roll in, the sidebar glides open and closed, messages slide in and out, buttons change colour softly, and tabs and notices glide on every page |
 | 2026‑12‑24 | **Saves page**: back up the game's saves and switch between sets of 8 slots, with a warning when the set and the seed don't match, and steps for Steam Cloud problems |
+| 2026‑12‑25 | **Version numbers** are dates, such as 2026.12.25, so they cannot be confused with the original's. Releases are built and tried on six distros by GitHub |
+| 2026‑12‑25 | **Two screens on Linux**: when the smaller screen counts as the main one, the game loses its resolution (“Unknown”) and opens in a small window. Quality of Life and the Launch button now say so, and one click changes the main screen |
 | 2026‑12‑25 | **Backup reminder**: Home and Saves say when the saves of a random game have no backup yet, with a button to make one |
 | 2026‑12‑24 | **Game running**: on Linux, a screen recorder or another program that only mentions the game no longer locks the app. |
 | 2026‑12‑24 | **Credits**, rebuilt: tiles that fit any window width, a link to the original project, and thanks for the tools and fonts used |

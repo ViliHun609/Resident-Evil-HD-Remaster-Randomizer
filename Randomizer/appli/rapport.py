@@ -11,6 +11,7 @@ import socket
 from pathlib import Path
 
 from . import suivi_archipelago, systeme
+from .version import VERSION_ORIGINE
 
 MAX = 45000                 # un message GitHub s'arrête à 65536 caractères ; il faut garder de la place pour le joueur
 TITRE_JOURNAL = "---- date"
@@ -90,7 +91,7 @@ def preparer(etat, prefs, langue, erreurs=()):
     bureau = os.environ.get("XDG_CURRENT_DESKTOP") or "?"
     l = ["Resident Evil HD Remaster Randomizer - Linux Edition: problem report", "",
          f"App: v{systeme.VERSION} ({'program' if systeme.FIGE else 'started with Python ' + platform.python_version()}), "
-         f"language {langue}",
+         f"language {langue}, based on the original v{VERSION_ORIGINE}",
          f"System: {distribution()}, {platform.release()}, {platform.machine()}"]
     if systeme.SOUS_LINUX:
         l += [f"Desktop: {bureau}, {os.environ.get('XDG_SESSION_TYPE') or '?'}",

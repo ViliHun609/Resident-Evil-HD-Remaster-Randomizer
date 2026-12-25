@@ -8,6 +8,8 @@ The app runs natively on Linux (no Proton needed). The game itself runs with Pro
 usual. (Français : voir LISEZ-MOI.txt)
 
 INSTALLING (only once)
+Easiest: use install.sh from the project's page. It also adds the app to your app menu.
+By hand:
 1. On Steam Deck, switch to Desktop mode (Steam button → Power → Switch to Desktop).
 2. Extract this archive wherever you like, for example in your home folder.
 3. If needed, make the file executable: right-click Resident Evil HD Remaster Randomizer →

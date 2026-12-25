@@ -116,21 +116,21 @@ def chemin_config(dossier_jeu=None):
     return None
 
 
-def lire(chemin):
-    """Valeurs de la section [DISPLAY] (clés telles qu'écrites par le jeu)."""
+def lire(chemin, section_voulue=SECTION):
+    """Valeurs de la section [DISPLAY], ou d'une autre (clés telles qu'écrites par le jeu)."""
     valeurs, section = {}, None
     for ligne in Path(chemin).read_text(encoding="utf-8", errors="replace").splitlines():
         m = re.match(r"\s*\[(.+?)\]\s*$", ligne)
         if m:
             section = m.group(1)
-        elif section == SECTION and "=" in ligne:
+        elif section == section_voulue and "=" in ligne:
             cle, valeur = ligne.split("=", 1)
             valeurs[cle.strip()] = valeur.strip()
     return valeurs
 
 
-def ecrire(chemin, nouvelles):
-    """Remplace seulement les clés données dans [DISPLAY] ; le reste du fichier est gardé tel quel."""
+def ecrire(chemin, nouvelles, section_voulue=SECTION):
+    """Remplace seulement les clés données dans [DISPLAY] (ou une autre section) ; le reste est gardé tel quel."""
     chemin = Path(chemin)
     brut = chemin.read_bytes()
     fin_ligne = "\r\n" if b"\r\n" in brut else "\n"
@@ -142,20 +142,20 @@ def ecrire(chemin, nouvelles):
     for ligne in lignes:
         m = re.match(r"\s*\[(.+?)\]\s*$", ligne)
         if m:
-            if section == SECTION:
+            if section == section_voulue:
                 fin_section = len(sortie)
             section = m.group(1)
-        elif section == SECTION and "=" in ligne:
+        elif section == section_voulue and "=" in ligne:
             cle = ligne.split("=", 1)[0].strip()
             if cle in restantes:
                 ligne = f"{cle}={restantes.pop(cle)}"
         sortie.append(ligne)
-    if section == SECTION:
+    if section == section_voulue:
         fin_section = len(sortie)
     if restantes:                                # clés absentes : ajoutées à la fin de la section (ou section créée)
         ajout = [f"{c}={v}" for c, v in restantes.items()]
         if fin_section is None:
-            sortie += [f"[{SECTION}]"] + ajout
+            sortie += [f"[{section_voulue}]"] + ajout
         else:
             sortie[fin_section:fin_section] = ajout
     temporaire = chemin.with_name(chemin.name + ".tmp")
@@ -220,6 +220,91 @@ def resolution_bureau():
         return f"{u.GetSystemMetrics(0)}x{u.GetSystemMetrics(1)}"
     except (OSError, AttributeError):
         return None
+
+
+# Écrans sous Linux (ViliHun609, 25/12/2026) : le jeu ne connaît que les résolutions de l'écran PRINCIPAL. Avec deux écrans
+# et le petit comme principal, il ne trouve pas la sienne, écrit « Resolution=Unknown » dès son démarrage et prend 1280x720
+# au lancement suivant (vérifié avec Wine : liste des modes de Direct3D 9). Hyprland, par exemple, n'a pas d'écran
+# principal : c'est xrandr qui le dit à XWayland, et ce choix se perd.
+INCONNUE = "Unknown"
+
+
+def _xrandr(*arguments):
+    env = dict(os.environ)
+    if getattr(sys, "frozen", False):                         # programme compilé : pas nos bibliothèques pour xrandr
+        env.pop("LD_LIBRARY_PATH", None)
+        if env.get("LD_LIBRARY_PATH_ORIG"):
+            env["LD_LIBRARY_PATH"] = env["LD_LIBRARY_PATH_ORIG"]
+    try:
+        r = subprocess.run(["xrandr", *arguments], capture_output=True, text=True, timeout=4, env=env)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout if r.returncode == 0 else None
+
+
+def lire_ecrans(texte):
+    """Sortie de xrandr -> [{"nom", "principal", "taille", "modes"}]. « principal » comme Wine le choisit : celui de
+    xrandr, sinon celui qui est à la position 0,0."""
+    ecrans, declare = [], False
+    for ligne in (texte or "").splitlines():
+        m = re.match(r"(\S+) connected (primary )?(\d+x\d+)\+(-?\d+)\+(-?\d+)", ligne)
+        if m:
+            ecrans.append({"nom": m[1], "principal": bool(m[2]), "taille": m[3], "origine": m[4] == m[5] == "0",
+                           "modes": [m[3]]})
+            declare = declare or bool(m[2])
+        elif re.match(r"\S", ligne):
+            continue
+        elif ecrans and (m := re.match(r"\s+(\d+x\d+)\s", ligne)) and m[1] not in ecrans[-1]["modes"]:
+            ecrans[-1]["modes"].append(m[1])
+    if ecrans and not declare:
+        next((e for e in ecrans if e["origine"]), ecrans[0])["principal"] = True
+    return ecrans
+
+
+def ecrans():
+    """Écrans vus par le jeu sous Linux ; [] ailleurs ou si xrandr manque."""
+    return lire_ecrans(_xrandr("--query")) if sys.platform.startswith("linux") else []
+
+
+def rendre_principal(nom):
+    """Fait de cet écran le principal, pour cette session (sans effet sur la disposition des écrans)."""
+    return _xrandr("--output", nom, "--primary") is not None
+
+
+def surface(taille):
+    l, h = taille.split("x")
+    return int(l) * int(h)
+
+
+def probleme_ecran(resolution, liste):
+    """(écran principal, écran à prendre) si le jeu ne peut pas utiliser cette résolution à cause de l'écran principal."""
+    principal = next((e for e in liste if e["principal"]), None)
+    if not principal or resolution in principal["modes"]:
+        return None
+    autres = [e for e in liste if surface(e["taille"]) > surface(principal["taille"]) and
+              (resolution in e["modes"] or "x" not in resolution)]
+    return (principal, max(autres, key=lambda e: surface(e["taille"]))) if autres else None
+
+
+def affichage_du_jeu():
+    """(modes, résolution du bureau, écrans) pour la page Qualité de vie de l'appli PC."""
+    liste = ecrans()
+    principal = next((e for e in liste if e["principal"]), None)
+    if not principal:
+        return modes_ecran(), resolution_bureau(), liste
+    modes = [m for m in principal["modes"] if int(m.split("x")[0]) >= 1024 and int(m.split("x")[1]) >= 720]
+    modes = sorted(modes or principal["modes"], key=lambda m: [-int(x) for x in m.split("x")])
+    return {m: ["60.00Hz"] for m in modes}, principal["taille"], liste
+
+
+def souci_au_lancement(dossier_jeu):
+    """Vrai si le jeu va s'ouvrir dans une mauvaise taille : résolution perdue, ou absente de l'écran principal."""
+    chemin = chemin_config(dossier_jeu)
+    try:
+        res = lire(chemin).get("Resolution") if chemin else None
+    except OSError:
+        res = None
+    return bool(res) and (res == INCONNUE or probleme_ecran(res, ecrans()) is not None)
 
 
 def _bhd_dans_la_liste():

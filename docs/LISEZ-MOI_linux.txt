@@ -8,6 +8,8 @@ L'application tourne nativement sous Linux (sans Proton). Le jeu, lui, tourne av
 comme d'habitude. (English: see README.txt)
 
 INSTALLER (une seule fois)
+Le plus simple : install.sh, sur la page du projet. Il ajoute aussi l'appli au menu.
+À la main :
 1. Sur Steam Deck, passe en mode Bureau (bouton Steam → Alimentation → Passer au Bureau).
 2. Extrais cette archive où tu veux, par exemple dans ton dossier personnel.
 3. Si besoin, rends le fichier exécutable : clic droit sur Resident Evil HD Remaster Randomizer →

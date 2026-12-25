@@ -80,8 +80,8 @@ fetch_release() {
     tar -xzf "$TMP/app.tar.gz" -C "$TMP/release"
     PROGRAM="$(find "$TMP/release" -type f -name "$APP" -print -quit)"
     [ -n "$PROGRAM" ] || die "the program is not in the downloaded archive."
-    ICON="$TMP/icon.png"
-    curl -fsSL -o "$ICON" "https://raw.githubusercontent.com/$REPO/main/Randomizer/icone.png" || ICON=""
+    ICON="$(dirname "$PROGRAM")/icon.png"
+    [ -f "$ICON" ] || ICON=""
 }
 
 missing_tools() {
@@ -108,7 +108,8 @@ install_tools() {
     else die "install them with your package manager, then run this again."
     fi
     printf 'This command installs them:\n    %s\n' "${cmd[*]}"
-    read -r -p "Run it now? [y/N] " answer || true
+    # /dev/tty: also works when the script itself comes through a pipe (curl ... | bash)
+    { read -r -p "Run it now? [y/N] " answer < /dev/tty; } 2>/dev/null || true
     [[ "$answer" =~ ^[Yy] ]] || die "nothing was installed. Run the command yourself, then run this again."
     "${cmd[@]}"
     missing="$(missing_tools)"
@@ -119,8 +120,9 @@ build_source() {
     local here src="$TMP/source"
     install_tools
     mkdir "$src"
-    here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-    if [ -f "$here/Randomizer/construire_linux.sh" ] && [ -f "$here/DLL/compiler.sh" ]; then
+    here=""
+    if [ -f "${BASH_SOURCE[0]:-}" ]; then here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; fi
+    if [ -n "$here" ] && [ -f "$here/Randomizer/construire_linux.sh" ] && [ -f "$here/DLL/compiler.sh" ]; then
         say "Using the source code in $here"
         cp -r "$here/DLL" "$here/Randomizer" "$here/donnees_randomizer_RE1.xlsx" "$src/"
     else
@@ -146,7 +148,7 @@ install_files() {
     cp "$PROGRAM" "$DEST/.new"
     chmod 755 "$DEST/.new"
     mv -f "$DEST/.new" "$DEST/$APP"
-    if [ -n "$ICON" ]; then cp "$ICON" "$DEST/icon.png"; else warn "the icon could not be downloaded."; fi
+    if [ -n "$ICON" ]; then cp "$ICON" "$DEST/icon.png"; else warn "the icon is missing from the archive."; fi
     cat > "$DESKTOP" <<EOF
 [Desktop Entry]
 Type=Application
@@ -163,7 +165,7 @@ EOF
 
 uninstall() {
     [ -e "$DEST/$APP" ] || [ -e "$DESKTOP" ] || die "the app is not installed in $DEST."
-    rm -f -- "$DEST/$APP" "$DEST/$APP.nouveau" "$DEST/.new" "$DEST/icon.png" "$DESKTOP"
+    rm -f -- "$DEST/$APP" "$DEST/$APP.nouveau" "$DEST/$APP.ancien" "$DEST/.new" "$DEST/icon.png" "$DESKTOP"
     rmdir -- "$DEST" 2>/dev/null || say "Your seeds and other files are kept in $DEST"
     say "The app is removed. Your settings are kept."
     echo "The game folder was not touched. If the randomizer DLL is still installed there, delete"

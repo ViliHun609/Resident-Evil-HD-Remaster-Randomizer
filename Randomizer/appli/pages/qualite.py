@@ -17,6 +17,8 @@ class Qualite(Page):
 
     def construire(self):
         self.chemin, self.modes, self.bureau = None, {}, None
+        self.ecran, self.reproposer = None, False    # écran à rendre principal ; résolution à proposer de nouveau
+        self.depart = None                       # valeurs montrées au départ (résolution proposée comprise)
         self.enregistre = None                   # valeurs du fichier du jeu, pour savoir ce qui a changé
         self.images_avant = None                 # 90 ou 120 images/s choisi avant de passer en plein écran
         self.verrou, self._guet = False, None    # jeu en marche : rien ne se change
@@ -181,6 +183,13 @@ class Qualite(Page):
             texte, bouton = t("qdv_verrou"), ""
         elif not e.trouve:
             texte, bouton = t("qdv_pas_de_jeu"), t("qdv_aller_accueil")
+        elif self.ecran:
+            petit, grand = self.ecran
+            texte = t("qdv_ecran_principal", petit=petit["nom"], taille=petit["taille"], grand=grand["nom"],
+                      voulue=grand["taille"])
+            bouton = t("qdv_ecran_changer", grand=grand["nom"])
+        elif self.enregistre and "x" not in self.enregistre["resolution"]:
+            texte, bouton = t("qdv_resolution_perdue"), ""
         elif e.dll in ("absente", "etrangere"):
             texte, bouton = t("qdv_sans_dll"), t("installer_dll" if e.dll == "absente" else "qdv_aller_accueil")
         else:
@@ -196,6 +205,15 @@ class Qualite(Page):
 
     def corriger(self):
         """Bouton de l'avertissement : installe la DLL comme la page Accueil, ou y emmène."""
+        if self.ecran:
+            import qualite_vie
+            nom = self.ecran[1]["nom"]
+            if qualite_vie.rendre_principal(nom):
+                self.reproposer = True
+                self.app.toast(self.t("qdv_ecran_fait", grand=nom), "ok")
+            else:
+                self.app.toast(self.t("qdv_ecran_echec"), "danger")
+            return self.a_l_affichage()
         accueil = self.app.pages.get("accueil")
         if accueil and self.app.etat.trouve and self.app.etat.dll == "absente":
             accueil.installer_dll()
@@ -228,15 +246,17 @@ class Qualite(Page):
         """Relit config.ini à chaque visite (le jeu réécrit ses réglages en quittant)."""
         import qualite_vie
         dossier = self.app.dossier_jeu.get()
-        self.app.executer(lambda: (qualite_vie.chemin_config(dossier or None), qualite_vie.modes_ecran(),
-                                   qualite_vie.resolution_bureau(), systeme.jeu_lance()), self.charger)
+        self.app.executer(lambda: (qualite_vie.chemin_config(dossier or None), *qualite_vie.affichage_du_jeu(),
+                                   systeme.jeu_lance()), self.charger)
 
     def charger(self, r):
         if isinstance(r, Exception):
             return
         import qualite_vie
-        garder = r[0] == self.chemin and self.modifie()      # choix pas encore enregistrés : jamais perdus
-        self.chemin, modes, self.bureau, tourne = r
+        # choix pas encore enregistrés : jamais perdus (une résolution seulement proposée par la page n'en est pas un)
+        garder = r[0] == self.chemin and self.modifie() and self._valeurs() != self.depart
+        self.chemin, modes, self.bureau, ecrans, tourne = r
+        self.ecran = None
         dossier = self.app.dossier_jeu.get()
         self._chargement = True
         for option, var in self.options.items():
@@ -253,7 +273,10 @@ class Qualite(Page):
         except OSError:
             v = {}
         res, freq = v.get("Resolution", "1920x1080"), v.get("RefreshRate", "60.00Hz")
-        if res not in modes:
+        self.ecran = qualite_vie.probleme_ecran(res, ecrans)
+        if res == qualite_vie.INCONNUE or self.ecran:         # le jeu ne la trouvera pas : une bonne est proposée
+            pass
+        elif res not in modes:
             modes = {res: [freq], **modes}
         elif freq not in modes[res]:                         # fréquence choisie dans le jeu : on ne la change pas
             modes[res] = [freq] + modes[res]
@@ -267,11 +290,20 @@ class Qualite(Page):
             images = "60FPS"                                 # ce que le jeu fait vraiment en plein écran
         self.enregistre = {"resolution": res, "frequence": freq, "mode": mode, "images": images,
                            "vsync": v.get("VSYNC", "ON").upper() != "OFF"}
+        self._peindre_avis()
         if garder:
+            if self.reproposer or self.resolution.get() not in modes:
+                self.resolution.set(self._proposee())
             self.frequences()
             self._peindre_affichage()
         else:
             self.annuler_modifs()
+        self.reproposer = False
+
+    def _proposee(self):
+        """Résolution à montrer quand celle du fichier ne peut pas servir."""
+        return self.bureau if self.bureau in self.modes else "1920x1080" if "1920x1080" in self.modes else next(
+            iter(self.modes))
 
     def _valeurs(self):
         return {n: getattr(self, n).get() for n in ("resolution", "frequence", "mode", "images", "vsync")}
@@ -286,6 +318,9 @@ class Qualite(Page):
         self._chargement = True
         for n, valeur in self.enregistre.items():
             getattr(self, n).set(valeur)
+        if self.resolution.get() not in self.modes:
+            self.resolution.set(self._proposee())
+        self.depart = self._valeurs()
         self.images_avant = None
         self.choix_freq.configure(values=self.modes.get(self.resolution.get(), ["60.00Hz"]))
         self._chargement = False
@@ -311,6 +346,8 @@ class Qualite(Page):
         onglets = {"mode": self.onglets_mode, "images": self.onglets_images}.get(nom)
         if onglets:
             return onglets.boutons[valeur]["text"]
+        if nom == "resolution" and "x" not in valeur:
+            return self.t("qdv_inconnue")
         return valeur if nom != "vsync" else self.t("qdv_etait_oui" if valeur else "qdv_etait_non")
 
     def _peindre_etat(self, message=None, ton="discret"):
@@ -371,6 +408,11 @@ class Qualite(Page):
                                              "FullScreen": "ON" if mode == "ON" else "OFF",
                                              "VSYNC": "ON" if self.vsync.get() else "OFF",
                                              "FrameRate": images})
+            if mode == "SANS" or "x" not in self.enregistre["resolution"]:
+                # position gardée d'un autre écran principal : la fenêtre s'ouvrait hors de l'écran (25/12/2026)
+                place = qualite_vie.lire(self.chemin, "Window")
+                if any(place.get(c, "0") != "0" for c in ("MainX", "MainY")):
+                    qualite_vie.ecrire(self.chemin, {c: "0" for c in ("MainX", "MainY") if c in place}, "Window")
             if dossier:
                 systeme.ecrire_ini(dossier, "SansBordure", "1" if mode == "SANS" else None)
                 systeme.ecrire_ini(dossier, "LimiteImages", limite)
@@ -378,6 +420,7 @@ class Qualite(Page):
             self._peindre_etat(self.t("qdv_erreur", erreur=str(e)), "danger")
             return
         avant, self.enregistre = self.enregistre, self._valeurs()
+        self._peindre_avis()
         self._peindre_etat(self.t("qdv_enregistre"), "ok")
         for nom, ligne in self.affichage.items():
             if avant and self.enregistre[nom] != avant[nom]:

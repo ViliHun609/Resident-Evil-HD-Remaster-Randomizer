@@ -1,4 +1,4 @@
-# À charger (« . ./tcl_propre.sh ») avant PyInstaller. Il embarque tout le dossier de Tcl, extensions d'autres logiciels
+# À charger (« set -- python dossier », puis « . ./tcl_propre.sh ») avant PyInstaller. Il embarque tout le dossier de Tcl, extensions d'autres logiciels
 # comprises : sur Arch, celle de graphviz (libtcldot) ajoutait à elle seule 45 bibliothèques (vidéo, images…).
 # On lui donne donc une copie de ce dossier sans les sous-dossiers qui contiennent une bibliothèque (.so).
 # $1 : le Python qui construit ; $2 : le dossier de la copie (refait à chaque fois).

@@ -17,7 +17,8 @@ VENV="$HOME/.randomizer-deck-venv"
 # toujours vérifié, même si l'environnement existe déjà
 "$VENV/bin/pip" install --quiet openpyxl pyinstaller pygame-ce
 "$VENV/bin/python" -c "import openpyxl, pygame"
-. "$RES/tcl_propre.sh" "$VENV/bin/python" /tmp/rehdr_deck_tcl
+set -- "$VENV/bin/python" /tmp/rehdr_deck_tcl      # « . fichier arguments » : dash (Ubuntu) ignore les arguments
+. "$RES/tcl_propre.sh"
 
 "$VENV/bin/python" -m PyInstaller --noconfirm --clean --onefile --windowed \
     --name "Resident Evil HD Remaster Randomizer Deck" \

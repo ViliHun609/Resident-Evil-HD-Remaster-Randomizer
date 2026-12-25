@@ -19,9 +19,9 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
 
 ## Then: installer and first release
 
-- [ ] Choose a version number that cannot be confused with the original's (the updater only understands plain numbers)
-- [ ] A way to build releases on Linux (the current release script needs Windows)
-- [ ] Finish `install.sh` and test it on other distros (only tested on CachyOS)
+- [x] Version number: the date, such as 2026.12.25 (the updater only understands plain numbers)
+- [ ] Build releases on GitHub: `.github/workflows/release.yml` (written, first run still to do)
+- [ ] `install.sh`: the same workflow tries it on Ubuntu, Debian, Fedora, Arch and openSUSE
 - [ ] Publish the first release, then update the README's install section
 
 ## To test
@@ -30,7 +30,8 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
 - [x] Settings lock while the game runs and unlock after it closes (2026-12-25)
 - [x] Saves page in the real game: restoring a backup, and an empty set kept with Steam Cloud on again (2026-12-25)
 - [ ] The backup reminder after a real random game
-- [ ] A real game with this fork's DLL
+- [ ] Resolution kept after two launches in a row, with the right main screen
+- [x] A real random game with this app (2026-12-25)
 - [ ] A real Steam Deck
 - [ ] Windows
 - [ ] Japanese and Chinese texts, read by native speakers

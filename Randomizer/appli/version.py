@@ -1,5 +1,8 @@
 """Version et nom de l'appli : une seule source, lue par l'appli et par creer_version_exe.py (construction)."""
-VERSION = "0.9.14.2"
+# Linux Edition : la date de la version (un 4e nombre pour une 2e version le même jour), pour ne pas la confondre avec
+# celles du projet d'origine (ViliHun609, 25/12/2026). La mise à jour ne comprend que des nombres et des points.
+VERSION = "2026.12.25"
+VERSION_ORIGINE = "0.9.14.2"                     # version du projet d'origine sur laquelle celle-ci est basée
 NOM_APPLI = "Resident Evil HD Remaster Randomizer"
 # True : « — prototype » dans le titre de la fenêtre et badge PROTOTYPE dans la barre latérale (à passer à False
 # quand cette appli remplace l'actuelle)
