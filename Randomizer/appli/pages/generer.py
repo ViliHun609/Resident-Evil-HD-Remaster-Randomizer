@@ -10,7 +10,7 @@ from .. import systeme
 from .. import modele
 from ..i18n import NOUVEAUX
 from ..modele import DIFFICULTES, DIFFICULTES_DISPO, PRESETS, SECTIONS, TOUTES, VIEILLES_CLES
-from ..animations import Depliant, FlecheDetails, Onglets, animer
+from ..animations import Depliant, FlecheDetails, Onglets, TraitGlissant, animer
 from ..theme import C, DIFFICULTE_COULEURS, TONS, melange
 from ..widgets import (Barre, Bouton, Carte, Case, Defilable, Flux, Infobulle, Interrupteur, Pastille, Texte,
                         demander_texte, dialogue, ecrire, image_rond, journal)
@@ -141,7 +141,7 @@ class Generer(Page):
         persos.columnconfigure((0, 1), weight=1, uniform="perso")
         self.cartes_perso = {}
         for i, nom in enumerate(("Chris", "Jill")):
-            f = tk.Frame(persos, bg=C["carte"], cursor="hand2", highlightthickness=2, padx=14, pady=6)
+            f = tk.Frame(persos, bg=C["carte"], cursor="hand2", padx=16, pady=8)
             f.grid(row=0, column=i, sticky="ew", padx=(0, 6) if i == 0 else (6, 0))
             # portrait (tête de l'écran de sélection du jeu), posé quand il est prêt (fabriqué dans un fil)
             portrait = tk.Label(f, bg=C["carte"], borderwidth=0)
@@ -156,6 +156,8 @@ class Generer(Page):
             for w in (f, portrait, textes_, n, s):
                 w.bind("<ButtonRelease-1>", lambda _, x=nom: m.personnage.set(x))
             self.cartes_perso[nom] = (f, n, portrait, (textes_, s))
+        # le trait des onglets, qui glisse d'une carte à l'autre (ViliHun609, 25/12/2026)
+        self.trait_perso = TraitGlissant(persos, {k: c[0] for k, c in self.cartes_perso.items()}, self._peindre_perso)
         self.images_portraits = {}
         self._charger_portraits()
         # trois choix indépendants, l'un sous l'autre : personnage, type de partie, difficulté. Avant, les deux types de
@@ -169,13 +171,13 @@ class Generer(Page):
         self.note_partie.pack(fill="x", pady=(0, 8))
         cadre = tk.Frame(carte.corps, bg=C["panneau"])
         cadre.pack(fill="x")
-        self.radios, self.rangees_diff = {}, {}
+        self.radios, self.rangees_diff, self.traits_diff = {}, {}, {}
         for type_ in ("nouvelle", "ufp"):
             rangee = self.rangees_diff[type_] = tk.Frame(cadre, bg=C["panneau"])
             for i, (nom, reponse) in enumerate(DIFFICULTES[type_]):
                 valeur = f"{type_}:{nom}"
                 rangee.columnconfigure(i, weight=1, uniform="diff")
-                f = tk.Frame(rangee, bg=C["carte"], cursor="hand2", highlightthickness=2, padx=12, pady=8)
+                f = tk.Frame(rangee, bg=C["carte"], cursor="hand2", padx=14, pady=10)
                 f.grid(row=0, column=i, sticky="nsew", padx=(0 if i == 0 else 8, 0))
                 titre = tk.Label(f, text="  " + (reponse or t(f"diff_{nom}")), font=P(10, "bold"), compound="left",
                                  bg=C["carte"], anchor="w")
@@ -188,6 +190,8 @@ class Generer(Page):
                     if w:
                         w.bind("<ButtonRelease-1>", lambda _, v=valeur: valeur_dispo(v) and m.choix_partie.set(v))
                 self.radios[valeur] = (f, titre, sous)
+            self.traits_diff[type_] = TraitGlissant(
+                rangee, {v: r[0] for v, r in self.radios.items() if v.startswith(type_ + ":")}, self._peindre_difficulte)
 
         def valeur_dispo(v):
             return v in DIFFICULTES_DISPO[m.personnage.get()]
@@ -206,6 +210,34 @@ class Generer(Page):
         type_, m = self.type_partie.get(), self.m
         noms = [nom for nom, _ in DIFFICULTES[type_]]
         m.choix_partie.set(f"{type_}:{m.difficulte if m.difficulte in noms else noms[-1]}")
+
+    def _peindre_perso(self, nom, part):
+        """Carte d'un personnage, de 0 (éteinte) à 1 (choisie) ; le portrait passe en couleurs à mi-chemin."""
+        f, n, portrait, autres = self.cartes_perso[nom]
+        fond = melange(C["carte"], C["accent_fond"], part)
+        for w in (f, n, portrait) + autres:
+            w.configure(bg=fond)
+        n.configure(fg=melange(C["doux"], C["texte"], part))
+        image = self.images_portraits.get((nom, "choisi" if part >= .5 else "autre"))
+        if image:
+            portrait.configure(image=image)
+
+    def _couleur_difficulte(self, valeur):
+        couleur = DIFFICULTE_COULEURS.get(valeur.split(":", 1)[1], C["texte"])
+        if valeur not in DIFFICULTES_DISPO[self.m.personnage.get()]:
+            couleur = melange(couleur, C["panneau"], 0.6)    # pas encore dispo : sa couleur, grisée (Jojo, 13/12/2026)
+        return couleur
+
+    def _peindre_difficulte(self, valeur, part):
+        t, (f, titre, sous) = self.t, self.radios[valeur]
+        dispo, couleur = valeur in DIFFICULTES_DISPO[self.m.personnage.get()], self._couleur_difficulte(valeur)
+        fond = melange(C["carte"], couleur, 0.12 * round(part * 6) / 6)    # six pas : chaque fond a son rond, dessiné puis gardé
+        f.configure(bg=fond, cursor="hand2" if dispo else "arrow")
+        taille = round(15 * float(self.tk.call("tk", "scaling")) / 1.333)       # comme les cases à cocher
+        titre.configure(image=image_rond(taille, fond, couleur, part >= .5), bg=fond, fg=couleur)
+        if sous:
+            sous.configure(bg=fond, fg=melange(C["doux"], C["texte"], part),
+                           text=t(f"diff_{valeur.split(':', 1)[1]}") + ("" if dispo else f"  · {t('a_venir')}"))
 
     def _charger_portraits(self):
         """Fabrique les portraits dans un fil (décodage de l'archive du jeu), puis les pose sur les cartes."""
@@ -729,17 +761,7 @@ class Generer(Page):
             return
         P, t, m = self.P, self.t, self.m
         perso = m.personnage.get()
-        for nom, (f, n, portrait, autres) in self.cartes_perso.items():
-            choisi = nom == perso
-            fond = C["accent_fond"] if choisi else C["carte"]
-            f.configure(highlightbackground=C["accent"] if choisi else C["carte"],
-                        highlightcolor=C["accent"] if choisi else C["carte"], bg=fond)
-            for w in (n, portrait) + autres:
-                w.configure(bg=fond)
-            n.configure(fg=C["texte"] if choisi else C["doux"])
-            image = self.images_portraits.get((nom, "choisi" if choisi else "autre"))
-            if image:
-                portrait.configure(image=image)
+        self.trait_perso.aller(perso, C["accent"])
         type_ = "ufp" if m.ufp else "nouvelle"
         if self.type_partie.get() != type_:                  # préréglage personnel : le sélecteur suit
             self.type_partie.set(type_)
@@ -747,22 +769,11 @@ class Generer(Page):
         for nom, rangee in self.rangees_diff.items():
             if nom != type_:
                 rangee.pack_forget()
+                self.traits_diff[nom].oublier()
             elif not rangee.winfo_manager():
                 rangee.pack(fill="x")
-        for valeur, (f, titre, sous) in self.radios.items():
-            dispo = valeur in DIFFICULTES_DISPO[perso]
-            choisi = valeur == m.choix_partie.get()
-            couleur = DIFFICULTE_COULEURS.get(valeur.split(":", 1)[1], C["texte"])
-            if not dispo:                    # pas encore dispo : sa couleur, grisée (Jojo, 13/12/2026)
-                couleur = melange(couleur, C["panneau"], 0.6)
-            fond = melange(C["carte"], couleur, 0.12) if choisi else C["carte"]
-            bord = couleur if choisi else C["carte"]
-            f.configure(bg=fond, highlightbackground=bord, highlightcolor=bord, cursor="hand2" if dispo else "arrow")
-            taille = round(15 * float(self.tk.call("tk", "scaling")) / 1.333)       # comme les cases à cocher
-            titre.configure(image=image_rond(taille, fond, couleur, choisi), bg=fond, fg=couleur)
-            if sous:
-                sous.configure(bg=fond, fg=C["texte"] if choisi else C["doux"],
-                               text=t(f"diff_{valeur.split(':', 1)[1]}") + ("" if dispo else f"  · {t('a_venir')}"))
+        choix = m.choix_partie.get()
+        self.traits_diff[type_].aller(choix, self._couleur_difficulte(choix))
         for nom, (ligne, titre, note, inter, sous) in self.lignes.items():
             o = TOUTES.get(nom)
             if o is None:                                        # clé du placard

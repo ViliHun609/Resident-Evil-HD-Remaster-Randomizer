@@ -100,6 +100,67 @@ class Onglets(tk.Frame):
             animer(self, 170, image)
 
 
+class TraitGlissant:
+    """Le trait des Onglets, pour de grandes cartes posées côte à côte dans un cadre : il glisse sous la carte choisie et
+    prend sa couleur (ViliHun609, 25/12/2026). peindre(valeur, part) redessine une carte, de 0 (éteinte) à 1 (choisie)."""
+
+    def __init__(self, cadre, cartes, peindre):
+        self.cadre, self.cartes, self.peindre = cadre, cartes, peindre
+        self.trait = tk.Frame(cadre, height=3)
+        self.choisie, self.tour = None, 0
+        self.parts = {v: 0.0 for v in cartes}            # éclairage actuel : un clic en cours de route repart de là
+        self.place_, self.couleur = None, None           # (x, largeur) et couleur du trait en ce moment
+        for carte in cartes.values():                    # sa place n'est connue qu'une fois posée par Tk
+            carte.bind("<Configure>", lambda _: self._recaler(), add="+")
+
+    def oublier(self):
+        """Cadre caché : à son retour, le trait est tout de suite à sa place."""
+        self.choisie = None
+
+    def aller(self, valeur, couleur):
+        if valeur == self.choisie:                       # même choix : autre chose a changé (portrait, langue...)
+            for v, part in self.parts.items():
+                self.peindre(v, part)
+            return
+        direct = self.choisie is None or not self.cadre.winfo_viewable()
+        self.choisie, self.tour = valeur, self.tour + 1
+        if direct:
+            self._finir(couleur)
+            return
+        tour, parts, place, avant = self.tour, dict(self.parts), self.place_ or self._but(), self.couleur or couleur
+        but = self._but()
+
+        def image(t):
+            if self.tour != tour:                        # une autre carte a été choisie entre-temps
+                return
+            self._poser(tuple(a + (b - a) * t for a, b in zip(place, but)), melange(avant, couleur, t))
+            for v, part in parts.items():
+                self.parts[v] = part + ((v == valeur) - part) * t
+                self.peindre(v, self.parts[v])
+        animer(self.cadre, 240, image)
+
+    def _but(self):
+        carte = self.cartes[self.choisie]
+        return carte.winfo_x(), carte.winfo_width()
+
+    def _poser(self, place, couleur):
+        self.place_, self.couleur = place, couleur
+        self.trait.configure(bg=couleur)
+        self.trait.place(x=round(place[0]), width=round(place[1]), rely=1, anchor="sw")
+        self.trait.lift()
+
+    def _finir(self, couleur):
+        self._poser(self._but(), couleur)
+        for v in self.parts:
+            self.parts[v] = float(v == self.choisie)
+            self.peindre(v, self.parts[v])
+
+    def _recaler(self):
+        """Fenêtre redimensionnée, ou cadre affiché pour la première fois."""
+        if self.cadre.winfo_exists() and self.choisie is not None and self.parts[self.choisie] == 1:
+            self._poser(self._but(), self.couleur)
+
+
 def allumer(etiquette, repos, survol, duree=140):
     """Lien ou titre dont la couleur du texte change en douceur au passage de la souris."""
     etat = {"part": 0.0, "tour": 0}

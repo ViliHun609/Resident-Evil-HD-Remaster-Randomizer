@@ -15,6 +15,7 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
 - [x] Saves page: backups and save sets (sets and empty sets tested in the real game on 2026-12-25)
 - [x] Credits: tiles that follow the window's width
 - [x] Use the My seed animations (tabs, folding, fades) on the other pages where they help
+- [x] Generate a seed: the sliding line for character and difficulty too
 - [x] Retake the README pictures of the pages that changed
 
 ## Then: installer and first release
@@ -26,6 +27,15 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
 - [x] `install.sh` on openSUSE Tumbleweed: passes since 2026-12-25, without `awk`. Its package tool failed once for another
   reason (code 104), so this test does not block a release
 - [x] First release published: 2026.12.25. `install.sh` downloads it, and the README's install section is up to date
+
+## Next: the original's 0.9.14.3 (2026-12-25, a test version)
+
+Not started. Bring it in before big features of our own.
+
+- [ ] Random doors: Easy, Normal and Hard levels, medical room keypad already open, Rebecca without a countdown
+- [ ] Remove healing, ammo, ink ribbons or defense items; self-defense guns everywhere (Chaos)
+- [ ] My seed: separate Items, Enemies and Doors views, with a path search between two rooms, in our page design
+- [ ] Archipelago world 0.7.7: names the starting weapon when you connect
 
 ## To test
 
