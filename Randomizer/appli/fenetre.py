@@ -12,7 +12,7 @@ import webbrowser
 from tkinter import font as tkfont, ttk
 
 from . import i18n, systeme, theme
-from .animations import TraitGlissant, animer, plus_tard
+from .animations import Depliant, TraitGlissant, animer, plus_tard
 from .theme import C, melange
 from .widgets import (Bouton, Defilable, EtiquetteIcone, Infobulle, Pastille, case_icone, image_icone, logo_steam,
                       logo_steam_officiel, pixels_icone)
@@ -441,7 +441,10 @@ class Application(tk.Tk):
         self.maj_case_reduit, self.maj_icone_reduit = case("rafraichir", C["doux"])
         self.bulle_maj_reduit = Infobulle(self.maj_icone_reduit, P, "", cote="droite")
         # version disponible sous l'icône : affichée seulement s'il y en a une (vide, elle laissait un grand trou)
-        self.maj_point = tk.Label(reduit, text="", font=P(8, "bold"), fg=C["accent"], bg=C["rail"])
+        self.maj_pli_reduit = Depliant(reduit)
+        self.maj_pli_reduit.pack(fill="x", after=self.maj_case_reduit)
+        self.maj_point = tk.Label(self.maj_pli_reduit.corps, text="", font=P(8, "bold"), fg=C["accent"], bg=C["rail"])
+        self.maj_point.pack(pady=(0, 6))
         _, lang = case("langue", C["doux"])
         Infobulle(lang, P, self.t("langue"), cote="droite")
         # mises à jour (refaites, Jojo 12/12/2026) : plus de boîte, alignées sur les entrées de la barre.
@@ -484,7 +487,12 @@ class Application(tk.Tk):
             Infobulle(mot, P, self.t("info_versions_test"))
             self.mots_canal[valeur] = mot
         self.trait_canal = TraitGlissant(canal, self.mots_canal, self._peindre_canal, 2)      # ViliHun609, 25/12/2026
-        self.bouton_maj = Bouton(maj, P, "", self._mettre_a_jour, genre="primaire", icone_="maj", centre=True)
+        # le bouton de mise à jour : la place s'ouvre en douceur, puis il apparaît en fondu (ViliHun609, 25/12/2026)
+        self.maj_pli = Depliant(maj)
+        self.maj_pli.pack(fill="x")
+        self.bouton_maj = Bouton(self.maj_pli.corps, P, "", self._mettre_a_jour, genre="primaire", icone_="maj", centre=True)
+        self.bouton_maj.pack(fill="x", pady=(14, 0))
+        self.maj_vue, self.maj_tour = None, 0            # ce qui est affiché ; rien au départ : pas d'animation
 
         auto = f"{self.t('langue_auto')} ({i18n.LANGUES[self._langue_systeme()]})"
         self.noms_langues = [auto] + list(i18n.LANGUES.values())
@@ -1001,18 +1009,13 @@ class Application(tk.Tk):
         maj = self._maj_courante()
         self._glisser_canal()
         if maj:
-            couleur = C["ambre"] if maj.get("test") else C["accent"]
-            for ic in (self.maj_icone, self.maj_icone_reduit):
-                ic.icone("maj")
-                ic.configure(fg=couleur)
+            couleur, texte, icone_ = C["ambre"] if maj.get("test") else C["accent"], f"v{maj['version']}", "maj"
+            fg = couleur
             self.bulle_maj_reduit.texte = self.t("maj_test_disponible" if maj.get("test") else "maj_disponible",
                                                  version=maj["version"])
-            self.maj_etat.configure(text=f"v{maj['version']}", fg=couleur)
             self.bouton_maj.texte(self.t("maj_installer"))       # la version est déjà écrite juste au-dessus
             self.bouton_maj.genre_("ambre" if maj.get("test") else "primaire")
-            self.bouton_maj.pack(fill="x", pady=(14, 0))
-            self.maj_point.configure(text=f"● v{maj['version']}", fg=couleur)
-            self.maj_point.pack(after=self.maj_case_reduit, pady=(0, 6))
+            self.maj_point.configure(text=texte, fg=couleur)    # sans point : la date remplit déjà la barre réduite
         else:
             if getattr(self, "maj_hors_ligne", False) and not self.resultat_maj:
                 attente = self._attente_github()
@@ -1022,14 +1025,49 @@ class Application(tk.Tk):
                 icone_, texte, couleur = "ok", self.t("maj_a_jour"), C["ok"]
             else:
                 icone_, texte, couleur = "rafraichir", "…", C["discret"]
-            for ic in (self.maj_icone, self.maj_icone_reduit):
-                ic.icone(icone_)
-                ic.configure(fg=couleur)
+            fg = C["texte"] if self.resultat_maj else C["doux"]
             self.bulle_maj_reduit.texte = texte if texte != "…" else self.t("maj_verifier")
-            self.maj_etat.configure(text=texte, fg=C["texte"] if self.resultat_maj else C["doux"])
-            self.bouton_maj.pack_forget()
-            self.maj_point.configure(text="")
-            self.maj_point.pack_forget()
+        self._changer_maj(bool(maj), icone_, texte, couleur, fg)
+
+    def _changer_maj(self, bouton, icone_, texte, couleur, fg):
+        """Nouvel état : icône et texte en fondu, et la place du bouton s'ouvre ou se referme. Même état : rien ne bouge."""
+        vue, avant = (bouton, icone_, texte, couleur, fg), self.maj_vue
+        if vue == avant:
+            return
+        self.maj_vue, self.maj_tour = vue, self.maj_tour + 1
+        tour, direct, icones = self.maj_tour, avant is None, (self.maj_icone, self.maj_icone_reduit)
+        self.maj_etat.configure(text=texte)
+        for ic in icones:
+            ic.icone(icone_)
+
+        def fondu(t):
+            if self.maj_tour == tour:
+                part = round(t * 8) / 8                          # 8 teintes : les icônes teintées sont gardées
+                self.maj_etat.configure(fg=melange(C["rail"], fg, part))
+                for ic in icones:
+                    ic.configure(fg=melange(ic["bg"], couleur, part))
+        if direct:
+            fondu(1)
+        else:
+            animer(self.maj_etat, 220, fondu)
+        if avant and avant[0] == bouton:
+            return
+        self.maj_pli_reduit.ouvrir(bouton, direct)
+        if direct:
+            self.bouton_maj.apparaitre(float(bouton))
+            self.maj_pli.ouvrir(bouton, True)
+            return
+        depart = self.bouton_maj.visible
+
+        def paraitre(t):
+            if self.maj_tour == tour or self.maj_vue[0] == bouton:       # sinon : l'état a encore changé
+                self.bouton_maj.apparaitre(depart + (bouton - depart) * t)
+        if not bouton:                                           # il s'efface, puis la place se referme
+            animer(self.maj_pli, 110, paraitre, lambda: not self.maj_vue[0] and self.maj_pli.ouvrir(False))
+        elif self.maj_pli.ouvert:                                # revenu avant la fin de la fermeture
+            animer(self.maj_pli, 180, paraitre)
+        else:
+            self.maj_pli.ouvrir(True, fin=lambda: animer(self.maj_pli, 180, paraitre))
 
     def _mettre_a_jour(self):
         """Comme l'appli actuelle (mise_a_jour.py) : l'exe compilé se télécharge, se remplace et se relance ;

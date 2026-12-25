@@ -37,8 +37,20 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
 - [x] Fixed: My seed was empty when the installed seed came from another copy of the app
 - [x] Tried in the real game: ordinary seed, removed items, random doors (2026-12-25)
 - [x] Test versions: `VERSION_DE_TEST` in `version.py` ticks “pre-release” on the draft by itself
-- [ ] Publish 2026.12.25.2 as a test version, and update to it with the app's button (first real try of the updater)
+- [x] Published 2026.12.25.2 as a test version; the installed app announces it (2026-12-25)
+- [x] Updated to it with the app's button: first real try of the updater (2026-12-25)
 - [ ] Once proven: the same as a stable release (`VERSION_DE_TEST = False`)
+
+## Later: small improvements
+
+- [x] The update notice in the sidebar opens softly, then fades in, and closes the same way (also in the folded sidebar)
+
+## Later: “My runs” page
+
+- [ ] A history of the player's playthroughs: seed, character, difficulty, options, date and play time
+- [ ] Add a note to a run (such as “soft locked at 508”), and mark it as finished
+- [ ] Install an old seed again from its run
+- [ ] Before starting: hear the user's own page idea, which may fit into this one or an existing page
 
 ## To test
 
@@ -50,10 +62,14 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
 - [x] A real random game with this app (2026-12-25)
 - [x] 0.9.14.3: an ordinary seed still works with the new DLL (2026-12-25)
 - [x] 0.9.14.3: removed items (2026-12-25)
-- [ ] 0.9.14.3: self-defense guns everywhere
+- [x] 0.9.14.3: self-defense guns everywhere: item found as a gun in a real game (2026-12-25)
 - [x] 0.9.14.3: random doors work (2026-12-25)
-- [ ] 0.9.14.3: a full run with random doors. They stay in ALPHA until then
-- [ ] 0.9.14.3: the keypad door (408), “Find a path”, the hidden Closet Key, Rebecca (Chris)
+- [ ] 0.9.14.3: a full run with random doors. They stay in ALPHA, and their logic is left to the original project. Stuck early on
+  2026-12-25: seed 603491, Jill, Very Easy, doors on Easy, random starting room (20A). The logic counts 66 open rooms, but only
+  about 4 were reached. Cause: in the Pass Code Corridor (508), the door to X-Ray Room A (50A) is locked in the game, but
+  the logic (`logique_cles.py`) counts it as always open. To report to the original project
+- [x] 0.9.14.3: “Find a path” matched the doors in the rooms reached (2026-12-25)
+- [ ] 0.9.14.3: the keypad door (408), the hidden Closet Key, Rebecca (Chris)
 - [ ] A real Steam Deck
 - [ ] Windows
 - [ ] Japanese and Chinese texts, read by native speakers

@@ -477,7 +477,7 @@ class Bouton(tk.Frame):
 
     def __init__(self, parent, P, texte, commande, genre="secondaire", icone_=None, grand=False, centre=False):
         self.P, self.commande, self.genre, self._actif = P, commande, genre, True
-        self.fond_parent = parent["bg"]
+        self.fond_parent, self.visible = parent["bg"], 1.0      # visible : 0 fondu dans le fond, 1 normal (apparaitre)
         super().__init__(parent, cursor="hand2", takefocus=1, padx=20 if grand else 13, pady=9 if grand else 5)
         self.parties = []
         self.parties_fond = []
@@ -541,11 +541,21 @@ class Bouton(tk.Frame):
             b, fg = C["carte"] if fond else self.fond_parent, C["grise"]
         else:
             b = melange(fond or self.fond_parent, survol_c, self.part)
+        if self.visible < 1:
+            b = melange(self.fond_parent, b, self.visible)
+            fg = melange(b, fg, self.visible)
         self.configure(bg=b)
         for w in getattr(self, "parties_fond", []):
             w.configure(bg=b)
         for w in self.parties:
             w.configure(bg=b, fg=fg, cursor="hand2" if self._actif else "arrow")
+
+    def apparaitre(self, visible):
+        """Fondu du bouton entier dans le fond (0 à 1) ; 8 teintes, comme le survol."""
+        visible = round(visible * 8) / 8
+        if visible != self.visible:
+            self.visible = visible
+            self._peindre()
 
     def _clic(self, _=None):
         if self._actif and self.commande:
