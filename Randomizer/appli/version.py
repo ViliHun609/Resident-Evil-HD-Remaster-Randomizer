@@ -2,6 +2,9 @@
 # Linux Edition : la date de la version (un 4e nombre pour une 2e version le même jour), pour ne pas la confondre avec
 # celles du projet d'origine (ViliHun609, 25/12/2026). La mise à jour ne comprend que des nombres et des points.
 VERSION = "2026.12.25.2"
+# True : version de test. GitHub coche alors « pre-release » sur le brouillon (release.yml) : elle n'est proposée qu'aux
+# joueurs qui ont choisi « Test », et install.sh garde la version stable
+VERSION_DE_TEST = True
 VERSION_ORIGINE = "0.9.14.3"                     # version du projet d'origine sur laquelle celle-ci est basée
 NOM_APPLI = "Resident Evil HD Remaster Randomizer"
 # True : « — prototype » dans le titre de la fenêtre et badge PROTOTYPE dans la barre latérale (à passer à False

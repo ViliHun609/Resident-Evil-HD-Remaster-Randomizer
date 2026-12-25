@@ -68,7 +68,7 @@ jobs:
               for i in 1 2 3; do
               zypper -n refresh && zypper -n install tar gzip findutils curl xorg-x11-server-Xvfb xwininfo && exit 0;
               sleep 20; done; exit 1
-            may_fail: true             # not solved yet (see TODO.md): shown, but does not stop a release
+            may_fail: true             # its package tool failed once (see TODO.md): shown, but does not stop a release
     name: try (${{ matrix.image }})
     continue-on-error: ${{ matrix.may_fail || false }}
     container: ${{ matrix.image }}
@@ -103,5 +103,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" publication/*-linux.tar.gz --draft --verify-tag \
+          # a test version (VERSION_DE_TEST in version.py) arrives with "Set as a pre-release" already ticked
+          pre=""
+          if grep -q '^VERSION_DE_TEST = True' Randomizer/appli/version.py; then pre="--prerelease"; fi
+          gh release create "$GITHUB_REF_NAME" publication/*-linux.tar.gz --draft $pre --verify-tag \
             --title "Linux Edition ${GITHUB_REF_NAME#v}" --notes-file docs/release_notes.md

@@ -36,7 +36,9 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
 - [x] Same seed number and options give the same ordinary seed as before (24 compared)
 - [x] Fixed: My seed was empty when the installed seed came from another copy of the app
 - [x] Tried in the real game: ordinary seed, removed items, random doors (2026-12-25)
-- [ ] Release it as a test version (pre-release), with new release notes
+- [x] Test versions: `VERSION_DE_TEST` in `version.py` ticks “pre-release” on the draft by itself
+- [ ] Publish 2026.12.25.2 as a test version, and update to it with the app's button (first real try of the updater)
+- [ ] Once proven: the same as a stable release (`VERSION_DE_TEST = False`)
 
 ## To test
 
