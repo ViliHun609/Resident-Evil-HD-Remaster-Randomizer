@@ -324,6 +324,45 @@ def etat_jeu(dossier):
                    lancement=option_en_place((d / "dinput8.dll").exists()))
 
 
+def lire_seed_installee(dossier, seed):
+    """Contenu .json de la seed installée dans le jeu (seed : generateur_seed.seed_installee), ou None. Chaque copie de
+    l'appli a son dossier seeds : une seed faite avec l'appli installée était introuvable depuis les sources (ViliHun609,
+    25/12/2026). On cherche donc aussi dans celui de l'appli installée (install.sh), et une copie de la seed installée est
+    gardée avec les préférences, communes à toutes. Le .lua doit être celui du jeu : le même numéro peut resservir avec
+    d'autres options."""
+    import json
+
+    import generateur_seed as gen
+    if not dossier or not seed:
+        return None
+    try:
+        du_jeu = (Path(dossier) / gen.NOM_SEED_JEU).read_bytes()
+    except OSError:
+        return None
+    gardee = dossier_preferences() / "seed_installee" / "seed.json"
+    donnees = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+    base = f"seed_{seed[0]}{'_armes' if seed[1] else ''}"
+    fichiers = [gardee] + [d / f"{base}{suffixe}.json" for d in (
+        DOSSIER_SEEDS, RANDOMIZER / "seeds", donnees / "re-hd-randomizer-linux" / "seeds") for suffixe in ("", "_bonus")]
+    for f in fichiers:
+        try:
+            if f.with_suffix(".lua").read_bytes() != du_jeu:
+                continue
+            texte = f.read_text(encoding="utf-8")
+            contenu = json.loads(texte)
+        except (OSError, ValueError):
+            continue
+        if f != gardee:
+            try:
+                gardee.parent.mkdir(parents=True, exist_ok=True)
+                gardee.write_text(texte, encoding="utf-8")
+                gardee.with_suffix(".lua").write_bytes(du_jeu)     # en dernier : c'est lui qui rend la copie valable
+            except OSError:
+                pass                                               # retrouvée dans son dossier la prochaine fois
+        return contenu
+    return None
+
+
 def trouver_jeu():
     import generateur_seed as gen
     jeu = gen.trouver_dossier_jeu()

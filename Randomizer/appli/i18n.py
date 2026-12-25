@@ -1494,6 +1494,10 @@ NOUVEAUX = {
         "Left: the door to take, named after the room it led to in the original game. Middle: where it leads now. Right: what you need.",
         "左：通る扉（元のゲームでの行き先の名前）。中央：今の行き先。右：必要なもの。",
         "左：要走的门（以原版中通往的房间命名）。中：现在通往哪里。右：需要什么。"),
+    "seed_sans_details": trois(
+        "Seed {graine} is installed in the game, but its details are not on this computer. It still works in the game. To see it here, create it again with the same number and options.",
+        "シード {graine} はゲームに入っていますが、詳細がこのパソコンにありません。ゲームでは問題なく動きます。ここで見るには、同じ番号と設定でもう一度作成してください。",
+        "种子 {graine} 已安装到游戏中，但这台电脑上没有它的详细信息。游戏中仍可正常使用。要在这里查看，请用相同的编号和选项重新生成。"),
     "credits_original": trois(
         'Original project',
         '元のプロジェクト',

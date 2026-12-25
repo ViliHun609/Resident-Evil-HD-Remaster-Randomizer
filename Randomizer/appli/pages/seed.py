@@ -99,7 +99,8 @@ class Seed(Page):
         """Carte centrée à la place de la liste : une icône, une phrase, un bouton."""
         carte = Carte(self.corps, self.P)
         EtiquetteIcone(carte.corps, icone, 28, fg=C["accent"]).pack(pady=(30, 8))
-        Texte(carte.corps, self.P, self.t(texte), justify="center", anchor="center").pack(fill="x", padx=60)
+        carte.texte = Texte(carte.corps, self.P, self.t(texte), justify="center", anchor="center")
+        carte.texte.pack(fill="x", padx=60)
         Bouton(carte.corps, self.P, self.t(bouton), commande, genre="primaire").pack(pady=(16, 30))
         return carte
 
@@ -198,25 +199,12 @@ class Seed(Page):
 
     # ------------------------------------------------------------------ données
     def seed(self):
-        """(titre, contenu .json) : dernière seed générée, sinon celle installée (spoiler cherché dans les seeds du
-        prototype puis, en lecture seule, dans celles de l'appli)."""
+        """(titre, contenu .json) : dernière seed générée, sinon celle installée (systeme.lire_seed_installee)."""
         app = self.app
         if app.dernier_resultat and app.dernier_resultat[1]:
             return self.t("spoiler_genere"), app.dernier_resultat[1]
-        s = app.etat.seed
-        if not s:
-            return None, None
-        base = f"seed_{s[0]}{'_armes' if s[1] else ''}"
-        fichiers = [d / f"{base}{suffixe}.json" for d in (systeme.DOSSIER_SEEDS, systeme.RANDOMIZER / "seeds")
-                    for suffixe in ("", "_bonus")]
-        fichiers = [f for f in fichiers if f.exists()]
-        if fichiers:
-            try:
-                return self.t("spoiler_installe"), json.loads(max(fichiers, key=lambda f: f.stat().st_mtime)
-                                                              .read_text(encoding="utf-8"))
-            except (OSError, ValueError):
-                pass
-        return None, None
+        contenu = systeme.lire_seed_installee(app.etat.dossier, app.etat.seed)
+        return (self.t("spoiler_installe"), contenu) if contenu else (None, None)
 
     def sous_titre(self):
         return self.titre if self.contenu else ""
@@ -246,6 +234,9 @@ class Seed(Page):
             self.corps.pack(fill="both", expand=True)
             self.liste.pack_forget()
             self.voile.pack_forget()
+            self.carte_chemin.pack_forget()
+            s = self.app.etat.seed                       # installée, mais sans ses fichiers : ne pas dire qu'il n'y en a pas
+            self.aucune.texte.configure(text=self.t("seed_sans_details", graine=s[0]) if s else self.t("spoiler_aucun"))
             self.aucune.pack(fill="x")
         if self.app.page == "seed":
             self.app.sous_titre.configure(text=self.sous_titre())

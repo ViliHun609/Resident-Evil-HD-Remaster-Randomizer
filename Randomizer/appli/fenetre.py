@@ -230,6 +230,8 @@ class Application(tk.Tk):
         if isinstance(etat, Exception):
             return
         self.etat = etat
+        if etat.seed:                                # garde ses détails avec les préférences, même sans ouvrir Ma seed
+            self.executer(systeme.lire_seed_installee, None, etat.dossier, etat.seed)
         self._textes_discord()
         self._peindre_rail()
         self._peindre_entete()

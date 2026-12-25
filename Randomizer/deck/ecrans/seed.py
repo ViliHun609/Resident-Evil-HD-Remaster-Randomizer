@@ -2,7 +2,6 @@
   Indices  où est tel objet important ? cette pièce cache-t-elle quelque chose ? (A révèle une ligne à la fois)
   Objets, Ennemis, et Pièces et portes si la seed les mélange : tous les changements, lieu par lieu (masqués tant qu'on ne
   les a pas demandés), couleur par famille."""
-import json
 
 from appli import systeme, theme
 
@@ -99,20 +98,8 @@ class Seed(Page):
         return self._seed_cache[1]
 
     def _lire_installee(self, s):
-        a = self.appli
-        if not s:
-            return None, None
-        base = f"seed_{s[0]}{'_armes' if s[1] else ''}"
-        fichiers = [d / f"{base}{suffixe}.json" for d in (systeme.DOSSIER_SEEDS, systeme.RANDOMIZER / "seeds")
-                    for suffixe in ("", "_bonus")]
-        fichiers = [f for f in fichiers if f.exists()]
-        if fichiers:
-            try:
-                return a.t("spoiler_installe"), json.loads(max(fichiers, key=lambda f: f.stat().st_mtime)
-                                                           .read_text(encoding="utf-8"))
-            except (OSError, ValueError):
-                pass
-        return None, None
+        contenu = systeme.lire_seed_installee(self.appli.etat.dossier, s)
+        return (self.appli.t("spoiler_installe"), contenu) if contenu else (None, None)
 
     def _remplir(self, gen, force=False):
         a, t = self.appli, self.appli.t

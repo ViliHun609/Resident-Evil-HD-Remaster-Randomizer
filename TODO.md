@@ -34,7 +34,8 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
   Archipelago world 0.7.7
 - [x] In our design: door levels with the sliding line, a short sentence for each new option, “Find a path” tab in My seed
 - [x] Same seed number and options give the same ordinary seed as before (24 compared)
-- [ ] Try it in the real game (the DLL changed), see below
+- [x] Fixed: My seed was empty when the installed seed came from another copy of the app
+- [x] Tried in the real game: ordinary seed, removed items, random doors (2026-12-25)
 - [ ] Release it as a test version (pre-release), with new release notes
 
 ## To test
@@ -45,9 +46,12 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
 - [x] The automatic backup after a real random game, and named backups (2026-12-25)
 - [x] Resolution kept after two launches in a row, with the right main screen (2026-12-25)
 - [x] A real random game with this app (2026-12-25)
-- [ ] 0.9.14.3: an ordinary seed still works with the new DLL
-- [ ] 0.9.14.3: removed items, and self-defense guns everywhere
-- [ ] 0.9.14.3: random doors with each level, the keypad door (408), “Find a path”, the hidden Closet Key, Rebecca (Chris)
+- [x] 0.9.14.3: an ordinary seed still works with the new DLL (2026-12-25)
+- [x] 0.9.14.3: removed items (2026-12-25)
+- [ ] 0.9.14.3: self-defense guns everywhere
+- [x] 0.9.14.3: random doors work (2026-12-25)
+- [ ] 0.9.14.3: a full run with random doors. They stay in ALPHA until then
+- [ ] 0.9.14.3: the keypad door (408), “Find a path”, the hidden Closet Key, Rebecca (Chris)
 - [ ] A real Steam Deck
 - [ ] Windows
 - [ ] Japanese and Chinese texts, read by native speakers

@@ -244,6 +244,7 @@ simple installation, and a lighter, clearer app.
 | 2026‑12‑25 | **Two screens on Linux**: when the smaller screen counts as the main one, the game loses its resolution (“Unknown”) and opens in a small window. Quality of Life and the Launch button now say so, and one click changes the main screen |
 | 2026‑12‑25 | **Automatic backups**: the saves of a random game are backed up when the game closes. Your own backups can have a name and are listed separately, and Saves always shows a reminder to back up |
 | 2026‑12‑25 | **Sliding choices**: on Generate a seed, the coloured line slides between characters and difficulties, like on the tabs. The Stable / Test switch in the sidebar does the same |
+| 2026‑12‑25 | **My seed** finds the installed seed even if another copy of the app created it, and says so when its details are missing |
 | 2026‑12‑25 | **Original's version 0.9.14.3** brought in: levels for random doors, removed items, self-defense guns everywhere, Archipelago world 0.7.7. Its path search is a **Find a path** tab in My seed |
 | 2026‑12‑24 | **Game running**: on Linux, a screen recorder or another program that only mentions the game no longer locks the app. |
 | 2026‑12‑24 | **Credits**, rebuilt: tiles that fit any window width, a link to the original project, and thanks for the tools and fonts used |
