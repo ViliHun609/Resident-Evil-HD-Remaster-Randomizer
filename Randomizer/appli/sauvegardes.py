@@ -198,7 +198,7 @@ class Sauvegardes:
         if systeme.jeu_lance():
             raise Erreur("sauv_err_jeu")
 
-    def _copier(self, contenu, raison, serie, date, auto=True):
+    def _copier(self, contenu, raison, serie, date, auto=True, titre=None):
         if contenu is None:
             return None
         sha = empreinte(contenu)
@@ -213,7 +213,7 @@ class Sauvegardes:
             except Erreur:
                 pass                                            # copie abîmée : on en refait une
         c = {"id": uuid.uuid4().hex[:12], "date": time.time(), "jeu": date, "serie": serie["id"], "nom": serie["nom"],
-             "raison": raison, "sha": sha, "pris": emplacements_pris(contenu)}
+             "raison": raison, "sha": sha, "pris": emplacements_pris(contenu), "titre": titre or None}
         _ecrire(self._chemin("copies", c["id"]), contenu)
         self.index["copies"].append(c)
         en_trop = [x for x in self.copies if x["raison"] != "main"][AUTOMATIQUES:]
@@ -229,10 +229,16 @@ class Sauvegardes:
         except OSError:
             pass                                                # un fichier de trop, sans gravité
 
-    def sauvegarder(self, raison="main"):
-        """Copie des sauvegardes du moment. None : aucune sauvegarde."""
+    def sauvegarder(self, raison="main", titre=None):
+        """Copie des sauvegardes du moment (titre : nom donné par le joueur). None : aucune sauvegarde."""
         self._garde()
-        return self._copier(self._lire_jeu(), raison, self.active, self.etat()["date"], auto=raison != "main")
+        return self._copier(self._lire_jeu(), raison, self.active, self.etat()["date"], raison != "main", titre)
+
+    def renommer_copie(self, id_, titre):
+        for c in self.index["copies"]:
+            if c["id"] == id_:
+                c["titre"] = titre or None
+        self._noter()
 
     def _poser(self, contenu, vers, date):
         """Remplace le fichier du jeu. À n'appeler qu'une fois les sauvegardes du moment copiées."""
@@ -342,7 +348,7 @@ def avant_seed():
 
 def a_copier(etat, s=None):
     """Vrai si les sauvegardes d'une partie aléatoire n'ont encore aucune copie de sécurité (demandé par ViliHun609,
-    25/12/2026 : on oublie facilement de les copier)."""
+    25/12/2026 : on oublie facilement de les copier ; l'appli le fait donc elle-même, voir Application.copie_auto)."""
     s = s or ouvrir()
     if not s or not (s.active["hasard"] or etat.seed and etat.dll in ("ok", "ancienne")):
         return False

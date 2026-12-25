@@ -1136,13 +1136,13 @@ NOUVEAUX = {
         '切り替え後、Steamがクラウドのセーブと違うと表示することがあります。このコンピューターのファイル（ローカル）を選んでください。',
         '切换后，Steam 可能提示云存档不一致。请选择此电脑上的文件（本地文件）。'),
     "sauv_copies": trois(
-        'Backups',
-        'バックアップ',
-        '备份'),
+        'Your backups',
+        '手動バックアップ',
+        '我的备份'),
     "sauv_copies_court": trois(
-        'Also made automatically before every switch, restore and new seed. The {n} newest automatic ones are kept; yours stay until you delete them.',
-        '切り替え、復元、新しいシードの前にも自動で作成されます。自動バックアップは新しい{n}個を保管し、手動のものは削除するまで残ります。',
-        '每次切换、恢复和安装新种子之前也会自动备份。自动备份保留最新的 {n} 个；手动备份会一直保留，直到你删除。'),
+        'Made before every switch, restore and new seed, and after each random game. The {n} newest are kept.',
+        '切り替え、復元、新しいシードの前と、ランダマイザーのプレイ後に自動で作成されます。新しい{n}個を保管します。',
+        '每次切换、恢复、安装新种子之前，以及每次随机游戏结束后自动创建。保留最新的 {n} 个。'),
     "sauv_normale": trois(
         'My normal game',
         '通常プレイ',
@@ -1211,10 +1211,6 @@ NOUVEAUX = {
         'Show fewer',
         '表示を減らす',
         '收起'),
-    "sauv_raison_main": trois(
-        'made by you',
-        '手動',
-        '手动备份'),
     "sauv_raison_seed": trois(
         'before a new seed',
         '新しいシードの前',
@@ -1268,9 +1264,9 @@ NOUVEAUX = {
         '「{active}」のセーブはバックアップとともに安全に保管されます。いつでも元に戻せます。',
         '“{active}”的存档会连同备份一起妥善保存。你可以随时切换回来。'),
     "sauv_restaurer_titre": trois(
-        'Restore the backup of {date}?',
-        '{date} のバックアップを復元しますか？',
-        '恢复 {date} 的备份？'),
+        'Restore “{nom}”?',
+        '「{nom}」を復元しますか？',
+        '恢复“{nom}”？'),
     "sauv_restaurer_texte": trois(
         'It comes from “{serie}” and replaces the current saves of “{active}”. These are backed up first.',
         '「{serie}」のバックアップで、「{active}」の現在のセーブを置き換えます。現在のセーブは先にバックアップされます。',
@@ -1284,9 +1280,9 @@ NOUVEAUX = {
         'セーブは自動バックアップにしばらく残りますが、古いものから順に削除されます。',
         '其存档会在自动备份中保留一段时间，但最旧的备份会逐渐被删除。'),
     "sauv_supprimer_copie_texte": trois(
-        'The backup of {date} will be gone for good.',
-        '{date} のバックアップは完全に削除されます。',
-        '{date} 的备份将被永久删除。'),
+        'The backup “{nom}” will be gone for good.',
+        'バックアップ「{nom}」は完全に削除されます。',
+        '备份“{nom}”将被永久删除。'),
     "sauv_nom_pris": trois(
         'Another set already has this name.',
         'この名前のセットは既にあります。',
@@ -1396,9 +1392,9 @@ NOUVEAUX = {
         'クラウドに保存したいセットに切り替えてから、Steamクラウドをオンに戻します。Steamに聞かれたら、このコンピューターのファイルを選んでください。',
         '切换到你想保存在云端的存档组，然后重新开启 Steam 云。如果 Steam 询问，请选择此电脑上的文件。'),
     "sauv_rappel": trois(
-        "Your random game has saves that aren't backed up yet. Back them up now, so you can't lose them by accident.",
-        'ランダマイザーのセーブがまだバックアップされていません。誤って失わないよう、今すぐバックアップしてください。',
-        '你的随机游戏有尚未备份的存档。请立即备份，以免意外丢失。'),
+        "The app couldn't back up your random game's saves by itself. Check your free disk space, then try again here.",
+        'ランダマイザーのセーブを自動でバックアップできませんでした。ディスクの空き容量を確認し、ここでもう一度お試しください。',
+        '应用无法自动备份随机游戏的存档。请检查磁盘可用空间，然后在此重试。'),
     "qdv_inconnue": trois(
         'unknown',
         '不明',
@@ -1435,6 +1431,34 @@ NOUVEAUX = {
         'Fix it',
         '修正する',
         '去修复'),
+    "sauv_prudence": trois(
+        'Always back up your saves before you play with random seeds or mods. Saves can break or get lost.',
+        'ランダムシードやMODで遊ぶ前に、必ずセーブをバックアップしてください。セーブは壊れたり失われたりすることがあります。',
+        '使用随机种子或模组游玩之前，请务必备份存档。存档可能会损坏或丢失。'),
+    "sauv_copies_auto": trois(
+        'Automatic backups',
+        '自動バックアップ',
+        '自动备份'),
+    "sauv_copies_main": trois(
+        'Made with “Back up now”. They stay until you delete them.',
+        '「今すぐバックアップ」で作成したものです。削除するまで残ります。',
+        '通过“立即备份”创建。会一直保留，直到你删除。'),
+    "sauv_raison_jeu": trois(
+        'after a random game',
+        'ランダマイザーのプレイ後',
+        '随机游戏之后'),
+    "sauv_fait_auto": trois(
+        "Your random game's saves were backed up",
+        'ランダマイザーのセーブをバックアップしました',
+        '已备份随机游戏的存档'),
+    "sauv_nom_copie": trois(
+        'Name this backup',
+        'バックアップの名前',
+        '为备份命名'),
+    "sauv_nom_copie_texte": trois(
+        'For example “Before modding”. Leave it empty to use the date.',
+        '例：「MOD導入前」。空欄の場合は日付が使われます。',
+        '例如“安装模组前”。留空则使用日期。'),
     "credits_original": trois(
         'Original project',
         '元のプロジェクト',

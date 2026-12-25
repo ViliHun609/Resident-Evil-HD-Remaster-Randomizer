@@ -953,8 +953,9 @@ def dialogue(app, titre, texte, oui, non=None, ton="alerte", icone="alerte"):
     return choix["oui"]
 
 
-def demander_texte(app, titre, texte, ok, annuler, defaut=""):
-    """Petite fenêtre avec un champ de texte, au style de l'appli. Renvoie le texte (nettoyé) ou None."""
+def demander_texte(app, titre, texte, ok, annuler, defaut="", vide=False):
+    """Petite fenêtre avec un champ de texte, au style de l'appli. Renvoie le texte (nettoyé) ou None. vide : le champ peut
+    rester vide (renvoie alors « »)."""
     P = app.P
     resultat = {"texte": None}
     f = tk.Toplevel(app, bg=C["panneau"])
@@ -974,7 +975,7 @@ def demander_texte(app, titre, texte, ok, annuler, defaut=""):
 
     def fermer(garder):
         texte_ = valeur.get().strip()
-        if garder and not texte_:
+        if garder and not texte_ and not vide:
             return
         resultat["texte"] = texte_ if garder else None
         f.destroy()

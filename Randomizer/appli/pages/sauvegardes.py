@@ -7,7 +7,7 @@ from tkinter import ttk
 from .. import sauvegardes, systeme
 from ..animations import Depliant, FlecheDetails, Onglets, animer
 from ..theme import C, melange
-from ..widgets import (Bouton, Carte, Defilable, Flux, Infobulle, Interrupteur, Pastille, Texte, demander_texte,
+from ..widgets import (Bouton, Carte, Defilable, EtiquetteIcone, Flux, Infobulle, Interrupteur, Pastille, Texte, demander_texte,
                        dialogue)
 from . import Page
 
@@ -22,8 +22,13 @@ class Sauvegardes(Page):
         self.zone = Defilable(self)
         self.zone.pack(fill="both", expand=True)
         c = self.zone.interieur
-        self.s, self.vu, self.toutes, self.verrous = None, None, False, []
+        self.s, self.vu, self.toutes, self.verrous = None, None, set(), []
         self.nouvelle = None                                     # série ou copie à signaler (son nom s'allume un instant)
+        # toujours là, exprès (ViliHun609, 25/12/2026) : lu une fois, on s'en souvient
+        garde = Carte(c, P, ton="alerte")
+        garde.pack(fill="x", pady=(0, 14))
+        EtiquetteIcone(garde.corps, "alerte", 22, fg=C["ambre"]).pack(side="left", padx=(0, 14))
+        Texte(garde.corps, P, t("sauv_prudence"), fg=C["ambre"]).pack(side="left", fill="x", expand=True)
         self.pli_avis = Depliant(c)                              # une seule remarque à la fois, la plus importante
         self.pli_avis.pack(fill="x")
         self.avis = Carte(self.pli_avis.corps, P, ton="alerte")
@@ -72,12 +77,16 @@ class Sauvegardes(Page):
         for n in range(1, 6):
             Texte(self.pli_nuage.corps, P, f"{n}.  " + t(f"sauv_nuage_{n}")).pack(fill="x", pady=2)
         g.pack(fill="x", pady=(14, 0))
-        # --- copies
-        self.carte_copies = k = Carte(c, P, t("sauv_copies"))
-        k.pack(fill="x", pady=(14, 0))
-        Texte(k.corps, P, t("sauv_copies_court", n=sauvegardes.AUTOMATIQUES)).pack(fill="x", pady=(0, 6))
-        self.liste_copies = tk.Frame(k.corps, bg=C["panneau"])
-        self.liste_copies.pack(fill="x")
+        # --- copies : celles du joueur, puis les automatiques
+        self.cartes_copies, self.listes_copies = [], {}
+        for genre, titre, court in (("main", "sauv_copies", "sauv_copies_main"),
+                                    ("auto", "sauv_copies_auto", "sauv_copies_court")):
+            k = Carte(c, P, t(titre))
+            k.pack(fill="x", pady=(14, 0))
+            Texte(k.corps, P, t(court, n=sauvegardes.AUTOMATIQUES)).pack(fill="x", pady=(0, 6))
+            self.listes_copies[genre] = tk.Frame(k.corps, bg=C["panneau"])
+            self.listes_copies[genre].pack(fill="x")
+            self.cartes_copies.append(k)
 
     def formulaire(self, c):
         P, t = self.P, self.t
@@ -138,7 +147,7 @@ class Sauvegardes(Page):
         return texte + (f"  ·  {t('sauv_derniere', date=self.quand(date))}" if date else "")
 
     def relire(self):
-        erreur = None
+        erreur, a_faire = None, self.app.copie_auto()
         try:
             self.s = sauvegardes.ouvrir()
             if self.s:
@@ -149,17 +158,17 @@ class Sauvegardes(Page):
         if not self.s:
             self.active.regler(self.t("sauv_introuvable"), "danger" if erreur else "alerte")
             self.resume.configure(text=self.t(erreur or "sauv_introuvable_aide"))
-            for carte in (self.carte_series, self.carte_nuage, self.carte_copies):
+            for carte in (self.carte_series, self.carte_nuage, *self.cartes_copies):
                 carte.pack_forget()
             self.b_copier.actif(False)
             self.vu = None
             return self._avis(None)
         if not self.carte_series.winfo_manager():
-            for carte in (self.carte_series, self.carte_nuage, self.carte_copies):
+            for carte in (self.carte_series, self.carte_nuage, *self.cartes_copies):
                 carte.pack(fill="x", pady=(14, 0))
         self.active.regler(self.nom_de(self.s.active), "ok" if e["existe"] else "neutre")
         self.resume.configure(text=self.contenu(e["pris"], e["date"]) if e["existe"] else self.t("sauv_aucune"))
-        vu = (repr(self.s.index), repr(e), self.toutes)
+        vu = (repr(self.s.index), repr(e), sorted(self.toutes))
         if vu != self.vu:                                       # rien de nouveau : les lignes restent, sans clignoter
             self.vu, self.verrous = vu, []
             self._series()
@@ -181,7 +190,7 @@ class Sauvegardes(Page):
             self._avis("sauv_avis_normale")
         elif plusieurs and etat.trouve and not joue and self.s.active["hasard"]:
             self._avis("sauv_avis_hasard")
-        elif sauvegardes.a_copier(etat, self.s):
+        elif a_faire:
             self._avis("sauv_rappel", self.b_rappel)
         else:
             self._avis(None)
@@ -246,23 +255,34 @@ class Sauvegardes(Page):
                 self._bouton(d, "", lambda s=s: self.supprimer(s), "sauv_supprimer", genre="fantome", icone_="supprimer")
 
     def _copies(self):
-        for w in self.liste_copies.winfo_children():
+        for genre, liste in self.listes_copies.items():
+            self._liste_copies(genre, liste, [c for c in self.s.copies if (c["raison"] == "main") == (genre == "main")])
+
+    def titre_copie(self, c):
+        return c.get("titre") or self.quand(c["date"])
+
+    def _liste_copies(self, genre, liste, copies):
+        for w in liste.winfo_children():
             w.destroy()
-        t, copies = self.t, self.s.copies
+        t = self.t
         if not copies:
-            Texte(self.liste_copies, self.P, t("sauv_pas_de_copie"), fg=C["discret"]).pack(fill="x", pady=(4, 0))
-        for n, c in enumerate(copies if self.toutes else copies[:COURTES]):
-            texte = f"{self.nom_de(c)}  ·  {t('sauv_raison_' + c['raison'])}  ·  {self.contenu(c['pris'], None)}"
-            d = self._ligne(self.liste_copies, self.quand(c["date"]), texte, n == 0, neuve=c["id"] == self.nouvelle)
+            Texte(liste, self.P, t("sauv_pas_de_copie"), fg=C["discret"]).pack(fill="x", pady=(4, 0))
+        for n, c in enumerate(copies if genre in self.toutes else copies[:COURTES]):
+            details = [self.quand(c["date"])] if c.get("titre") else []
+            details += [self.nom_de(c)] + ([t("sauv_raison_" + c["raison"])] if genre == "auto" else [])
+            d = self._ligne(liste, self.titre_copie(c), "  ·  ".join(details + [self.contenu(c["pris"], None)]), n == 0,
+                            neuve=c["id"] == self.nouvelle)
             self._bouton(d, t("sauv_restaurer"), lambda c=c: self.restaurer(c))
+            if genre == "main":
+                self._bouton(d, "", lambda c=c: self.renommer_copie(c), "sauv_renommer", genre="fantome", icone_="crayon")
             self._bouton(d, "", lambda c=c: self.supprimer_copie(c), "sauv_supprimer_copie", genre="fantome",
                          icone_="supprimer")
         if len(copies) > COURTES:
-            Bouton(self.liste_copies, self.P, t("sauv_moins") if self.toutes else t("sauv_toutes", n=len(copies)),
-                   self.basculer_toutes, genre="fantome").pack(anchor="w", pady=(6, 0))
+            Bouton(liste, self.P, t("sauv_moins") if genre in self.toutes else t("sauv_toutes", n=len(copies)),
+                   lambda: self.basculer_toutes(genre), genre="fantome").pack(anchor="w", pady=(6, 0))
 
-    def basculer_toutes(self):
-        self.toutes = not self.toutes
+    def basculer_toutes(self, genre):
+        self.toutes ^= {genre}
         self.relire()
 
     # ------------------------------------------------------------------ actions
@@ -282,9 +302,21 @@ class Sauvegardes(Page):
         self.nouvelle = None
         return True
 
+    def _demander_nom(self, defaut=""):
+        return demander_texte(self.app, self.t("sauv_nom_copie"), self.t("sauv_nom_copie_texte"), "OK", self.t("annuler"),
+                              defaut, vide=True)
+
+    def renommer_copie(self, c):
+        nom = self._demander_nom(c.get("titre") or "")
+        if nom is not None and nom != (c.get("titre") or ""):
+            self.agir(lambda: self.s.renommer_copie(c["id"], nom[:40]))
+
     def copier(self):
+        nom = self._demander_nom()
+        if nom is None:
+            return
         def action():
-            self.nouvelle = self.s.sauvegarder()["id"]
+            self.nouvelle = self.s.sauvegarder(titre=nom[:40])["id"]
         self.agir(action, "sauv_fait_copie")
 
     def ouvrir_dossier(self):
@@ -326,14 +358,14 @@ class Sauvegardes(Page):
 
     def restaurer(self, c):
         t = self.t
-        if dialogue(self.app, t("sauv_restaurer_titre", date=self.quand(c["date"])),
+        if dialogue(self.app, t("sauv_restaurer_titre", nom=self.titre_copie(c)),
                     t("sauv_restaurer_texte", active=self.nom_de(self.s.active), serie=self.nom_de(c)), t("sauv_restaurer"),
                     t("annuler"), icone="sauvegardes"):
             self.agir(lambda: self.s.restaurer(c["id"]), "sauv_fait_restaurer")
 
     def supprimer_copie(self, c):
         t = self.t
-        if dialogue(self.app, t("sauv_supprimer_copie"), t("sauv_supprimer_copie_texte", date=self.quand(c["date"])),
+        if dialogue(self.app, t("sauv_supprimer_copie"), t("sauv_supprimer_copie_texte", nom=self.titre_copie(c)),
                     t("sauv_supprimer_copie"), t("annuler"), ton="danger"):
             self.agir(lambda: self.s.supprimer_copie(c["id"]), "sauv_fait_supprimer_copie")
 

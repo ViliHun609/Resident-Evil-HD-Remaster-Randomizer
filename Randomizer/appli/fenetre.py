@@ -233,11 +233,31 @@ class Application(tk.Tk):
         self._textes_discord()
         self._peindre_rail()
         self._peindre_entete()
+        self.copie_auto()
         for page in self.pages.values():
             page.etat_change(etat)
         if self._bloquee(self.page):
             self.afficher("projet" if etat.releve else "accueil")
         self._demander_discord()
+
+    def copie_auto(self):
+        """Copie les sauvegardes d'une partie aléatoire dès que le jeu est fermé, ou à l'ouverture de l'appli si elle ne
+        l'était pas (ViliHun609, 25/12/2026). Vrai si la copie n'a pas pu être faite."""
+        from . import sauvegardes
+        if self.etat.tourne:
+            return False
+        try:
+            s = sauvegardes.ouvrir()
+            if not s or not sauvegardes.a_copier(self.etat, s):
+                return False
+        except sauvegardes.Erreur:
+            return False                                        # la page Sauvegardes le dira
+        try:
+            s.sauvegarder("jeu")
+        except sauvegardes.Erreur as e:
+            return str(e) != "sauv_err_jeu"
+        self.toast(self.t("sauv_fait_auto"), "ok")
+        return False
 
     def _demander_discord(self):
         """Premier lancement : le joueur choisit s'il montre sa partie sur Discord (éteint tant qu'il n'a pas dit oui)."""

@@ -138,7 +138,8 @@ new game, the difficulty is your answer to “What is your play style?”:
 
 **Saves** gives you more than 8 slots: make a set for the randomizer, and your normal saves stay untouched in the other one.
 Start it with a copy of your saves to keep your unlocked extras. If Steam brings old saves back, open
-“Fix a Steam Cloud problem” on the page. After a random game, the app reminds you to back up your new saves.
+“Fix a Steam Cloud problem” on the page. After a random game, the app backs up your
+saves by itself. You can also make your own backups and name them, such as “Before modding”.
 
 <p align="center"><img src="images/appli_sauvegardes_en.png" alt="Saves: two save sets and the list of backups" width="720"></p>
 
@@ -240,7 +241,7 @@ simple installation, and a lighter, clearer app.
 | 2026‑12‑24 | **Saves page**: back up the game's saves and switch between sets of 8 slots, with a warning when the set and the seed don't match, and steps for Steam Cloud problems |
 | 2026‑12‑25 | **Version numbers** are dates, such as 2026.12.25, so they cannot be confused with the original's. Releases are built and tried on six distros by GitHub |
 | 2026‑12‑25 | **Two screens on Linux**: when the smaller screen counts as the main one, the game loses its resolution (“Unknown”) and opens in a small window. Quality of Life and the Launch button now say so, and one click changes the main screen |
-| 2026‑12‑25 | **Backup reminder**: Home and Saves say when the saves of a random game have no backup yet, with a button to make one |
+| 2026‑12‑25 | **Automatic backups**: the saves of a random game are backed up when the game closes. Your own backups can have a name and are listed separately, and Saves always shows a reminder to back up |
 | 2026‑12‑24 | **Game running**: on Linux, a screen recorder or another program that only mentions the game no longer locks the app. |
 | 2026‑12‑24 | **Credits**, rebuilt: tiles that fit any window width, a link to the original project, and thanks for the tools and fonts used |
 | 2026‑12‑24 | **New look**: Lucide icons, JetBrains Mono for titles and numbers, and nothing cut off in narrow windows |

@@ -25,7 +25,7 @@ class Accueil(Page):
         c = zone.interieur
         if systeme.SOUS_WINE:
             Texte(c, P, t("alerte_proton"), fg=C["ambre"], gras=True).pack(fill="x", pady=(0, 12))
-        # partie aléatoire pas encore copiée : le rappel apparaît ici dès que le jeu est fermé (ViliHun609, 25/12/2026)
+        # seulement si la copie automatique d'une partie aléatoire a échoué (ViliHun609, 25/12/2026)
         self.pli_rappel = Depliant(c)
         self.pli_rappel.pack(fill="x")
         rappel = Carte(self.pli_rappel.corps, P, ton="alerte")
@@ -100,12 +100,7 @@ class Accueil(Page):
         self._rappeler()
 
     def _rappeler(self):
-        e = self.app.etat
-        try:
-            oui = not e.tourne and sauvegardes.a_copier(e)
-        except sauvegardes.Erreur:
-            oui = False                                         # la page Sauvegardes le dira
-        self.pli_rappel.ouvrir(oui)
+        self.pli_rappel.ouvrir(self.app.copie_auto())
 
     def copier_sauvegardes(self):
         try:

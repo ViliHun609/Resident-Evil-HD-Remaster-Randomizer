@@ -20,8 +20,10 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
 ## Then: installer and first release
 
 - [x] Version number: the date, such as 2026.12.25 (the updater only understands plain numbers)
-- [ ] Build releases on GitHub: `.github/workflows/release.yml` (written, first run still to do)
-- [ ] `install.sh`: the same workflow tries it on Ubuntu, Debian, Fedora, Arch and openSUSE
+- [x] Build releases on GitHub: `.github/workflows/release.yml` (first run worked on 2026-12-25)
+- [x] `install.sh`: tried by the same workflow on Ubuntu 22.04, newest Ubuntu, Debian, Fedora and Arch
+- [ ] `install.sh` on openSUSE Tumbleweed: the test fails, reason not known yet. First idea: `awk` is missing there, so stop
+  using it, and make the test show its error on the run's page. Until this passes, a version tag prepares no draft release
 - [ ] Publish the first release, then update the README's install section
 
 ## To test
@@ -29,8 +31,8 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
 - [x] Saves page in the real game: switching sets, and an empty set with the Steam Cloud steps (2026-12-25)
 - [x] Settings lock while the game runs and unlock after it closes (2026-12-25)
 - [x] Saves page in the real game: restoring a backup, and an empty set kept with Steam Cloud on again (2026-12-25)
-- [ ] The backup reminder after a real random game
-- [ ] Resolution kept after two launches in a row, with the right main screen
+- [x] The automatic backup after a real random game, and named backups (2026-12-25)
+- [x] Resolution kept after two launches in a row, with the right main screen (2026-12-25)
 - [x] A real random game with this app (2026-12-25)
 - [ ] A real Steam Deck
 - [ ] Windows
