@@ -10,7 +10,6 @@ serveur Archipelago envoie alors des messages non compressés.
 import base64
 import os
 import socket
-import ssl
 import struct
 from urllib.parse import urlparse
 
@@ -28,14 +27,8 @@ class Connexion:
         if securise:
             # les certificats se cherchent comme pour les mises à jour : ni la version Linux (construite sur Ubuntu) ni un
             # Windows récent ne trouvaient toujours celui d'archipelago.gg (ViliHun609, 27/12/2026)
-            from mise_a_jour import certificat_windows, contexte_ssl
-            try:
-                brut = contexte_ssl().wrap_socket(brut, server_hostname=hote)
-            except ssl.SSLCertVerificationError:
-                if not certificat_windows(hote, port):
-                    raise
-                brut = socket.create_connection((hote, port), timeout=delai)
-                brut = contexte_ssl().wrap_socket(brut, server_hostname=hote)
+            from mise_a_jour import contexte_ssl
+            brut = contexte_ssl().wrap_socket(brut, server_hostname=hote)
         self.s = brut
         self.tampon = b""
         cle = base64.b64encode(os.urandom(16)).decode()

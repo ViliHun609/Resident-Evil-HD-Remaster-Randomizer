@@ -53,14 +53,14 @@ jobs:
   windows:
     needs: build
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
       - name: Tools
-        run: python -m pip install --quiet openpyxl pyinstaller pillow
+        run: python -m pip install --quiet openpyxl pyinstaller certifi pillow
       - uses: actions/download-artifact@v8
         with:
           name: dll
@@ -72,6 +72,9 @@ jobs:
       - name: Build
         shell: cmd
         run: Randomizer\construire_exe.bat
+      - name: The program carries the certificate list
+        shell: bash
+        run: pyi-archive_viewer -r -l "Randomizer/dist/Resident Evil HD Remaster Randomizer.exe" | grep cacert.pem
       - name: Try the program
         run: python .github/test_windows.py exe "Randomizer/dist/Resident Evil HD Remaster Randomizer.exe" pictures
       - name: Pack

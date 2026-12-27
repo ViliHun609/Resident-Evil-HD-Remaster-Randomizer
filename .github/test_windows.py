@@ -2,7 +2,7 @@
 game folder, then the finished .exe. No game needed. Pictures and the result go to the output folder.
     python .github/test_windows.py pages <output folder>
     python .github/test_windows.py exe <the .exe> <output folder>
-    python .github/test_windows.py online <output folder>       (removes a certificate: only on GitHub's computers)
+    python .github/test_windows.py online <output folder>
 """
 import os
 import subprocess
@@ -95,33 +95,23 @@ def exe(program, out):
 
 
 def online(_):
-    """A recent Windows does not have the certificate of GitHub and archipelago.gg until its own tools ask for it."""
-    if not os.environ.get("GITHUB_ACTIONS"):
-        sys.exit("only on GitHub's computers: it removes a certificate from Windows")
+    """A recent Windows does not have the certificates of GitHub and archipelago.gg yet: here, pretend that it has none."""
     import socket
     import ssl
     sys.path.insert(0, str(ROOT / "Randomizer"))
     import mise_a_jour
 
-    def forget():
-        for name in ("ISRG Root X1", "ISRG Root X2", "Root YE", "Root YR"):
-            for store in ("Root", "AuthRoot", "CA"):
-                subprocess.run(["certutil", "-delstore", store, name], capture_output=True)
-                subprocess.run(["certutil", "-user", "-delstore", store, name], capture_output=True)
-        mise_a_jour._contexte = None
-
-    def refused(host):
+    def accepted(host, context):
         try:
             with socket.create_connection((host, 443), 10) as s:
-                ssl.create_default_context().wrap_socket(s, server_hostname=host).close()
-            return False
-        except ssl.SSLCertVerificationError:
+                context.wrap_socket(s, server_hostname=host).close()
             return True
-    forget()
-    check("without its certificate, Python refuses archipelago.gg", refused("archipelago.gg"))
-    check("Windows fetches it", mise_a_jour.certificat_windows("archipelago.gg") and not refused("archipelago.gg"))
-    forget()
-    check("the update check gets an answer", mise_a_jour.chercher_tout("2026.1.1") is not None)
+        except ssl.SSLCertVerificationError:
+            return False
+    ssl.SSLContext.load_default_certs = lambda *a, **k: None
+    check("without certificates, a connection is refused", not accepted("github.com", ssl.create_default_context()))
+    for host in ("github.com", "api.github.com", "release-assets.githubusercontent.com", "archipelago.gg"):
+        check(f"the app connects to {host}", accepted(host, mise_a_jour.contexte_ssl()))
 
 
 if __name__ == "__main__":

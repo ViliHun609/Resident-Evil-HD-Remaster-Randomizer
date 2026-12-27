@@ -77,24 +77,16 @@ def contexte_ssl():
         if not SOUS_WINDOWS and not os.environ.get("SSL_CERT_FILE"):
             fichier = next((f for f in CERTIFICATS_LINUX if os.path.isfile(f)), None)
         _contexte = ssl.create_default_context(cafile=fichier)
+        if SOUS_WINDOWS:
+            # Windows ne télécharge un certificat racine que pour ses propres outils, jamais pour Python : sur un Windows
+            # récent, GitHub et archipelago.gg étaient « hors ligne » (ViliHun609, 27/12/2026). La liste publique de Mozilla,
+            # livrée dans l'exe, s'ajoute à celle de Windows.
+            try:
+                import certifi
+                _contexte.load_verify_locations(certifi.where())
+            except (ImportError, OSError):            # lancé sans certifi : la liste de Windows seule
+                pass
     return _contexte
-
-
-def certificat_windows(hote, port=443):
-    """Windows ne télécharge un certificat racine qu'à la première demande de ses propres outils, jamais pour Python : sur un
-    Windows récent, GitHub et archipelago.gg étaient « hors ligne » (ViliHun609, 27/12/2026, machine virtuelle). Son curl fait
-    cette demande ; Windows décide toujours seul à qui se fier. Renvoie False ailleurs que sous Windows."""
-    global _contexte
-    if not SOUS_WINDOWS:
-        return False
-    curl = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "curl.exe"
-    try:
-        subprocess.run([str(curl), "-s", "-I", "-m", "8", "-o", "NUL", f"https://{hote}:{port}/"], timeout=12,
-                       stdin=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW)
-    except (OSError, subprocess.SubprocessError):
-        return False
-    _contexte = None                           # la liste des certificats n'est lue qu'à la création du contexte
-    return True
 
 
 def _ouvrir(url, delai):
@@ -103,14 +95,6 @@ def _ouvrir(url, delai):
         raise ValueError(f"adresse refusée : {url}")
     req = urllib.request.Request(url, headers={"User-Agent": AGENT, "Accept": "application/octet-stream"
                                                if "api.github.com" not in url else "application/vnd.github+json"})
-    try:
-        return urllib.request.urlopen(req, timeout=delai, context=contexte_ssl())
-    except urllib.error.URLError as e:
-        if not isinstance(e.reason, ssl.SSLCertVerificationError):
-            raise
-        # le certificat manquant peut être celui de l'adresse vers laquelle GitHub renvoie (téléchargement)
-        if not all([certificat_windows(h) for h in {hote, "release-assets.githubusercontent.com"}]):
-            raise
     return urllib.request.urlopen(req, timeout=delai, context=contexte_ssl())
 
 

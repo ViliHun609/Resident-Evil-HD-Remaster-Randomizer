@@ -1,7 +1,7 @@
 @echo off
 rem Construit Resident Evil HD Remaster Randomizer.exe (un seul fichier) avec PyInstaller, pour la NOUVELLE appli
 rem (point d'entree : lancer.pyw, paquet appli\). Equivalent de Randomizer\construire_exe.bat.
-rem Prerequis une seule fois :  python -m pip install pyinstaller openpyxl
+rem Prerequis une seule fois :  python -m pip install pyinstaller openpyxl certifi
 rem Le tableur et la DLL sont embarques ; s'ils sont aussi poses a cote de l'exe, ce sont ces copies-la qui sont
 rem utilisees (mise a jour des donnees sans reconstruire).
 rem Fonctionne la ou il est pose : dans prototype_appli\ (fichiers de Randomizer\ a cote) ou dans Randomizer\.

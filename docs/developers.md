@@ -59,7 +59,7 @@ preparer_publication.py       prepares the repository, the Windows zip, the Linu
   ```
   Builds meant for other people must be made on **Ubuntu 22.04**: a program built on a newer distro does not start on
   older ones.
-- **Windows** — Python 3 (`pip install openpyxl pyinstaller`) and 32-bit GCC from MSYS2
+- **Windows** — Python 3 (`pip install openpyxl pyinstaller certifi`) and 32-bit GCC from MSYS2
   (`pacman -S mingw-w64-i686-gcc`):
   ```bat
   DLL\compiler.bat
