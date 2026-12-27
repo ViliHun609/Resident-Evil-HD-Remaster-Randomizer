@@ -1,4 +1,4 @@
-"""Aider le projet (refaite pour la Linux Edition, ViliHun609, 24/12/2026) : signaler un problème d'abord, puis le soutien
+"""Aide (refaite pour la Linux Edition, ViliHun609, 24/12/2026) : comment jouer (27/12/2026), signaler un problème, puis le soutien
 au créateur d'origine (page Ko-fi), puis les autres façons d'aider. Les barres d'avancement ont été retirées (Jojo, 22/12/2026 :
 tous les relevés d'objets sont faits) ; le mode relevé reste, replié : il peut encore servir. Les crédits ont leur propre
 page (credits.py)."""
@@ -11,6 +11,7 @@ from urllib.parse import urlencode
 from .. import rapport, systeme
 from ..animations import Depliant, FlecheDetails
 from ..credits_donnees import AUTEURS
+from ..guide import Lignes
 from ..reglages import Reglage
 from ..theme import C
 from ..widgets import Bouton, Carte, Defilable, Flux, Interrupteur, Pastille, Texte, journal
@@ -25,9 +26,25 @@ class Projet(Page):
         self.zone.pack(fill="both", expand=True)
         c = self.zone.interieur
         self.texte_rapport = None
+        self.jouer(c)
         self.probleme(c)
         self.soutien(c)
         self.autres(c)
+
+    # ------------------------------------------------------------------ comment jouer
+    def jouer(self, parent):
+        """Les touches du jeu et une phrase par page, pour qui n'a pas lu le README ; un clic sur un nom ouvre la page."""
+        k = Carte(parent, self.P, self.t("guide_titre"))
+        k.pack(fill="x", pady=(0, 14))
+        self.guide = Lignes(k.corps, self.app)
+        self.guide.pack(fill="x")
+
+    def a_l_affichage(self):
+        t = self.t
+        self.guide.remplir(tuple((page, t(titre), t("guide_" + cle)) for page, titre, cle in (
+            ("accueil", "nav_accueil", "accueil"), ("generer", "onglet_generer", "generer"), ("seed", "nav_seed", "seed"),
+            ("parties", "gard_page", "parties"), ("sauvegardes", "sauv_titre", "sauv"),
+            ("qualite", "onglet_qualite", "qualite"), ("archipelago", "onglet_archipelago", "archipelago"))), True)
 
     # ------------------------------------------------------------------ signaler un problème
     def probleme(self, parent):
@@ -187,6 +204,8 @@ class Projet(Page):
 
     # ------------------------------------------------------------------ relevé
     def etat_change(self, e):
+        if self.app.page == "projet":
+            self.a_l_affichage()
         fini = e.pret and e.version_ok and e.lancement is not False
         self.pli_accueil.ouvrir(not fini)
         self._peindre_releve(e.releve)

@@ -215,6 +215,25 @@ def ecrire_interface(dossier, langue):
             _interface_faite[str(dossier)] = langue
 
 
+def touches_menu(dossier):
+    """(touche, boutons de manette ou None, touche qui cache le tracker ou None) du menu en jeu, telles que le joueur les a
+    réglées dans ce menu (lecture seule) ; None si l'interface en jeu est coupée. Mêmes choix que DLL/menu_jeu.h."""
+    import configparser
+    if lire_ini(dossier, "MenuJeu") == "0":
+        return None
+    ini = configparser.ConfigParser(interpolation=None, strict=False)
+    try:
+        ini.read_string((Path(dossier) / "randomizer_interface.ini").read_text(encoding="utf-8", errors="replace"))
+    except (OSError, configparser.Error):
+        pass                                                   # pas encore lancé : réglages d'origine
+
+    def choix(cle, valeurs, defaut=0):
+        v = ini.get("Interface", cle, fallback="")
+        return valeurs[int(v)] if v.isascii() and v.isdigit() and int(v) < len(valeurs) else valeurs[defaut]
+    return (choix("ouvrir", ("F1", "F2", "F3", "F4", "F6")), choix("manette", ("LB + RB + Start", "Back + Start", None)),
+            choix("touche_t", (None, "T"), 1))
+
+
 class JeuLance(Exception):
     """Le jeu tourne : on ne touche pas à son dossier (il réécrit ses fichiers et garde la DLL ouverte)."""
 

@@ -36,7 +36,7 @@ UPDATES
 The app updates itself: it offers the new version when it starts.
 
 CHECKING THAT IT WORKS
-After picking up an item, the "Game log" button ("Help the project" page) should show
+After picking up an item, the "Game log" button ("Help" page) should show
 "Point d'arret pose" then "objet remplace" (the log is in French). Tested and confirmed on
 Steam Deck. If something goes wrong, open an "issue" on the project's GitHub page with this log.
 

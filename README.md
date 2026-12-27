@@ -136,7 +136,7 @@ new game, the difficulty is your answer to “What is your play style?”:
 | **Saves** | Back up your saves, and keep separate sets of 8 slots for normal and random games |
 | **Quality of Life** | Change the display settings, skip doors, logos and the introduction, turn the in-game menu on or off |
 | **Archipelago** | Play with other people ([guide](docs/archipelago.md)) |
-| **Help the project** | Survey enemies for the project, support the original creator |
+| **Help** | Read how to play, report a problem, survey enemies, support the original creator |
 
 **Saves** gives you more than 8 slots: make a set for the randomizer, and your normal saves stay untouched in the other one.
 Start it with a copy of your saves to keep your unlocked extras. If Steam brings old saves back, open
@@ -170,7 +170,7 @@ behind the menu, so open it somewhere safe. It is on by default; turn it off in 
 
 </details>
 
-Still stuck? In the app, open **Help the project** and click **Prepare a report**. It gathers the versions, settings and logs
+Still stuck? In the app, open **Help** and click **Prepare a report**. It gathers the versions, settings and logs
 without personal details. Read it, then **Copy and open GitHub**: paste it there and say what happened.
 
 ## Help the project
@@ -181,7 +181,7 @@ without personal details. Read it, then **Copy and open GitHub**: paste it there
 
 <details><summary>How to survey</summary>
 
-1. Update the DLL and remove the installed seed (**Home**), then turn on **Survey mode** (**Help the project**).
+1. Update the DLL and remove the installed seed (**Home**), then turn on **Survey mode** (**Help**).
 2. Start a NEW game: in a game already in progress, picked-up items and killed enemies would be missing.
 3. Go through every room. When you enter, wait about 2 seconds before picking anything up or shooting.
 4. Come back later to rooms you have already seen: enemies change as the story goes on (for example, Hunters arrive after
@@ -236,6 +236,7 @@ simple installation, and a lighter, clearer app.
 
 | Date | Change |
 |---|---|
+| 2026‑12‑27 | **How to play**, inside the app: a card on Home once everything is ready, and a section on the Help page (before: “Help the project”) with the game's keys and what each page is for |
 | 2026‑12‑27 | **Original's version 0.9.14.4** brought in: the in-game menu (F1) and tracker, and a path search that avoids doors locked from the other side. Its Sounds & Music page is not included |
 | 2026‑12‑27 | **My runs**, a new page: keep the installed seed under a name and switch between saved seeds, with a reminder when the save set doesn't match |
 | 2026‑12‑27 | **Discord**: room names without their technical code, and Quality of Life says that the app must stay open on Linux |

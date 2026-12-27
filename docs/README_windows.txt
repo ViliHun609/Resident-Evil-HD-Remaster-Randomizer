@@ -34,7 +34,7 @@ Open an "issue" on the project's GitHub page, with the file from the "Game log" 
 (randomizer_journal.txt), the seed number and the options you ticked.
 
 HELPING THE PROJECT (OPTIONAL)
-"Help the project" page: tick "Survey mode", start a new game and visit rooms without picking
+"Help" page: tick "Survey mode", start a new game and visit rooms without picking
 anything up. The items found there are written to the game log.
 
 GETTING THE ORIGINAL GAME BACK

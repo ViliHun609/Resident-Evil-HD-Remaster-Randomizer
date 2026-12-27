@@ -988,9 +988,9 @@ NOUVEAUX = {
         "显示游戏日志文件"),
     # page Aider le projet (ViliHun609, 24/12/2026)
     "aide_sous": trois(
-        "Report a problem, or help make the randomizer better",
-        "問題の報告、またはランダマイザーの改善に協力",
-        "反馈问题，或帮助改进随机器"),
+        "How to play, report a problem, or help the project",
+        "遊び方、問題の報告、プロジェクトへの協力",
+        "游玩指南、反馈问题或帮助本项目"),
     "aide_probleme": trois(
         "Something is not working?",
         "うまく動きませんか？",
@@ -1664,6 +1664,71 @@ NOUVEAUX = {
         'This seed has random enemies, and their files are missing from the game. Extract them first: Generate a seed, Enemies.',
         'このシードは敵ランダムですが、必要なファイルがゲームにありません。先に「シードを生成」の敵の項目で抽出してください。',
         '此种子包含随机敌人，但游戏中缺少所需文件。请先在“生成种子”的敌人部分提取。'),
+    "guide_titre": trois(
+        'How to play',
+        '遊び方',
+        '游玩指南'),
+    "guide_pret": trois(
+        'Ready to play',
+        '準備完了',
+        '准备就绪'),
+    "guide_menu": trois(
+        'Open the menu in the game, to choose what it shows you: items left on the map, keys found, room plan. The game does not pause.',
+        'ゲーム内メニューを開き、表示する内容（マップの残りアイテム、入手した鍵、部屋の見取り図）を選べます。ゲームは止まりません。',
+        '打开游戏内菜单，选择显示的内容：地图上剩余的物品、已找到的钥匙、房间平面图。游戏不会暂停。'),
+    "guide_manette": trois(
+        'Controller: {boutons}.',
+        'コントローラー：{boutons}',
+        '手柄：{boutons}。'),
+    "guide_cacher": trois(
+        'Hide or show the tracker.',
+        'トラッカーの表示・非表示を切り替えます。',
+        '隐藏或显示追踪器。'),
+    "guide_coupe": trois(
+        'The menu inside the game is turned off. You can turn it on in “{page}”.',
+        'ゲーム内メニューはオフです。「{page}」でオンにできます。',
+        '游戏内菜单已关闭。可在“{page}”中打开。'),
+    "guide_retrouver": trois(
+        'You can read this again at any time in “{page}”.',
+        'この内容は「{page}」でいつでも確認できます。',
+        '随时可以在“{page}”中再次查看。'),
+    "guide_compris": trois(
+        'Got it',
+        '了解',
+        '知道了'),
+    "guide_accueil": trois(
+        'Install or remove the randomizer.',
+        'ランダマイザーの導入や削除をします。',
+        '安装或移除随机器。'),
+    "guide_generer": trois(
+        'Choose your options and create a new seed: where every item is for one playthrough.',
+        'オプションを選び、新しいシード（1回のプレイでのアイテム配置）を作ります。',
+        '选择选项并创建新种子，即一次游玩中所有物品的位置。'),
+    "guide_seed": trois(
+        'Lost or stuck? Find an item or check a room, without seeing everything.',
+        '迷ったときは、全部を見ずにアイテムを探したり、部屋を調べたりできます。',
+        '迷路或卡住了？可以查找物品或检查房间，而不会看到全部内容。'),
+    "guide_parties": trois(
+        'Keep a seed under a name, and come back to it later.',
+        'シードに名前を付けて保存し、後で戻れます。',
+        '为种子命名保存，以后再继续。'),
+    "guide_sauv": trois(
+        'Back up your saves before a new run, and keep random and normal games apart.',
+        '新しく始める前にセーブをバックアップし、ランダムと通常のプレイを分けて保管します。',
+        '开始新的游玩前请备份存档，并将随机游戏与普通游戏分开保存。'),
+    "guide_qualite": trois(
+        'Change the display settings, and skip doors, logos and the introduction.',
+        '表示設定の変更、ドア演出・ロゴ・イントロのスキップができます。',
+        '更改显示设置，跳过开门动画、标志和开场。'),
+    "guide_archipelago": trois(
+        'Play together with other people, each in their own game.',
+        'ほかの人と、それぞれのゲームで一緒に遊べます。',
+        '与其他人联机，各自游玩自己的游戏。'),
+    "onglet_aide": trois("Help", "ヘルプ", "帮助"),
+    "generer_bloque_releve": trois(
+        "Survey mode is on: turn it off on the Help page to generate a seed.",
+        "調査モードが有効です。シードを生成するには、ヘルプページでオフにしてください。",
+        "调查模式已开启。要生成种子，请先在帮助页中关闭它。"),
     "credits_original": trois(
         'Original project',
         '元のプロジェクト',

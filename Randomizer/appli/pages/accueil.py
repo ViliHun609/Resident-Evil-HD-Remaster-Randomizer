@@ -6,6 +6,7 @@ from tkinter import filedialog, ttk
 
 from .. import i18n, sauvegardes, systeme
 from ..animations import Depliant, animer
+from ..guide import Lignes
 from ..theme import C, melange
 from ..widgets import Bouton, badge, Carte, Defilable, Infobulle, Pastille, Texte, dialogue
 from . import Page
@@ -33,6 +34,16 @@ class Accueil(Page):
         Texte(rappel.corps, P, t("sauv_rappel"), fg=C["texte"]).pack(fill="x")
         Bouton(rappel.corps, P, t("sauv_copier"), self.copier_sauvegardes, icone_="sauvegardes").pack(anchor="w",
                                                                                                     pady=(12, 0))
+        # tout est prêt : ce qu'il faut savoir avant de jouer, jusqu'à « J'ai compris » (ViliHun609, 27/12/2026)
+        self.pli_guide = Depliant(c)
+        self.pli_guide.pack(fill="x")
+        guide = Carte(self.pli_guide.corps, P, t("guide_pret"))
+        guide.pack(fill="x", pady=(0, 12))
+        self.guide = Lignes(guide.corps, self.app)
+        self.guide.pack(fill="x")
+        Texte(guide.corps, P, t("guide_retrouver", page=t("onglet_aide")), fg=C["discret"], taille=9).pack(fill="x",
+                                                                                                    pady=(8, 0))
+        Bouton(guide.corps, P, t("guide_compris"), self.guide_lu).pack(anchor="w", pady=(10, 0))
         etapes = tk.Frame(c, bg=C["fond"])
         etapes.pack(fill="x")
         etapes.columnconfigure(0, weight=1)
@@ -98,6 +109,19 @@ class Accueil(Page):
     # ------------------------------------------------------------------ état
     def a_l_affichage(self):
         self._rappeler()
+        self._guider()
+
+    def _guider(self):
+        e, t = self.app.etat, self.t
+        oui = (e.pret and e.version_ok and bool(e.seed) and e.lancement is not False and not e.releve and
+               self.app.prefs.get("guide_vu") != "1")
+        if oui:
+            self.guide.remplir((("seed", t("nav_seed"), t("guide_seed")), ("sauvegardes", t("sauv_titre"), t("guide_sauv"))))
+        self.pli_guide.ouvrir(oui)
+
+    def guide_lu(self):
+        self.app.prefs.set("guide_vu", "1")
+        self._guider()
 
     def _rappeler(self):
         self.pli_rappel.ouvrir(self.app.copie_auto())
@@ -114,6 +138,7 @@ class Accueil(Page):
 
     def etat_change(self, e):
         self._rappeler()
+        self._guider()
         t = self.t
         self._etape("jeu", e.trouve, Path(e.dossier).name if e.trouve else i18n.sans_pastille(
             t("badge_jeu_introuvable")).split(":")[0], "ok" if e.trouve else "danger")
