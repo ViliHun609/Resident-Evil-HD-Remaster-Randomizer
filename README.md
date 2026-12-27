@@ -6,11 +6,27 @@
 [Resident Evil HD Remaster](https://store.steampowered.com/app/304240/) on Steam. It is a Linux-first fork of
 [Michiy0's randomizer](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer).
 
-**[Install](#install-on-linux)** · [First game](#your-first-game) · [Problems?](#something-does-not-work) · [What changed in this fork](#differences-from-the-original)
+**[Install](#install-on-linux)** · [Why the Linux Edition?](#why-the-linux-edition) · [First game](#your-first-game) · [Problems?](#something-does-not-work)
 
 <p align="center"><img src="images/avant_apres.gif" alt="The same room in the original game, then with the randomizer: the dagger on the table becomes a green herb and the shotgun on the wall becomes a handgun magazine" width="640"><br><sub>The same room, original game then randomizer: the dagger is now a green herb, the shotgun a handgun magazine</sub></p>
 
 > Unofficial **fan project**, not affiliated with Capcom. It contains no game files: you need to own the game on Steam.
+
+## Why the Linux Edition?
+
+The shuffling comes from the [original project](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer), and its new versions are
+brought in here (now 0.9.14.4). The original is made for Windows first. This version is made for Linux first, and adds:
+
+- **A simple install**: one script installs, updates and removes the app on the common Linux distros.
+- **Help with Steam and Proton**: Home shows whether the launch option the game needs is set, and the app warns you when a
+  second screen would make the game lose its resolution.
+- **Safe saves**: backups, and separate save sets for normal and random games.
+- **Several seeds**: keep them under a name in **My runs**, and switch when you like.
+- **Clearer pages**: one short sentence for each option, the full explanation one click away, and “How to play” inside the app.
+- **A lighter, quieter app**: about 20 MB instead of 67, no music or themes, and Discord only if you say yes.
+
+**The original suits you better** if you play on Windows, want another language than English, Japanese or Chinese, or want
+to shuffle the game's music and sounds. Every change in this version is listed in [Changes](docs/changes.md).
 
 ## What it does
 
@@ -19,7 +35,8 @@
 - **Shuffles enemies and doors** (alpha: still being tested, PC app only). Random doors have three levels: Easy, Normal and Hard.
 - **Makes it harder if you like**: remove healing, ammo, ink ribbons or defense items.
 - **Works for Chris and Jill**, from Very Easy to Hard, in a new game or in *Once Again*. Hard is for *Once Again* only.
-- **Helps when you are stuck**: hints that reveal the area first, then the room, and a checklist of what you have found.
+- **Helps when you are stuck**: hints that reveal the area first, then the room, a checklist of what you have found,
+  and a tracker inside the game (F1).
 - **Adds comfort**: door skip, borderless window, 90 / 120 FPS, skipping the logos and the introduction.
 - **Plays online with [Archipelago](docs/archipelago.md)** (beta): your items can be in other players' games.
 - **Leaves your game files alone**: a small file (a DLL) loads with the game and changes things in memory only. One click
@@ -32,16 +49,12 @@ a friend. The app is in English, Japanese and Chinese.
 
 <table>
 <tr>
-<td align="center"><img src="images/appli_generer_en.png" alt="Generate a seed: character, game type, difficulty" width="420"><br><sub>Generate a seed: character, game type, difficulty</sub></td>
-<td align="center"><img src="images/appli_chaos_en.png" alt="Chaos: every risky option says what can go wrong" width="420"><br><sub>Chaos: every risky option says what can go wrong</sub></td>
+<td align="center"><img src="images/appli_accueil_en.png" alt="Home: four steps, ticked when they are done" width="400"><br><sub>Home: four steps, ticked when they are done</sub></td>
+<td align="center"><img src="images/appli_generer_en.png" alt="Generate a seed: character, game type, difficulty" width="400"><br><sub>Generate a seed: character, game type, difficulty</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="images/appli_objets_en.png" alt="My seed: find an item, one hint at a time" width="420"><br><sub>My seed: find an item, one hint at a time</sub></td>
-<td align="center"><img src="images/appli_spoiler_en.png" alt="My seed: the full spoiler, by area" width="420"><br><sub>My seed: the full spoiler, by area</sub></td>
-</tr>
-<tr>
-<td align="center"><img src="images/appli_accueil_en.png" alt="Home: four steps, ticked when they are done" width="420"><br><sub>Home: four steps, ticked when they are done</sub></td>
-<td align="center"><img src="images/appli_qualite_en.png" alt="Quality of Life: display settings and comfort" width="420"><br><sub>Quality of Life: display settings and comfort</sub></td>
+<td align="center"><img src="images/appli_objets_en.png" alt="My seed: find an item, one hint at a time" width="400"><br><sub>My seed: find an item, one hint at a time</sub></td>
+<td align="center"><img src="images/appli_qualite_en.png" alt="Quality of Life: display settings and comfort" width="400"><br><sub>Quality of Life: display settings and comfort</sub></td>
 </tr>
 </table>
 
@@ -147,11 +160,7 @@ saves by itself. You can also make your own backups and name them, such as “Be
 game's map, the keys and weapons you have found, and a small plan of the room. **T** hides or shows them. The game does not pause
 behind the menu, so open it somewhere safe. It is on by default; turn it off in **Quality of Life**.
 
-<p align="center"><img src="images/appli_sauvegardes_en.png" alt="Saves: two save sets and the list of backups" width="720"></p>
-
-**My seed** keeps your hints and ticks for each seed, even after you close the app:
-
-<p align="center"><img src="images/appli_ma_seed.gif" alt="My seed: opening a category, ticking found items, revealing a hint and searching" width="720"></p>
+**My seed** keeps your hints and ticks for each seed, even after you close the app.
 
 ## Something does not work
 
@@ -229,41 +238,6 @@ Bonus weapons: 2/2 identified. Updated 2026-12-23.
 of the game's backgrounds much cleaner and more detailed. Copy its `nativePC` folder into the game folder and overwrite the
 files.
 
-## Differences from the original
-
-This is a modified version of [Michiy0's Resident Evil HD Remaster Randomizer](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer), based on its version 0.9.14.4. Its goals: Linux first, a
-simple installation, and a lighter, clearer app.
-
-| Date | Change |
-|---|---|
-| 2026‑12‑27 | **How to play**, inside the app: a card on Home once everything is ready, and a section on the Help page (before: “Help the project”) with the game's keys and what each page is for |
-| 2026‑12‑27 | **Original's version 0.9.14.4** brought in: the in-game menu (F1) and tracker, and a path search that avoids doors locked from the other side. Its Sounds & Music page is not included |
-| 2026‑12‑27 | **My runs**, a new page: keep the installed seed under a name and switch between saved seeds, with a reminder when the save set doesn't match |
-| 2026‑12‑27 | **Discord**: room names without their technical code, and Quality of Life says that the app must stay open on Linux |
-| 2026‑12‑24 | **Linux first**: `install.sh` installs, updates and removes the app. Updates and “Report a problem” use this fork |
-| 2026‑12‑24 | **Home**: a fourth step for the Steam launch option, ticked when the app finds it in Steam's settings |
-| 2026‑12‑24 | **Generate a seed**: character, game type and difficulty are separate choices. Each option has one short sentence, with the full text behind an arrow. Risk labels in Chaos, “Select all / none” for the lists |
-| 2026‑12‑24 | **My seed**, rebuilt: seed summary, “Find an item” with “Found” ticks, “Check a room”, filters in the spoiler, progress saved for each seed, animations, search shortcuts |
-| 2026‑12‑24 | **Quality of Life**: one short sentence per setting. Save stays in view, and each unsaved setting shows its previous value and can be undone. Settings are locked while the game runs, and the refresh rate chosen in the game is kept |
-| 2026‑12‑24 | **Archipelago**, rebuilt: numbered steps that tick themselves, one player name, clear messages next to the field to fix, and a warning before a solo seed is replaced. A Play tab shows progress, players and the latest items, and the log includes what happened during the game |
-| 2026‑12‑24 | **Help the project**, rebuilt: “Prepare a report” gathers what is needed to find a problem, without personal details, and shows it before you share it. Survey mode is folded away |
-| 2026‑12‑24 | **Animations**: the red marker slides along the sidebar, pages roll in, the sidebar glides open and closed, messages slide in and out, buttons change colour softly, and tabs and notices glide on every page |
-| 2026‑12‑24 | **Saves page**: back up the game's saves and switch between sets of 8 slots, with a warning when the set and the seed don't match, and steps for Steam Cloud problems |
-| 2026‑12‑25 | **Version numbers** are dates, such as 2026.12.25, so they cannot be confused with the original's. Releases are built and tried on six distros by GitHub |
-| 2026‑12‑25 | **Two screens on Linux**: when the smaller screen counts as the main one, the game loses its resolution (“Unknown”) and opens in a small window. Quality of Life and the Launch button now say so, and one click changes the main screen |
-| 2026‑12‑25 | **Automatic backups**: the saves of a random game are backed up when the game closes. Your own backups can have a name and are listed separately, and Saves always shows a reminder to back up |
-| 2026‑12‑25 | **Sliding choices**: on Generate a seed, the coloured line slides between characters and difficulties, like on the tabs. The Stable / Test switch in the sidebar does the same, and the update notice below it opens softly |
-| 2026‑12‑25 | **My seed** finds the installed seed even if another copy of the app created it, and says so when its details are missing |
-| 2026‑12‑25 | **Original's version 0.9.14.3** brought in: levels for random doors, removed items, self-defense guns everywhere, Archipelago world 0.7.7. Its path search is a **Find a path** tab in My seed |
-| 2026‑12‑24 | **Game running**: on Linux, a screen recorder or another program that only mentions the game no longer locks the app. |
-| 2026‑12‑24 | **Credits**, rebuilt: tiles that fit any window width, a link to the original project, and thanks for the tools and fonts used |
-| 2026‑12‑24 | **New look**: Lucide icons, JetBrains Mono for titles and numbers, and nothing cut off in narrow windows |
-| 2026‑12‑24 | **Lighter**: seasonal themes, music, voice clips and unused controller code removed. The Linux app went from about 67 MB to 20 MB |
-| 2026‑12‑24 | **Discord**: showing your game is off by default, and the PC app asks once at first start |
-| 2026‑12‑24 | **Languages**: English, Japanese and Chinese; the others are no longer shown |
-| 2026‑12‑24 | **Ko-fi**: the link has its own section, which explains that donations go to the original creator |
-| 2026‑12‑24 | **README**: rewritten for Linux and in English only, with separate pages for Archipelago and developers |
-
 ## Credits
 
 - **Linux Edition**: [ViliHun609](https://github.com/ViliHun609), maintainer of this fork.
@@ -282,4 +256,6 @@ simple installation, and a lighter, clearer app.
 
 ## License
 
-GPLv3, like the original project — see [LICENSE](LICENSE).
+GPLv3, like the original project: see [LICENSE](LICENSE). This is a modified version of
+[Michiy0's Resident Evil HD Remaster Randomizer](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer), changed since
+24 December 2026: see [Changes](docs/changes.md).

@@ -1,0 +1,70 @@
+# Changes in the Linux Edition
+
+What differs from [Michiy0's original randomizer](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer), newest version first.
+For a short overview, see [Why the Linux Edition?](../README.md#why-the-linux-edition)
+
+- **New**: something you could not do before
+- **Improved**: something that existed and now works better
+- **Small changes**: details and fixes
+- **Removed**: left out on purpose
+
+## 2026.12.27 (not released yet)
+
+**New**
+
+- **In-game menu and tracker** (F1), from the original's version 0.9.14.4
+- **My runs**: keep seeds under a name and switch between them
+- **How to play**, inside the app: a card on Home and a section on the Help page
+
+**Small changes**
+
+- Find a path avoids doors locked from the other side (original's 0.9.14.4)
+- Discord shows room names without their technical code, and the app says it must stay open on Linux
+- “Help the project” is now called “Help”
+
+**Removed**
+
+- The original's new Sounds & Music page is not included
+
+## 2026.12.25.2 (test version, 25 December 2026)
+
+**New**
+
+- **Random door levels, removed items and self-defense guns everywhere**, from the original's version 0.9.14.3, with
+  Archipelago world 0.7.7
+- **Find a path**, a tab in My seed for random doors
+
+**Small changes**
+
+- My seed finds the installed seed even if another copy of the app created it
+- The coloured line slides between characters, difficulties and Stable / Test
+
+## 2026.12.25 (first release, changes made on 24 and 25 December 2026)
+
+**New**
+
+- **Linux first**: `install.sh` installs, updates and removes the app. Updates and problem reports use this version's page
+- **Saves page**: backups, named or automatic after a random game, and separate sets of 8 slots
+- **Steam launch option**: a fourth step on Home, ticked when it is set in Steam
+- **Two screens on Linux**: the app warns when the game would lose its resolution, and one click fixes it
+- **Problem report**: gathers what is needed, without personal details, and shows it before you share it
+
+**Improved**
+
+- **My seed**: find an item, check a room, tick what you found; progress is kept for each seed
+- **Generate a seed**: separate choices for character, game type and difficulty, and a short sentence for each option
+- **Quality of Life**: unsaved settings show their old value and can be undone
+- **Archipelago**: numbered steps, clear messages, and a Play tab with progress, players and latest items
+- **Look**: new icons and title font, soft animations, nothing cut off in narrow windows
+
+**Small changes**
+
+- Discord is off until you say yes
+- The app no longer thinks the game is running because of a screen recorder
+- Version numbers are dates, so they cannot be confused with the original's
+- Credits, the Ko-fi section and the README are rewritten
+
+**Removed**
+
+- Seasonal themes, music, voice clips and unused controller code: the Linux app went from about 67 MB to 20 MB
+- Languages other than English, Japanese and Chinese

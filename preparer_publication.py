@@ -44,6 +44,7 @@ FICHIERS = {
     "docs/LISEZ-MOI_windows.txt": "docs/LISEZ-MOI_windows.txt",
     "docs/LISEZ-MOI_linux.txt": "docs/LISEZ-MOI_linux.txt",
     "docs/archipelago.md": "docs/archipelago.md",
+    "docs/changes.md": "docs/changes.md",
     "docs/developers.md": "docs/developers.md",
     "docs/README_windows.txt": "docs/README_windows.txt",
     "docs/README_linux.txt": "docs/README_linux.txt",

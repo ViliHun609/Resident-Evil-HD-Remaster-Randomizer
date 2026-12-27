@@ -1,7 +1,7 @@
 # To do
 
-What is planned for the Linux Edition, in order. Finished changes are listed in the README, under
-[Differences from the original](README.md#differences-from-the-original).
+What is planned for the Linux Edition, in order. Finished changes are listed in
+[docs/changes.md](docs/changes.md).
 
 ## Now: the app's pages
 
@@ -38,7 +38,6 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
 - [x] In the game (2026-12-27): F1 opens the menu, arrows change a setting, Esc closes it, and the game ignores the keys meanwhile
 - [ ] In the game: dots on the map disappear when an item is taken, and the key grid and room plan are right
 - [ ] In the game: the same with a controller, and with random doors
-- [ ] Retake the README picture of Quality of Life
 
 ## Next: rework the README together
 
@@ -47,7 +46,9 @@ ViliHun609 decides what it should say; no rewrite before these are answered.
 - [ ] Who reads it first, and what should they know after ten seconds?
 - [ ] Go through it section by section: keep, shorten, move to `docs/`, or remove
 - [ ] What the app now explains by itself (“How to play”) can be shorter here
-- [ ] Choose the pictures, then retake the outdated ones (Home, Quality of Life, Help)
+- [x] Four screenshots instead of six, retaken (2026-12-27)
+- [x] “Why the Linux Edition?” near the top; the full change list moved to `docs/changes.md`, grouped by version (2026-12-27)
+- [x] “Around the app”: its two old pictures removed (2026-12-27)
 - [ ] Write it section by section, each one read and approved before the next
 
 ## Done: the original's 0.9.14.3 (branch `merge-0.9.14.3`)
