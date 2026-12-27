@@ -1,6 +1,6 @@
-# Builds the Linux app on Ubuntu 22.04, tries it and the installer on several distros, and for a version tag
-# (v2026.12.25) prepares a DRAFT release. Nothing is public until someone presses "Publish release" on GitHub.
-name: Linux release
+# Builds the Linux app on Ubuntu 22.04, tries it and the installer on several distros, builds and tries the Windows app
+# on Windows, and for a version tag (v2026.12.25) prepares a DRAFT release. Nothing is public until someone presses "Publish release" on GitHub.
+name: Release
 
 on:
   push:
@@ -11,6 +11,7 @@ on:
       - install.sh
       - DLL/**
       - Randomizer/*.sh
+      - Randomizer/*.bat
       - Randomizer/appli/version.py
   workflow_dispatch:
 
@@ -43,6 +44,54 @@ jobs:
           name: linux
           path: publication/*-linux.tar.gz
           if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dll                    # the Windows app carries exactly the same DLL
+          path: DLL/xinput1_4.dll
+          if-no-files-found: error
+
+  windows:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Tools
+        run: python -m pip install --quiet openpyxl pyinstaller pillow
+      - uses: actions/download-artifact@v8
+        with:
+          name: dll
+          path: DLL
+      - name: Try every page
+        run: python .github/test_windows.py pages pictures
+      - name: Build
+        shell: cmd
+        run: Randomizer\construire_exe.bat
+      - name: Try the program
+        run: python .github/test_windows.py exe "Randomizer/dist/Resident Evil HD Remaster Randomizer.exe" pictures
+      - name: Pack
+        shell: bash
+        run: |
+          version="$(sed -n 's/^VERSION = "\(.*\)".*/\1/p' Randomizer/appli/version.py | tr -d '\r')"
+          mkdir pack publication
+          cp "Randomizer/dist/Resident Evil HD Remaster Randomizer.exe" pack/
+          cp docs/README_windows.txt pack/README.txt
+          cp docs/LISEZ-MOI_windows.txt pack/LISEZ-MOI.txt
+          cp LICENSE pack/LICENSE.txt
+          (cd pack && 7z a -tzip "../publication/ResidentEvilHDRemasterRandomizer-v$version-windows.zip" .)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: publication/*-windows.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: windows-pictures
+          path: pictures
 
   try:
     needs: build
@@ -89,7 +138,7 @@ jobs:
 
   draft:
     if: github.ref_type == 'tag'
-    needs: try
+    needs: [try, windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -99,6 +148,10 @@ jobs:
         with:
           name: linux
           path: publication
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows
+          path: publication
       - name: Prepare a draft release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -106,5 +159,5 @@ jobs:
           # a test version (VERSION_DE_TEST in version.py) arrives with "Set as a pre-release" already ticked
           pre=""
           if grep -q '^VERSION_DE_TEST = True' Randomizer/appli/version.py; then pre="--prerelease"; fi
-          gh release create "$GITHUB_REF_NAME" publication/*-linux.tar.gz --draft $pre --verify-tag \
+          gh release create "$GITHUB_REF_NAME" publication/*-linux.tar.gz publication/*-windows.zip --draft $pre --verify-tag \
             --title "Linux Edition ${GITHUB_REF_NAME#v}" --notes-file docs/release_notes.md
