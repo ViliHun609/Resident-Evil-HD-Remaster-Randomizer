@@ -36,10 +36,11 @@ What is planned for the Linux Edition, in order. Finished changes are listed in
 - [x] For new players: “Ready to play” card on Home, “How to play” on the Help page. They show the player's own keys
 - [ ] Decide on the Sounds & Music page (shuffle the game's sounds or use your own). It adds three libraries to the app
 - [x] In the game (2026-12-27): F1 opens the menu, arrows change a setting, Esc closes it, and the game ignores the keys meanwhile
-- [ ] In the game: dots on the map disappear when an item is taken, and the key grid and room plan are right
-- [ ] In the game: the same with a controller, and with random doors
-- [ ] Publish 2026.12.27 as a test version (draft prepared 2026-12-27)
-- [ ] Once proven: the same as a stable release (`VERSION_DE_TEST = False`), so that `install.sh` gives it to new players
+- [x] In the game (2026-12-27): dots on the map disappear when an item is taken, and the key grid and room plan are right
+- [x] In the game (2026-12-27): the same with a controller
+- [ ] In the game: the tracker with random doors
+- [x] Published 2026.12.27 as a test version (2026-12-27)
+- [ ] Publish 2026.12.27.2, the same as a stable release (`VERSION_DE_TEST = False`), so that `install.sh` gives it to new players
 
 ## Next: rework the README together
 

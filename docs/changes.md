@@ -8,7 +8,7 @@ For a short overview, see [Why the Linux Edition?](../README.md#why-the-linux-ed
 - **Small changes**: details and fixes
 - **Removed**: left out on purpose
 
-## 2026.12.27 (test version, 27 December 2026)
+## 2026.12.27.2 (27 December 2026; first as the test version 2026.12.27)
 
 **New**
 
