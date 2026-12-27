@@ -50,7 +50,9 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
 - [ ] A history of the player's playthroughs: seed, character, difficulty, options, date and play time
 - [ ] Add a note to a run (such as “soft locked at 508”), and mark it as finished
 - [ ] Install an old seed again from its run
-- [ ] Before starting: hear the user's own page idea, which may fit into this one or an existing page
+- [ ] Saved seeds, the same way as the save sets: keep the installed seed under a name, switch between saved seeds, rename and
+  delete them. Keep the seed itself, not only its number and options, since a later version may draw it differently. Only while
+  the game is closed
 
 ## To test
 
@@ -125,9 +127,10 @@ the randomizer's logo and a link to this project. The seed number only if the pl
 
 Fix or tidy:
 
-- [ ] Remove the technical code after the room name, such as “(105)”
-- [ ] Works on Linux only while the app is open: say so more clearly, or find a way around it
-- [ ] Try it in a real game, on Linux and on Windows
+- [x] Room names without the technical code, such as “(105)” (seen on Discord, 2026-12-27)
+- [x] Quality of Life says that it works on Linux only while the app is open
+- [x] Tried in a real game on Linux: menus, character, difficulty, room and time (2026-12-27)
+- [ ] Try it in a real game on Windows
 - [ ] Use this fork's own Discord application and logo (today both are the original project's)
 
 Ideas, could show:

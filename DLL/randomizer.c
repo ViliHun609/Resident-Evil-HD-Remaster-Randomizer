@@ -706,7 +706,9 @@ static void discord_tour(void)
         if (g_nb_ennemis_seed) _snprintf(l1 + n, sizeof l1 - 1 - n, " \xC2\xB7 %s", g_textes_discord[TD_ENNEMIS]);
     }
     nom = nom_de_piece(piece);
-    _snprintf(l2, sizeof l2 - 1, nom ? "%s (%lX)" : "%s(%lX)", nom ? nom : "", (unsigned long)piece);
+    /* le nom seul (ViliHun609, 27/12/2026) : chaque pièce a le sien ; le code ne sert que pour une pièce sans nom */
+    if (nom) _snprintf(l2, sizeof l2 - 1, "%s", nom);
+    else _snprintf(l2, sizeof l2 - 1, "(%lX)", (unsigned long)piece);
     l2[sizeof l2 - 1] = 0;
     discord_activite(l1, l2);
 }

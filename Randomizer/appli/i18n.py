@@ -544,6 +544,14 @@ NOUVEAUX = {
         "Your profile shows what you are playing.",
         "プロフィールにプレイ中の内容を表示します。",
         "个人资料会显示你正在玩的内容。"),
+    "qdv_court_Discord_linux": trois(
+        "Shows what you are playing, only while this app is open.",
+        "プレイ中の内容を表示します（このアプリを開いている間のみ）。",
+        "显示你正在玩的内容，仅在本应用打开时有效。"),
+    "discord_note_linux": trois(
+        "On Linux, the game cannot reach Discord by itself: this app passes it on. If you close the app, it disappears from your profile.",
+        "Linuxでは、ゲームから直接Discordに接続できないため、このアプリが中継します。アプリを閉じると、プロフィールから消えます。",
+        "在 Linux 上，游戏无法直接连接 Discord，由本应用转发。关闭本应用后，个人资料中就不再显示。"),
     "qdv_court_DiscordSeed": trois(
         "Others could use it to see where your items are.",
         "他の人がアイテムの場所を調べられるようになります。",

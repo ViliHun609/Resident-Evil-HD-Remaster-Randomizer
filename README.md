@@ -231,6 +231,7 @@ simple installation, and a lighter, clearer app.
 
 | Date | Change |
 |---|---|
+| 2026‑12‑27 | **Discord**: room names without their technical code, and Quality of Life says that the app must stay open on Linux |
 | 2026‑12‑24 | **Linux first**: `install.sh` installs, updates and removes the app. Updates and “Report a problem” use this fork |
 | 2026‑12‑24 | **Home**: a fourth step for the Steam launch option, ticked when the app finds it in Steam's settings |
 | 2026‑12‑24 | **Generate a seed**: character, game type and difficulty are separate choices. Each option has one short sentence, with the full text behind an arrow. Risk labels in Chaos, “Select all / none” for the lists |

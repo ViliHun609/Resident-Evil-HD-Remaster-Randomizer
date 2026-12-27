@@ -142,7 +142,8 @@ class Qualite(Page):
         discord = Carte(self.droite, P, t("carte_discord"))
         discord.pack(fill="both", expand=True, pady=(12, 0))
         option(discord.corps, "Discord", "discord_activer",
-               t("discord_note") + (" " + t("discord_note_linux") if systeme.SOUS_LINUX else ""), premier=True)
+               t("discord_note") + (" " + t("discord_note_linux") if systeme.SOUS_LINUX else ""),
+               court="qdv_court_Discord_linux" if systeme.SOUS_LINUX else None, premier=True)
         self.pli_seed = Depliant(discord.corps)                 # sans objet tant que Discord est éteint
         self.pli_seed.pack(fill="x")
         option(self.pli_seed.corps, "DiscordSeed", "discord_seed", t("discord_note_seed"))
