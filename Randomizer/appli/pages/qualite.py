@@ -12,6 +12,9 @@ from ..widgets import Bouton, Carte, Defilable, Interrupteur, Texte
 from . import Page
 
 
+ACTIVES = ("MenuJeu",)                    # options actives sans rien dans randomizer.ini
+
+
 class Qualite(Page):
     sous = "qdv_sous"
 
@@ -139,6 +142,10 @@ class Qualite(Page):
                                                  "qdv_note_passer_ouverture"))):
             option(confort.corps, nom, titre, t(note), premier=not i)
 
+        # interface en jeu (projet d'origine, 27/12/2026) : active de base, tout le reste se règle dans le jeu avec F1
+        interface = Carte(self.droite, P, t("carte_interface"))
+        interface.pack(fill="x", pady=(12, 0))
+        option(interface.corps, "MenuJeu", "interface_activer", t("interface_note"), premier=True)
         discord = Carte(self.droite, P, t("carte_discord"))
         discord.pack(fill="both", expand=True, pady=(12, 0))
         option(discord.corps, "Discord", "discord_activer",
@@ -261,7 +268,8 @@ class Qualite(Page):
         dossier = self.app.dossier_jeu.get()
         self._chargement = True
         for option, var in self.options.items():
-            var.set(bool(dossier) and systeme.lire_ini(dossier, option) == "1")
+            valeur = systeme.lire_ini(dossier, option) if dossier else None
+            var.set(bool(dossier) and (valeur != "0" if option in ACTIVES else valeur == "1"))
         self._chargement = False
         self._verrouiller(tourne)
         self._peindre_avis()
@@ -439,6 +447,10 @@ class Qualite(Page):
             if option == "Discord":                         # le refus est écrit aussi (voir systeme.appliquer_discord)
                 systeme.ecrire_ini(dossier, option, "1" if voulu else "0")
                 self.app.prefs.set("discord", "1" if voulu else "0")
+            elif option in ACTIVES:                         # on n'écrit que le refus
+                systeme.ecrire_ini(dossier, option, None if voulu else "0")
+                if voulu:
+                    self.app.executer(systeme.ecrire_interface, None, dossier, self.app.langue)
             else:
                 systeme.ecrire_ini(dossier, option, "1" if voulu else None)
         except systeme.JeuLance:

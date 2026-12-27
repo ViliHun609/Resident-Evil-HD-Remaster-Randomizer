@@ -292,6 +292,7 @@ class Application(tk.Tk):
         """Activité Discord (envoyée par la DLL) : ses textes suivent la langue de l'appli."""
         if self.etat.trouve and self.etat.dll == "ok":
             systeme.ecrire_textes_discord(self.etat.dossier, self.langue)
+            self.executer(systeme.ecrire_interface, None, self.etat.dossier, self.langue)
 
     def _bloquee(self, nom):
         """Page fermée : sans la DLL à jour ; et « Générer » tant que le mode relevé est coché (Nefer, 18/12/2026 :

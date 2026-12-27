@@ -134,7 +134,7 @@ new game, the difficulty is your answer to “What is your play style?”:
 | **My seed** | Find an item, check a room, find a path when doors are random, or see the full spoiler |
 | **My runs** | Keep seeds under a name and switch between them |
 | **Saves** | Back up your saves, and keep separate sets of 8 slots for normal and random games |
-| **Quality of Life** | Change the display settings, skip doors, logos and the introduction |
+| **Quality of Life** | Change the display settings, skip doors, logos and the introduction, turn the in-game menu on or off |
 | **Archipelago** | Play with other people ([guide](docs/archipelago.md)) |
 | **Help the project** | Survey enemies for the project, support the original creator |
 
@@ -142,6 +142,10 @@ new game, the difficulty is your answer to “What is your play style?”:
 Start it with a copy of your saves to keep your unlocked extras. If Steam brings old saves back, open
 “Fix a Steam Cloud problem” on the page. After a random game, the app backs up your
 saves by itself. You can also make your own backups and name them, such as “Before modding”.
+
+**In the game**, press **F1** (or **LB + RB + Start** on a controller) for a menu that sets what you see: the items left on the
+game's map, the keys and weapons you have found, and a small plan of the room. **T** hides or shows them. The game does not pause
+behind the menu, so open it somewhere safe. It is on by default; turn it off in **Quality of Life**.
 
 <p align="center"><img src="images/appli_sauvegardes_en.png" alt="Saves: two save sets and the list of backups" width="720"></p>
 
@@ -227,11 +231,12 @@ files.
 
 ## Differences from the original
 
-This is a modified version of [Michiy0's Resident Evil HD Remaster Randomizer](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer), based on its version 0.9.14.3. Its goals: Linux first, a
+This is a modified version of [Michiy0's Resident Evil HD Remaster Randomizer](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer), based on its version 0.9.14.4. Its goals: Linux first, a
 simple installation, and a lighter, clearer app.
 
 | Date | Change |
 |---|---|
+| 2026‑12‑27 | **Original's version 0.9.14.4** brought in: the in-game menu (F1) and tracker, and a path search that avoids doors locked from the other side. Its Sounds & Music page is not included |
 | 2026‑12‑27 | **My runs**, a new page: keep the installed seed under a name and switch between saved seeds, with a reminder when the save set doesn't match |
 | 2026‑12‑27 | **Discord**: room names without their technical code, and Quality of Life says that the app must stay open on Linux |
 | 2026‑12‑24 | **Linux first**: `install.sh` installs, updates and removes the app. Updates and “Report a problem” use this fork |

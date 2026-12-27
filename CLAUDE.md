@@ -58,7 +58,7 @@ Importing survey logs: `python Randomizer/importer_journal.py journal.txt --pers
 - `appli/modele.py` declares each player option **once**, in `SECTIONS`, with its dependencies, exclusions and Archipelago `.yaml` name; `ARGUMENTS` maps it to the `produire()` parameter. The Generate page, summary, presets, `.yaml` and generator call all read from there.
 - `deck/choix.py` reuses that model by replacing the module's `tk` with plain Python variables, so `modele.py` must use nothing from Tk beyond `BooleanVar`/`StringVar`.
 - The PC app must start fast: heavy imports (`generateur_seed` pulls in openpyxl), finding the game and hashing the exe run in threads, and pages are built on first visit.
-- No themes, music or decoration in this fork (removed on purpose; don't bring them back when merging upstream).
+- No themes, music or decoration in this fork (removed on purpose; don't bring them back when merging upstream). Upstream's Sounds & Music page (0.9.14.4) is left out too, for now: it needs numpy, soundfile and miniaudio. The DLL part is there and stays idle.
 - Icons are white Lucide PNGs in `Randomizer/icones/` (96 px), tinted by `widgets.image_icone()` / `EtiquetteIcone`. JetBrains Mono (`Randomizer/polices/`) is loaded for this process only by `theme.charger_polices()`, with system fonts as fallback.
 - Discord activity is off unless the player says yes: `systeme.discord_a_demander()` / `appliquer_discord()`, asked once by the PC app.
 - `appli/rapport.py` builds the problem report and strips personal details (`nettoyer`): anything new added to it must go through that. The app never sends it.
@@ -75,7 +75,7 @@ Importing survey logs: `python Randomizer/importer_journal.py journal.txt --pers
 
 ### DLL (`DLL/`)
 
-`randomizer.c` poses as `xinput1_4.dll` and forwards the controller functions to the real one. A hardware breakpoint (DR0) at `bhd.exe+1512ED` catches item pick-ups. `messages_jeu.c` draws in-game messages, `discord.c` handles Discord activity (under Proton, the app relays it through `appli/discord_linux.py`).
+`randomizer.c` poses as `xinput1_4.dll` and forwards the controller functions to the real one. A hardware breakpoint (DR0) at `bhd.exe+1512ED` catches item pick-ups. `messages_jeu.c` draws in-game messages, `menu_jeu.h` the F1 settings menu and `lieux_carte.h` holds the tracker's item places (texts written by `textes_interface.py`, settings in `randomizer_interface.ini`, off with `MenuJeu=0`), `discord.c` handles Discord activity (under Proton, the app relays it through `appli/discord_linux.py`).
 
 - `bhd.exe` is encrypted on disk by SteamStub: only patch memory, and always check the original bytes first. The DLL must stay idle on any game version other than the supported 9,640,360-byte exe.
 - `dinput8.dll` is left free for BhdTool, which must keep working alongside.

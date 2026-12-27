@@ -540,6 +540,16 @@ NOUVEAUX = {
         "The game starts straight on the title screen.",
         "起動するとすぐにタイトル画面になります。",
         "启动后直接进入标题画面。"),
+    "carte_interface": trois("In-game menu and tracker", "ゲーム内メニューとトラッカー", "游戏内菜单和追踪器"),
+    "interface_activer": trois("Show the menu and tracker in the game", "ゲーム内にメニューとトラッカーを表示", "在游戏中显示菜单和追踪器"),
+    "qdv_court_MenuJeu": trois(
+        "Press F1 in the game to choose what you see.",
+        "ゲーム中に F1 を押すと、表示内容を選べます。",
+        "在游戏中按 F1 选择要显示的内容。"),
+    "interface_note": trois(
+        "It can show the items left on the game's map, the keys and weapons you have found, and a small plan of the room. On a controller: LB + RB + Start. The game does not pause behind the menu. When this is off, nothing is shown, not even Archipelago messages.",
+        "マップに残っているアイテム、入手した鍵と武器、部屋の見取り図を表示できます。コントローラーでは LB + RB + Start。メニュー中もゲームは止まりません。オフにすると、Archipelago のメッセージも含めて何も表示されません。",
+        "可显示地图上剩余的物品、已找到的钥匙和武器，以及房间的小平面图。手柄请按 LB + RB + Start。打开菜单时游戏不会暂停。关闭后不显示任何内容，包括 Archipelago 消息。"),
     "qdv_court_Discord": trois(
         "Your profile shows what you are playing.",
         "プロフィールにプレイ中の内容を表示します。",

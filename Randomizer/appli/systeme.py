@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -199,6 +200,19 @@ def ecrire_textes_discord(dossier, langue):
         fichier.write_bytes(contenu)
     except OSError:
         pass
+
+
+_interface_faite, _verrou_interface = {}, threading.Lock()
+
+
+def ecrire_interface(dossier, langue):
+    """Textes et icônes de l'interface en jeu (menu, tracker, messages), sauf si le joueur l'a coupée. Dans un fil."""
+    with _verrou_interface:                  # appelée à chaque relecture de l'état du jeu : écrite une fois
+        if _interface_faite.get(str(dossier)) == langue or lire_ini(dossier, "MenuJeu") == "0":
+            return
+        import textes_interface
+        if textes_interface.ecrire(dossier, langue):
+            _interface_faite[str(dossier)] = langue
 
 
 class JeuLance(Exception):

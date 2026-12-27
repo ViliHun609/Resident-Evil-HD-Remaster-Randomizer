@@ -55,6 +55,9 @@ FICHIERS = {
     "DLL/messages_jeu.c": "DLL/messages_jeu.c",          # messages en jeu (Archipelago), compilé avec randomizer.c
     "DLL/discord.c": "DLL/discord.c",
     "DLL/noms_pieces.h": "DLL/noms_pieces.h",
+    "DLL/interface_jeu.h": "DLL/interface_jeu.h",
+    "DLL/menu_jeu.h": "DLL/menu_jeu.h",                  # menu de réglages en jeu
+    "DLL/lieux_carte.h": "DLL/lieux_carte.h",            # tracker : points des objets sur la carte
     "DLL/xinput1_4.def": "DLL/xinput1_4.def",
     "DLL/compiler.bat": "DLL/compiler.bat",
     "DLL/compiler.sh": "DLL/compiler.sh",
@@ -97,6 +100,7 @@ FICHIERS = {
     "Randomizer/noms_objets.py": "Randomizer/noms_objets.py",
     "Randomizer/logique_cles.py": "Randomizer/logique_cles.py",
     "Randomizer/modeles_sol.py": "Randomizer/modeles_sol.py",
+    "Randomizer/textes_interface.py": "Randomizer/textes_interface.py",   # textes de l'interface en jeu
     "Randomizer/icones_jeu.py": "Randomizer/icones_jeu.py",  # planche d'icônes fabriquée depuis le jeu du joueur
     "Randomizer/qualite_vie.py": "Randomizer/qualite_vie.py",  # onglet Qualité de vie (réglages config.ini du jeu)
     "Randomizer/steam_raccourci.py": "Randomizer/steam_raccourci.py",  # bouton « Ajouter à Steam »
