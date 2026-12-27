@@ -67,6 +67,8 @@ jobs:
           path: DLL
       - name: Try every page
         run: python .github/test_windows.py pages pictures
+      - name: Try the connection on a new Windows
+        run: python .github/test_windows.py online pictures
       - name: Build
         shell: cmd
         run: Randomizer\construire_exe.bat

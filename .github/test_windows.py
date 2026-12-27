@@ -2,6 +2,7 @@
 game folder, then the finished .exe. No game needed. Pictures and the result go to the output folder.
     python .github/test_windows.py pages <output folder>
     python .github/test_windows.py exe <the .exe> <output folder>
+    python .github/test_windows.py online <output folder>       (removes a certificate: only on GitHub's computers)
 """
 import os
 import subprocess
@@ -93,12 +94,43 @@ def exe(program, out):
     subprocess.run(["taskkill", "/f", "/t", "/pid", str(process.pid)], capture_output=True)
 
 
+def online(_):
+    """A recent Windows does not have the certificate of GitHub and archipelago.gg until its own tools ask for it."""
+    if not os.environ.get("GITHUB_ACTIONS"):
+        sys.exit("only on GitHub's computers: it removes a certificate from Windows")
+    import socket
+    import ssl
+    sys.path.insert(0, str(ROOT / "Randomizer"))
+    import mise_a_jour
+
+    def forget():
+        subprocess.run(["powershell", "-NoProfile", "-Command", "Get-ChildItem Cert:\\LocalMachine\\Root,"
+                        "Cert:\\LocalMachine\\AuthRoot,Cert:\\CurrentUser\\Root | ? Subject -match 'ISRG' | Remove-Item"])
+        mise_a_jour._contexte = None
+
+    def refused(host):
+        try:
+            with socket.create_connection((host, 443), 10) as s:
+                ssl.create_default_context().wrap_socket(s, server_hostname=host).close()
+            return False
+        except ssl.SSLCertVerificationError:
+            return True
+    forget()
+    check("without its certificate, Python refuses archipelago.gg", refused("archipelago.gg"))
+    check("Windows fetches it", mise_a_jour.certificat_windows("archipelago.gg") and not refused("archipelago.gg"))
+    forget()
+    check("the update check gets an answer", mise_a_jour.chercher_tout("2026.1.1") is not None)
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     folder = Path(sys.argv[-1]).resolve()
     folder.mkdir(parents=True, exist_ok=True)
     try:
-        pages(folder) if sys.argv[1] == "pages" else exe(Path(sys.argv[2]).resolve(), folder)
+        if sys.argv[1] == "exe":
+            exe(Path(sys.argv[2]).resolve(), folder)
+        else:
+            {"pages": pages, "online": online}[sys.argv[1]](folder)
     except Exception:
         traceback.print_exc()
         check("the test ran to its end", False)
