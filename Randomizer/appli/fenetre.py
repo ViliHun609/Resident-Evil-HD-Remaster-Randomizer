@@ -17,8 +17,8 @@ from .theme import C, melange
 from .widgets import (Bouton, Defilable, EtiquetteIcone, Infobulle, Pastille, case_icone, image_icone, logo_steam,
                       logo_steam_officiel, pixels_icone)
 
-PAGES = ("accueil", "generer", "seed", "sauvegardes", "qualite", "archipelago", "projet", "credits")
-TITRES = {"accueil": "nav_accueil", "generer": "onglet_generer", "seed": "nav_seed", "qualite": "onglet_qualite",
+PAGES = ("accueil", "generer", "seed", "parties", "sauvegardes", "qualite", "archipelago", "projet", "credits")
+TITRES = {"accueil": "nav_accueil", "generer": "onglet_generer", "seed": "nav_seed", "parties": "gard_page", "qualite": "onglet_qualite",
           "sauvegardes": "sauv_titre", "archipelago": "onglet_archipelago", "projet": "onglet_aide", "credits": "credits"}
 VERROUILLEES = {"generer", "seed"}                 # seulement avec la DLL installée et à jour
 VERIF_MAJ_MS = 10 * 60 * 1000
@@ -390,8 +390,11 @@ class Application(tk.Tk):
             self.bulles_rail.append((Infobulle(ic, P, "", cote="droite"), self.t(TITRES[nom])))
 
         # pied de la barre : « Ajouter à Steam » (une action, présentée comme une entrée), puis les réglages
-        pied_rail = tk.Frame(rail, bg=C["rail"])
+        pied_rail = self.rail_pied = tk.Frame(rail, bg=C["rail"])
         pied_rail.pack(side="bottom", fill="x")
+        self.rail_serre = False
+        for w in (rail, pied_rail):
+            w.bind("<Configure>", lambda _: self._serrer_rail(), add="+")
         ligne = tk.Frame(pied_rail, bg=C["rail"], cursor="hand2")
         # trait de séparation au-dessus d'« Ajouter à Steam » (Jojo, 12/12/2026) : il sépare les pages des actions
         tk.Frame(pied_rail, bg=C["bord"], height=1).pack(side="top", fill="x", padx=16, pady=(0, 10))
@@ -765,6 +768,16 @@ class Application(tk.Tk):
     def _cible_trait(self, nom):
         ligne = self.entrees[nom][0]
         return ligne.winfo_x(), ligne.winfo_y(), ligne.winfo_y() + ligne.winfo_height()
+
+    def _serrer_rail(self):
+        """Fenêtre basse : les entrées se rapprochent, pour que la langue et « Quitter » restent visibles (9 pages)."""
+        cases = [e[2].case for e in self.entrees.values()]
+        place = self.rail_dedans.winfo_height() - self.rail_haut.winfo_reqheight() - 40 - self.rail_pied.winfo_reqheight()
+        serre = place < sum(c.winfo_reqheight() + 14 for c in cases)
+        if serre != self.rail_serre and self.rail_dedans.winfo_height() > 1:
+            self.rail_serre = serre
+            for c in cases:
+                c.pack_configure(pady=2 if serre else 6)
 
     def _poser_trait(self):
         """Sans animation : premier affichage, barre réduite ou dépliée."""

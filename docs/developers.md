@@ -29,7 +29,7 @@ Randomizer/
                               systeme.py (disk, preferences), widgets.py, theme.py, liste.py (long lists),
                               animations.py, reglages.py (setting rows),
                               suivi_archipelago.py (live Archipelago game), rapport.py (problem report),
-                              sauvegardes.py (save backups and sets), pages/
+                              sauvegardes.py (save backups and sets), seeds_gardees.py (saved seeds), pages/
   mise_a_jour.py              automatic update from this fork's GitHub Releases
   noms_jeu.py                 official item names, read from the installed game's texts
   generateur_seed.py          seed generation (also command line)

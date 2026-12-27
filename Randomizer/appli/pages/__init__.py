@@ -4,8 +4,8 @@ import tkinter as tk
 
 from ..theme import C
 
-MODULES = {"accueil": "accueil", "generer": "generer", "seed": "seed", "sauvegardes": "sauvegardes", "qualite": "qualite",
-           "archipelago": "archipelago", "projet": "projet", "credits": "credits"}
+MODULES = {"accueil": "accueil", "generer": "generer", "seed": "seed", "parties": "parties", "sauvegardes": "sauvegardes",
+           "qualite": "qualite", "archipelago": "archipelago", "projet": "projet", "credits": "credits"}
 
 
 class Page(tk.Frame):

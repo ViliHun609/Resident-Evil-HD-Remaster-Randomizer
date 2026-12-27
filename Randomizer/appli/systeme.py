@@ -344,6 +344,7 @@ def lire_seed_installee(dossier, seed):
     base = f"seed_{seed[0]}{'_armes' if seed[1] else ''}"
     fichiers = [gardee] + [d / f"{base}{suffixe}.json" for d in (
         DOSSIER_SEEDS, RANDOMIZER / "seeds", donnees / "re-hd-randomizer-linux" / "seeds") for suffixe in ("", "_bonus")]
+    fichiers += sorted((dossier_preferences() / "saved_seeds").glob("*/seed.json"))    # seeds gardées (seeds_gardees.py)
     for f in fichiers:
         try:
             if f.with_suffix(".lua").read_bytes() != du_jeu:

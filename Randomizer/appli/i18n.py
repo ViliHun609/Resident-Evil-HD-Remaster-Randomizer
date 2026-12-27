@@ -1506,6 +1506,154 @@ NOUVEAUX = {
         "Seed {graine} is installed in the game, but its details are not on this computer. It still works in the game. To see it here, create it again with the same number and options.",
         "シード {graine} はゲームに入っていますが、詳細がこのパソコンにありません。ゲームでは問題なく動きます。ここで見るには、同じ番号と設定でもう一度作成してください。",
         "种子 {graine} 已安装到游戏中，但这台电脑上没有它的详细信息。游戏中仍可正常使用。要在这里查看，请用相同的编号和选项重新生成。"),
+    "gard_page": trois(
+        'My runs',
+        'マイプレイ',
+        '我的游玩'),
+    "gard_sous": trois(
+        'Keep seeds under a name and switch between them.',
+        'シードに名前を付けて保存し、切り替えられます。',
+        '为种子命名保存，并随时切换。'),
+    "gard_installee": trois(
+        'Installed seed',
+        'インストール中のシード',
+        '已安装的种子'),
+    "gard_titre": trois(
+        'Saved seeds',
+        '保存したシード',
+        '已保存的种子'),
+    "gard_court": trois(
+        'A save only fits the seed it was started with. When you switch seeds, use the matching save set too.',
+        'セーブは、開始したときのシードでのみ正しく遊べます。シードを切り替えたら、対応するセーブセットも使ってください。',
+        '存档只适用于开始游戏时的种子。切换种子时，也请使用对应的存档组。'),
+    "gard_garder": trois(
+        'Save this seed',
+        'このシードを保存',
+        '保存此种子'),
+    "gard_nom_texte": trois(
+        'Choose a name you will recognize, such as “Jill, random doors”.',
+        '「ジル、ドアランダム」など、分かりやすい名前を付けてください。',
+        '取一个容易辨认的名字，例如“吉尔，随机门”。'),
+    "gard_nom_pris": trois(
+        'Another saved seed already has this name.',
+        'この名前のシードは既にあります。',
+        '已有同名的种子。'),
+    "gard_aucune": trois(
+        'No seed installed',
+        'シードなし',
+        '未安装种子'),
+    "gard_pas_de_jeu": trois(
+        'Game not found',
+        'ゲームが見つかりません',
+        '未找到游戏'),
+    "gard_aucune_aide": trois(
+        'Generate a seed, or use one of your saved seeds below.',
+        'シードを生成するか、下の保存したシードを使ってください。',
+        '请生成一个种子，或使用下方已保存的种子。'),
+    "gard_pas_gardee": trois(
+        'Not saved yet.',
+        'まだ保存されていません。',
+        '尚未保存。'),
+    "gard_archipelago": trois(
+        'This seed belongs to an Archipelago game. It comes back when you connect, so it is not saved here.',
+        'これはArchipelagoのゲームのシードです。接続すると戻るため、ここには保存しません。',
+        '此种子属于 Archipelago 游戏。连接后会自动恢复，因此不在此保存。'),
+    "gard_vide": trois(
+        'No saved seeds yet.',
+        '保存したシードはまだありません。',
+        '还没有已保存的种子。'),
+    "gard_en_service": trois(
+        'Installed',
+        'インストール中',
+        '已安装'),
+    "gard_date": trois(
+        'saved {date}',
+        '{date} に保存',
+        '保存于 {date}'),
+    "gard_utiliser": trois(
+        'Use this seed',
+        'このシードを使う',
+        '使用此种子'),
+    "gard_supprimer": trois(
+        'Delete the saved seed',
+        '保存したシードを削除',
+        '删除已保存的种子'),
+    "gard_utiliser_texte": trois(
+        'It replaces the seed installed in the game. Your saves are not changed.',
+        'ゲームにインストール中のシードを置き換えます。セーブは変更されません。',
+        '它将替换游戏中已安装的种子。你的存档不会改变。'),
+    "gard_utiliser_garde": trois(
+        'The seed installed now is not saved yet, so the app keeps it as “{nom}”.',
+        '現在のシードはまだ保存されていないため、「{nom}」として保存します。',
+        '当前安装的种子尚未保存，应用会将其保存为“{nom}”。'),
+    "gard_utiliser_archipelago": trois(
+        'The seed installed now belongs to an Archipelago game. Connect again on the Archipelago page to get it back.',
+        '現在のシードはArchipelagoのゲームのものです。戻すには、Archipelagoページでもう一度接続してください。',
+        '当前安装的种子属于 Archipelago 游戏。要恢复它，请在 Archipelago 页面重新连接。'),
+    "gard_supprimer_texte": trois(
+        'This saved seed will be gone for good.',
+        'この保存したシードは完全に削除されます。',
+        '此已保存的种子将被永久删除。'),
+    "gard_supprimer_active": trois(
+        'The saved copy will be gone for good. The seed stays installed in the game until you use another one.',
+        '保存したコピーは完全に削除されます。別のシードを使うまで、ゲームにはインストールされたままです。',
+        '已保存的副本将被永久删除。在使用其他种子之前，它仍会保留在游戏中。'),
+    "gard_avis_jeu": trois(
+        'The game is running, so you cannot switch seeds. Close the game first.',
+        'ゲームの実行中はシードを切り替えられません。先にゲームを終了してください。',
+        '游戏正在运行，无法切换种子。请先关闭游戏。'),
+    "gard_avis_serie": trois(
+        'This seed was last used with the save set “{avant}”, but “{active}” is in use now.',
+        'このシードは前回セーブセット「{avant}」で使われましたが、現在は「{active}」が使用中です。',
+        '此种子上次使用的是存档组“{avant}”，但当前使用的是“{active}”。'),
+    "gard_voir_sauv": trois(
+        'Open Saves',
+        'セーブを開く',
+        '打开存档页'),
+    "gard_bonne_serie": trois(
+        'The current set is right',
+        '現在のセットで正しい',
+        '当前存档组是对的'),
+    "gard_fait_garder": trois(
+        '“{nom}” is saved.',
+        '「{nom}」を保存しました。',
+        '“{nom}”已保存。'),
+    "gard_fait_utiliser": trois(
+        '“{nom}” is installed.',
+        '「{nom}」をインストールしました。',
+        '“{nom}”已安装。'),
+    "gard_fait_supprimer": trois(
+        '“{nom}” is deleted.',
+        '「{nom}」を削除しました。',
+        '“{nom}”已删除。'),
+    "gard_err_copie": trois(
+        'The file could not be written or removed (disk full or protected?). The seed in the game was not changed.',
+        'ファイルの書き込みまたは削除に失敗しました（空き容量不足または書き込み禁止？）。ゲームのシードは変更されていません。',
+        '文件无法写入或删除（磁盘已满或受保护？）。游戏中的种子未更改。'),
+    "gard_err_absente": trois(
+        'There is no seed in the game to save.',
+        '保存できるシードがゲームにありません。',
+        '游戏中没有可保存的种子。'),
+    "gard_err_disparue": trois(
+        'This saved seed no longer exists.',
+        'この保存したシードはもうありません。',
+        '此已保存的种子已不存在。'),
+    "gard_err_archipelago": trois(
+        'An Archipelago seed cannot be saved here.',
+        'Archipelagoのシードはここに保存できません。',
+        'Archipelago 种子无法在此保存。'),
+    "gard_err_abimee": trois(
+        'This saved seed is damaged, so it was not used. The seed in the game was not changed.',
+        'この保存したシードは破損しているため、使用しませんでした。ゲームのシードは変更されていません。',
+        '此已保存的种子已损坏，因此未使用。游戏中的种子未更改。'),
+    "gard_err_jeu_introuvable": trois(
+        'The game folder was not found.',
+        'ゲームフォルダーが見つかりません。',
+        '未找到游戏文件夹。'),
+    "gard_err_ennemis": trois(
+        'This seed has random enemies, and their files are missing from the game. Extract them first: Generate a seed, Enemies.',
+        'このシードは敵ランダムですが、必要なファイルがゲームにありません。先に「シードを生成」の敵の項目で抽出してください。',
+        '此种子包含随机敌人，但游戏中缺少所需文件。请先在“生成种子”的敌人部分提取。'),
     "credits_original": trois(
         'Original project',
         '元のプロジェクト',

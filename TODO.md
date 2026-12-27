@@ -50,9 +50,9 @@ What is planned for the Linux Edition, in order. Finished changes are listed in 
 - [ ] A history of the player's playthroughs: seed, character, difficulty, options, date and play time
 - [ ] Add a note to a run (such as “soft locked at 508”), and mark it as finished
 - [ ] Install an old seed again from its run
-- [ ] Saved seeds, the same way as the save sets: keep the installed seed under a name, switch between saved seeds, rename and
-  delete them. Keep the seed itself, not only its number and options, since a later version may draw it differently. Only while
-  the game is closed
+- [x] Saved seeds: keep the installed seed under a name, switch, rename and delete. The seed itself is kept, and a reminder
+  appears when the save set is not the one last used with it. Tried in the game with two seeds (2026-12-27)
+- [ ] Saved seeds in the Steam Deck app
 
 ## To test
 

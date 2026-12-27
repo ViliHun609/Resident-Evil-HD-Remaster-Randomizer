@@ -132,6 +132,7 @@ new game, the difficulty is your answer to “What is your play style?”:
 | **Home** | Set everything up, install or remove the DLL and the seed |
 | **Generate a seed** | Choose your character and options, or start from a preset |
 | **My seed** | Find an item, check a room, find a path when doors are random, or see the full spoiler |
+| **My runs** | Keep seeds under a name and switch between them |
 | **Saves** | Back up your saves, and keep separate sets of 8 slots for normal and random games |
 | **Quality of Life** | Change the display settings, skip doors, logos and the introduction |
 | **Archipelago** | Play with other people ([guide](docs/archipelago.md)) |
@@ -231,6 +232,7 @@ simple installation, and a lighter, clearer app.
 
 | Date | Change |
 |---|---|
+| 2026‑12‑27 | **My runs**, a new page: keep the installed seed under a name and switch between saved seeds, with a reminder when the save set doesn't match |
 | 2026‑12‑27 | **Discord**: room names without their technical code, and Quality of Life says that the app must stay open on Linux |
 | 2026‑12‑24 | **Linux first**: `install.sh` installs, updates and removes the app. Updates and “Report a problem” use this fork |
 | 2026‑12‑24 | **Home**: a fourth step for the Steam launch option, ticked when the app finds it in Steam's settings |
