@@ -104,8 +104,10 @@ def online(_):
     import mise_a_jour
 
     def forget():
-        subprocess.run(["powershell", "-NoProfile", "-Command", "Get-ChildItem Cert:\\LocalMachine\\Root,"
-                        "Cert:\\LocalMachine\\AuthRoot,Cert:\\CurrentUser\\Root | ? Subject -match 'ISRG' | Remove-Item"])
+        for name in ("ISRG Root X1", "ISRG Root X2", "Root YE", "Root YR"):
+            for store in ("Root", "AuthRoot", "CA"):
+                subprocess.run(["certutil", "-delstore", store, name], capture_output=True)
+                subprocess.run(["certutil", "-user", "-delstore", store, name], capture_output=True)
         mise_a_jour._contexte = None
 
     def refused(host):
