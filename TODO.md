@@ -35,11 +35,13 @@ What is planned for the Linux Edition, in order. Finished changes are listed in
 - [x] Warning before the Enemies and Doors tabs
 - [x] Ordinary seeds give the same items as before; seeds with random doors change, some with random keys too (36 compared)
 - [ ] Decide on the Sounds & Music page (shuffle the game's sounds or use your own). It adds three libraries to the app
-- [ ] In the game: choose other keys for the menu and the tracker, in the menu and in Quality of Life
-- [ ] In the game: a new seed with random doors, above all the laboratory (room 508 to X-Ray Room A) and the elevators
+- [x] In the game (2026-12-28): choose other keys for the menu and the tracker, in the menu and in Quality of Life
+- [ ] In the game: random doors can still leave you stuck (2026-12-28, ViliHun609 is looking into where). They stay in ALPHA. To check, above all the laboratory (room 508 to X-Ray Room A) and the elevators
 - [ ] In the game: keys in the tracker show how many locks are left
+- [x] The project folder and the installed app each called the other's DLL outdated: they now compare the code (after the next build)
 - [ ] Retake the README picture of Quality of Life (it now has the two keys)
-- [ ] Publish 2026.12.28 as a test version, then merge the branch into `main` and make it stable
+- [x] Published 2026.12.28 as a test version (2026-12-28)
+- [ ] Merge the branch into `main` and make it stable
 
 ## Done: the original's 0.9.14.4 (merged into `main`)
 

@@ -26,6 +26,7 @@ For a short overview, see [Why the Linux Edition?](../README.md#why-the-linux-ed
 **Small changes**
 
 - Random keys: you could get stuck with the hexagonal crank behind the wall it opens
+- The app no longer calls the DLL outdated when it is the same code built on another computer
 - The original's `NOTICE` file comes with the app: it names the author and the original project
 - Steam Deck app, from source only: random doors and enemies, and a path search
 

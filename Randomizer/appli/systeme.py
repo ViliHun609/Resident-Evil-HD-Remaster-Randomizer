@@ -250,6 +250,14 @@ def version_ok(dossier):
     return _hash_cache[cle]
 
 
+def meme_dll(a, b):
+    """Deux DLL (octets) du même code ? Mêmes octets, ou même empreinte des sources (compiler.sh) : un autre compilateur
+    donne d'autres octets pour le même code. Sans empreinte (compiler.bat, anciennes versions) : les octets seulement."""
+    lire = lambda d: re.search(rb"RANDOMIZER_SOURCES:([0-9a-f]{64})", d)          # noqa: E731
+    ea, eb = lire(a), lire(b)
+    return a == b or bool(ea and eb and ea[1] == eb[1])
+
+
 def est_notre_dll(chemin):
     try:
         contenu = Path(chemin).read_bytes()
@@ -331,7 +339,7 @@ def etat_jeu(dossier):
         etat_dll = "etrangere"
     else:
         try:
-            a_jour = fournie is None or dll.read_bytes() == fournie.read_bytes()
+            a_jour = fournie is None or meme_dll(dll.read_bytes(), fournie.read_bytes())
         except OSError:
             a_jour = True
         etat_dll = "ok" if a_jour else "ancienne"
