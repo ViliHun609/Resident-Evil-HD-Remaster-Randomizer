@@ -31,6 +31,7 @@ set -- "$VENV/bin/python" /tmp/rehdr_deck_tcl      # « . fichier arguments » :
     --add-data "$RES/steam_fond.png:." --add-data "$RES/steam_logo.png:." \
     --add-data "$RES/manette_steam_deck.vdf:." \
     --add-data "$RES/archipelago_donnees.json:." \
+    --add-data "$RES/fichiers_ennemis.json:." --hidden-import fichiers_ennemis \
     --add-data "$RES/re_hd_remaster.apworld:." \
     "$RES/lancer_deck.py"
 echo "OK : $RES/dist/Resident Evil HD Remaster Randomizer Deck"

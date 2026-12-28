@@ -1,29 +1,29 @@
-New **stable version** of the Linux Edition. It also includes everything from the test versions since 2026.12.25.
-Based on version 0.9.14.4 of [Michiy0's Resident Evil HD Remaster Randomizer](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer).
+**Test version** of the Linux Edition: new features early, but less tested. Back up your saves first (Saves page, “Back up now”).
+Based on version 0.9.15 of [Michiy0's Resident Evil HD Remaster Randomizer](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer).
 
 ## New
 
-- **A menu inside the game**: press **F1** (controller: LB + RB + Start). It can show the items left on the map, the keys and weapons you have found, and a small plan of the room. **T** hides or shows them. The game does not pause behind the menu. You can turn it off in Quality of Life.
-- **My runs**: keep seeds under a name and switch between them.
-- **How to play**, inside the app: a card on Home once everything is ready, and a section on the Help page.
-- **Remove items**: no healing, ammo, ink ribbons or defense items.
-- **Self-defense guns everywhere** (Chaos): the items you choose become guns with a single bullet.
-- **Random doors** (alpha): three levels, Easy, Normal and Hard, and **Find a path** in My seed lists the doors to take.
-- **Archipelago**: world 0.7.7, with the new item options.
-- Discord shows room names without their technical code.
-- Fixed: My seed was empty when another copy of the app had created the installed seed.
+- **Random doors** (alpha): many fixes for places where you could get stuck, such as the laboratory's electronic locks, crank walls, boulders, water, the fountain and elevators. **Generate a new seed** to get them.
+- **Choose your keys** for the in-game menu (F1) and the tracker (T), in the menu itself or in Quality of Life.
+- **Tracker**: keys show how many locks they can still open, there are two smaller text sizes, and items you already have can fade.
+- **A warning** before the Enemies and Doors tabs: both are still alpha.
+- **Archipelago**: world 0.7.9. Reinstall the world from the app; games already generated remain playable.
+- Fixed: with random keys, the hexagonal crank could be behind the wall it opens.
 
-The full list is in [Changes](https://github.com/ViliHun609/Resident-Evil-HD-Remaster-Randomizer/blob/main/docs/changes.md).
+The full list is in [Changes](https://github.com/ViliHun609/Resident-Evil-HD-Remaster-Randomizer/blob/merge-0.9.15/docs/changes.md).
 
-## Good to know
+## Tested or not
 
-- **Random doors are alpha**: a locked door can leave you stuck.
-- Not tried in the game yet: a full run with random doors, the tracker with random doors, the keypad door, saving Rebecca without a countdown, Archipelago with this version.
+- Checked outside the game: every page of the app, and that ordinary seeds keep the same items as before.
+- **Not tried in the game yet**: the chosen keys, the random door fixes, the new tracker details, Archipelago with this version.
+- The same seed number with random doors gives a different game than before. With random keys, it sometimes does too.
 
-## Install or update
+## Install
 
-- **New**: run `install.sh` ([how to install](https://github.com/ViliHun609/Resident-Evil-HD-Remaster-Randomizer#install-on-linux)).
-- **Already installed**: click **Update** in the app's sidebar. Then update the DLL on the Home page, with the game closed, and leave the app open for a few seconds: it prepares the icons and room plans for the menu.
+In the app, choose **Test** in the sidebar, then **Update**. Afterwards, update the DLL on the Home page, with the game closed: it changed. Leave the app open for a few seconds: it prepares the texts and icons for the in-game menu.
+Or download the file below, extract it and start the program.
+
+To go back to the stable version, run `bash install.sh` again ([how to install](https://github.com/ViliHun609/Resident-Evil-HD-Remaster-Randomizer#install-on-linux)), then install its DLL again on the Home page.
 
 - For 64-bit Intel or AMD computers with a common distro (glibc 2.35 or newer), with the game on Steam. This download contains no game files.
 - Windows and the Steam Deck app are not in this release: use the [original project](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases) for those.

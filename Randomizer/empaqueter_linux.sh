@@ -18,6 +18,7 @@ chmod 755 "$D/$NOM"
 cp docs/README_linux.txt "$D/README.txt"
 cp docs/LISEZ-MOI_linux.txt "$D/LISEZ-MOI.txt"
 cp LICENSE "$D/LICENSE.txt"
+cp NOTICE "$D/NOTICE.txt"                              # mention d'auteur, à garder (GPLv3, article 7(b))
 cp Randomizer/icone.png "$D/icon.png"                 # menu des applications (install.sh)
 mkdir -p publication
 ARCHIVE="publication/ResidentEvilHDRemasterRandomizer-v$VERSION-linux.tar.gz"

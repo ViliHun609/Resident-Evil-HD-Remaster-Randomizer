@@ -10,6 +10,7 @@ from ..reglages import Reglage
 from ..theme import C
 from ..widgets import Bouton, Carte, Defilable, Interrupteur, Texte
 from . import Page
+from .archipelago import DU_MENU, nom_touche, touches_interface, vk
 
 
 ACTIVES = ("MenuJeu",)                    # options actives sans rien dans randomizer.ini
@@ -146,6 +147,16 @@ class Qualite(Page):
         interface = Carte(self.droite, P, t("carte_interface"))
         interface.pack(fill="x", pady=(12, 0))
         option(interface.corps, "MenuJeu", "interface_activer", t("interface_note"), premier=True)
+        # touches (projet d'origine, 0.9.15) : aussi réglables dans le menu du jeu ; ici, utile si F1 est déjà prise
+        self.pli_touches = Depliant(interface.corps)
+        self.pli_touches.pack(fill="x")
+        self.b_touches, self.capture = {}, None
+        for cle in ("touche_menu", "touche_tracker"):
+            l = self.lignes[cle] = Reglage(self.pli_touches.corps, self, cle, "qdv_court_" + cle)
+            l.pack(fill="x")
+            self.b_touches[cle] = Bouton(l.controle, P, "", lambda c=cle: self.capturer(c), icone_="clavier")
+            self.b_touches[cle].pack()
+        self.options["MenuJeu"].trace_add("write", lambda *_: self.pli_touches.ouvrir(self.options["MenuJeu"].get()))
         discord = Carte(self.droite, P, t("carte_discord"))
         discord.pack(fill="both", expand=True, pady=(12, 0))
         option(discord.corps, "Discord", "discord_activer",
@@ -271,6 +282,8 @@ class Qualite(Page):
             valeur = systeme.lire_ini(dossier, option) if dossier else None
             var.set(bool(dossier) and (valeur != "0" if option in ACTIVES else valeur == "1"))
         self._chargement = False
+        self._fin_capture()
+        self.afficher_touches()
         self._verrouiller(tourne)
         self._peindre_avis()
         if not self.chemin:
@@ -460,6 +473,54 @@ class Qualite(Page):
             self._annuler(option, voulu, str(e))
             return
         self.lignes[option].enregistre()
+
+    # ------------------------------------------------------------------ touches du menu en jeu et du tracker
+    def afficher_touches(self):
+        touches = touches_interface(self.app.dossier_jeu.get())
+        for cle, b in self.b_touches.items():
+            if self.capture != cle:
+                b.texte(nom_touche(touches[cle]))
+        self.lignes["MenuJeu"].court.configure(text=self.t("qdv_court_MenuJeu", touche=nom_touche(touches["touche_menu"])))
+
+    def capturer(self, cle):
+        """Bouton cliqué : la prochaine touche appuyée est la bonne (Échap, ou un nouveau clic : annuler)."""
+        if self.capture is not None:
+            return self._fin_capture()
+        if getattr(self.app, "capture_touche", False):
+            return
+        self.capture, self.app.capture_touche = cle, True
+        self.lignes[cle].erreur.pack_forget()
+        self.b_touches[cle].texte(self.t("apn_touche_attente"))
+
+        def touche(e):
+            self._fin_capture()
+            if e.keysym != "Escape":
+                self._choisir_touche(cle, vk(e.keysym))
+            return "break"
+        self.app.bind_all("<KeyPress>", touche)
+
+    def _fin_capture(self):
+        if self.capture is not None:
+            self.app.unbind_all("<KeyPress>")
+            self.capture, self.app.capture_touche = None, False
+            self.afficher_touches()
+
+    def _choisir_touche(self, cle, code):
+        ligne, dossier = self.lignes[cle], self.app.dossier_jeu.get()
+        if code is None or code in DU_MENU:
+            return ligne.refuse(self.t("touche_refusee"))
+        if code in [v for k, v in touches_interface(dossier).items() if k != cle]:
+            return ligne.refuse(self.t("touche_prise"))
+        try:
+            if not dossier:
+                raise FileNotFoundError(self.t("qdv_pas_de_jeu"))
+            systeme.ecrire_ini(dossier, cle, str(code), systeme.INTERFACE)
+        except systeme.JeuLance:
+            return ligne.refuse(self.t("qdv_jeu_lance_option"))
+        except OSError as e:
+            return ligne.refuse(str(e))
+        ligne.enregistre()
+        self.afficher_touches()
 
     def _annuler(self, option, voulu, message):
         self._chargement = True

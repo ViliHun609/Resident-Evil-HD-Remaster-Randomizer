@@ -26,6 +26,15 @@ JOUER
    Avec un autre personnage ou une autre difficulté, la seed ne s'applique pas.
 3. La page « Ma seed », vue « Spoiler », montre la liste complète des changements.
 
+EN JEU : TRACKER ET MENU DE RÉGLAGES
+Activé au départ (page « Qualité de vie » pour le couper : plus rien ne s'affiche, messages Archipelago
+compris).
+- F1, ou LB + RB + Start à la manette, ouvre un menu de réglages par-dessus le jeu. Le jeu n'est pas en
+  pause derrière. F1 et T (cache ou montre le tracker) se changent dans ce menu ou dans « Qualité de vie ».
+- Sur la carte du jeu : un repère là où il reste des objets, dans les pièces déjà visitées.
+- Pendant la partie : une grille des clés, objets d'énigme et armes, et un petit plan de la pièce où tu es.
+- Dans le menu : ce qui s'affiche, sa taille, sa place et sa transparence, les messages et le nom de la pièce.
+
 MISES À JOUR
 L'application se met à jour toute seule : elle propose la nouvelle version au démarrage.
 

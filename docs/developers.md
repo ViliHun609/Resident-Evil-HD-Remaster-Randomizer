@@ -40,7 +40,6 @@ Randomizer/
   manette_steam_deck.vdf      Steam Input configuration installed for the Steam Deck
   icones_jeu.py               item icons for the in-game messages (Archipelago), from the installed game
   importer_journal.py         imports survey logs into the spreadsheet
-  progression.py              progress chart of this README
   textes.py                   all translations
   construire_exe.bat / construire_linux.sh, creer_version_exe.py, creer_icone.py, icons
   icones/, polices/           Lucide icons and JetBrains Mono, with their licences

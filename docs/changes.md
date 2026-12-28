@@ -8,6 +8,32 @@ For a short overview, see [Why the Linux Edition?](../README.md#why-the-linux-ed
 - **Small changes**: details and fixes
 - **Removed**: left out on purpose
 
+## 2026.12.28 (test version, 28 December 2026)
+
+**New**
+
+- **Choose your keys**: change the key that opens the in-game menu and the one that hides the tracker, in the game or in
+  Quality of Life (original's 0.9.15)
+- **A warning before random enemies and random doors**: both are still alpha (original's 0.9.15)
+
+**Improved**
+
+- **Random doors**: fixes for places where you could get stuck, such as the laboratory's electronic locks, crank walls,
+  boulders, water, the fountain and elevators (original's 0.9.15)
+- **Tracker**: keys show how many locks they can still open, smaller text sizes, items you already have can fade
+- **Archipelago** world 0.7.9
+
+**Small changes**
+
+- Random keys: you could get stuck with the hexagonal crank behind the wall it opens
+- The original's `NOTICE` file comes with the app: it names the author and the original project
+- Steam Deck app, from source only: random doors and enemies, and a path search
+
+**Removed**
+
+- The survey progress chart: every item is surveyed
+- Not included: the original's Sounds pages, and its own `install.sh`, which this version already has in a fuller form
+
 ## 2026.12.27.2 (27 December 2026; first as the test version 2026.12.27)
 
 **New**

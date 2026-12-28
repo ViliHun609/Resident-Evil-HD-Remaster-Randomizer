@@ -4,7 +4,7 @@ RESIDENT EVIL HD REMASTER RANDOMIZER – LINUX EDITION — appli Steam Deck
 Fork du randomizer de Michiy0, fait d'abord pour Linux :
 https://github.com/ViliHun609/Resident-Evil-HD-Remaster-Randomizer
 
-Cette appli est récente et a été essayée sur peu de Steam Deck. Si quelque chose ne marche pas, utilise l'appli Linux
+ALPHA : cette appli a été essayée sur peu de Steam Deck, et ses nouveautés sur aucune pour l'instant. Si quelque chose ne marche pas, utilise l'appli Linux
 (archive …-linux.tar.gz, en mode Bureau) et signale le problème sur la page GitHub du projet.
 (English: see README.txt)
 
@@ -28,6 +28,16 @@ PREMIÈRE FOIS DANS L'APPLI
    Resident Evil HD > Propriétés > Options de lancement (une seule fois).
 3. Page Générer : choisis tes options, puis X pour générer et installer la seed.
 4. Lance le jeu : NOUVELLE PARTIE, avec le personnage et la difficulté de la seed.
+5. Perdu dans une seed à portes aléatoires ? Page Ma seed, vue Pièces et portes : choisis la pièce où tu es
+   et celle où tu veux aller, l'appli donne les portes à prendre.
+
+EN JEU : TRACKER ET MENU DE RÉGLAGES
+Activé au départ (page Qualité de vie pour le couper : plus rien ne s'affiche, messages Archipelago compris).
+- LB + RB + Start ouvre un menu de réglages par-dessus le jeu, croix pour se déplacer et changer. Le jeu n'est
+  pas en pause derrière.
+- Sur la carte du jeu : un repère là où il reste des objets, dans les pièces déjà visitées.
+- Pendant la partie : une grille des clés, objets d'énigme et armes, et un petit plan de la pièce où tu es.
+- Dans le menu : ce qui s'affiche, sa taille, sa place et sa transparence, les messages et le nom de la pièce.
 
 MISES À JOUR
 L'appli te prévient sur l'Accueil quand une nouvelle version existe : « Mettre à jour » la télécharge et

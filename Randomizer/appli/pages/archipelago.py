@@ -46,8 +46,15 @@ def nom_touche(code):
         return chr(code)
     if 0x60 <= code <= 0x69:
         return f"Num {code - 0x60}"
+    if 0x6A <= code <= 0x6F:
+        return "Num " + "*+,-./"[code - 0x6A]
     if 0x70 <= code <= 0x87:
         return f"F{code - 0x6F}"
+    if (0xBA <= code <= 0xC0 or 0xDB <= code <= 0xDF or code == 0xE2) and systeme.SOUS_WINDOWS:     # choisie en jeu
+        import ctypes
+        signe = ctypes.windll.user32.MapVirtualKeyW(code, 2) & 0xFFFF
+        if signe > 32:
+            return chr(signe)
     return next((n for c, n in SPECIALES.values() if c == code), f"0x{code:02X}")
 
 VUES = (("preparer", "apn_onglet_preparer"), ("jouer", "ap_onglet_jouer"), ("en_jeu", "ap_onglet_en_jeu"),
@@ -151,6 +158,24 @@ class Etape(tk.Frame):
         self.numero.configure(text="" if fait else self.n, image=badge(
             26, C["panneau"], C["ok_fond"] if fait else C["carte"], C["ok"] if fait else None))
         self.configure(highlightbackground=C["ok_fond"] if fait else C["bord"])
+
+
+# touches qui servent dans le menu en jeu : refusées pour l'ouvrir (les mêmes que touche_permise dans menu_jeu.h)
+DU_MENU = (0x08, 0x09, 0x0D, 0x1B, 0x20, 0x21, 0x22, 0x25, 0x26, 0x27, 0x28)
+
+
+def touches_interface(dossier):
+    """Touches du menu en jeu et du tracker, choisies en jeu ou ici ; mêmes valeurs de départ que la DLL."""
+    def lire(cle, defaut, ou=systeme.INTERFACE):
+        try:
+            return int(systeme.lire_ini(dossier, cle, ou) or "", 0) if dossier else defaut
+        except ValueError:
+            return defaut
+    anciennes, n = (0x70, 0x71, 0x72, 0x73, 0x75), lire("ouvrir", 0)
+    malle = ("randomizer.ini", "Randomizer")
+    return {"touche_menu": lire("touche_menu", anciennes[n] if 0 <= n < 5 else 0x70),
+            "touche_tracker": lire("touche_tracker", lire("ToucheTracker", 0x54, malle)),
+            "malle": lire("ToucheMalle", 0x42, malle)}
 
 
 class Archipelago(Page):
@@ -920,12 +945,17 @@ class Archipelago(Page):
     def capturer(self):
         if self.capture is not None:
             return self._fin_capture()
+        if getattr(self.app, "capture_touche", False):
+            return
+        self.app.capture_touche = True
         self.b_touche.texte(self.t("apn_touche_attente"))
 
         def touche(e):
             code = None if e.keysym == "Escape" else vk(e.keysym)
             self._fin_capture()
-            if code is not None:
+            if code in [v for k, v in touches_interface(self.app.dossier_jeu.get()).items() if k != "malle"]:
+                self.l_touche.refuse(self.t("touche_prise"))
+            elif code is not None:
                 self._ecrire_touche(self.l_touche, "ToucheMalle", code)
                 self.afficher_touches()
             elif e.keysym != "Escape":
@@ -937,7 +967,7 @@ class Archipelago(Page):
         """Touche choisie, ou choix abandonné (Échap, autre onglet, deuxième clic)."""
         if self.capture is not None:
             self.app.unbind_all("<KeyPress>")
-            self.capture = None
+            self.capture, self.app.capture_touche = None, False
             self.afficher_touches()
 
     def enregistrer_manette(self):

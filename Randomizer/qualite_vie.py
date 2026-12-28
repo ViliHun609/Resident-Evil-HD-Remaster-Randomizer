@@ -344,10 +344,18 @@ def _bhd_dans_la_liste():
         return None
 
 
-# bhd.exe comme nom de fichier entier, dans une ligne de commande de /proc (arguments séparés par des octets nuls). Un
-# programme qui ne fait que citer le jeu ne compte pas : gpu-screen-recorder a « app:bhd.exe » dans sa liste
-# d'applications à enregistrer, et tout restait verrouillé (ViliHun609, 24/12/2026).
-_BHD_EN_COURS = re.compile(rb'(?:^|[\\/"\0])bhd\.exe(?:$|["\s\0])', re.IGNORECASE)
+def _est_le_jeu(comm, cmdline):
+    """Linux : ce processus est-il le jeu, ou Proton en train de le lancer ? Un programme qui ne fait que citer bhd.exe
+    dans ses options (GPU Screen Recorder : « app:bhd.exe|app:… ») ne compte pas (ViliHun609, GitHub, 27/12/2026)."""
+    def nom(argument):
+        return argument.replace(b"\\", b"/").rsplit(b"/", 1)[-1].strip().lower()
+    if comm.strip().lower() == b"bhd.exe":
+        return True
+    noms = [nom(a) for a in cmdline.split(b"\0") if a]
+    if not noms or b"bhd.exe" not in noms:
+        return False
+    # Wine donne au jeu sa ligne de commande Windows ; avant lui : reaper (Steam), python3 …/proton, wine…
+    return noms[0] == b"bhd.exe" or noms[0] == b"reaper" or b"proton" in noms or noms[0].startswith(b"wine")
 
 
 def jeu_lance():
@@ -360,9 +368,9 @@ def jeu_lance():
             sortie = subprocess.run(["tasklist", "/fi", "imagename eq bhd.exe", "/nh"], capture_output=True,
                                     text=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
             return "bhd.exe" in sortie.lower()
-        for proc in Path("/proc").glob("[0-9]*/cmdline"):
+        for proc in Path("/proc").glob("[0-9]*"):
             try:
-                if _BHD_EN_COURS.search(proc.read_bytes()):
+                if _est_le_jeu((proc / "comm").read_bytes(), (proc / "cmdline").read_bytes()):
                     return True
             except OSError:
                 pass

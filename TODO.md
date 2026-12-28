@@ -28,19 +28,31 @@ What is planned for the Linux Edition, in order. Finished changes are listed in
   reason (code 104), so this test does not block a release
 - [x] First release published: 2026.12.25. `install.sh` downloads it, and the README's install section is up to date
 
-## Now: the original's 0.9.14.4 (merged into `main`)
+## Now: the original's 0.9.15 (branch `merge-0.9.15`)
+
+- [x] Random door fixes, tracker additions, Archipelago world 0.7.9
+- [x] The keys of the in-game menu can be chosen, also in Quality of Life; “How to play” follows them
+- [x] Warning before the Enemies and Doors tabs
+- [x] Ordinary seeds give the same items as before; seeds with random doors change, some with random keys too (36 compared)
+- [ ] Decide on the Sounds & Music page (shuffle the game's sounds or use your own). It adds three libraries to the app
+- [ ] In the game: choose other keys for the menu and the tracker, in the menu and in Quality of Life
+- [ ] In the game: a new seed with random doors, above all the laboratory (room 508 to X-Ray Room A) and the elevators
+- [ ] In the game: keys in the tracker show how many locks are left
+- [ ] Retake the README picture of Quality of Life (it now has the two keys)
+- [ ] Publish 2026.12.28 as a test version, then merge the branch into `main` and make it stable
+
+## Done: the original's 0.9.14.4 (merged into `main`)
 
 - [x] In-game menu (F1) and tracker, with a switch in Quality of Life
 - [x] Path search: avoids doors locked from the other side
 - [x] Left out: app music, themes, the crossing characters, the larger window
 - [x] For new players: “Ready to play” card on Home, “How to play” on the Help page. They show the player's own keys
-- [ ] Decide on the Sounds & Music page (shuffle the game's sounds or use your own). It adds three libraries to the app
 - [x] In the game (2026-12-27): F1 opens the menu, arrows change a setting, Esc closes it, and the game ignores the keys meanwhile
 - [x] In the game (2026-12-27): dots on the map disappear when an item is taken, and the key grid and room plan are right
 - [x] In the game (2026-12-27): the same with a controller
 - [ ] In the game: the tracker with random doors
 - [x] Published 2026.12.27 as a test version (2026-12-27)
-- [ ] Publish 2026.12.27.2, the same as a stable release (`VERSION_DE_TEST = False`), so that `install.sh` gives it to new players
+- [x] Published 2026.12.27.2 as a stable release (2026-12-27)
 
 ## Next: rework the README together
 

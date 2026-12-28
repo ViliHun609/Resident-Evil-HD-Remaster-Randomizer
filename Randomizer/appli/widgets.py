@@ -925,8 +925,9 @@ def ecrire(texte_widget, ligne, ton=None, effacer=False):
     texte_widget.configure(state="disabled")
 
 
-def dialogue(app, titre, texte, oui, non=None, ton="alerte", icone="alerte"):
-    """Fenêtre de confirmation au style de l'appli (remplace messagebox). Renvoie True pour « oui »."""
+def dialogue(app, titre, texte, oui, non=None, ton="alerte", icone="alerte", attente=0, case=None):
+    """Fenêtre de confirmation au style de l'appli (remplace messagebox). Renvoie True pour « oui ».
+    attente : secondes avant de pouvoir choisir « oui », comptées sur le bouton ; case : (texte, BooleanVar) à cocher."""
     P = app.P
     choix = {"oui": False}
     f = tk.Toplevel(app, bg=C["panneau"])
@@ -940,15 +941,26 @@ def dialogue(app, titre, texte, oui, non=None, ton="alerte", icone="alerte"):
         row=0, column=1, sticky="w")
     tk.Label(cadre, text=texte, font=P(10), fg=C["doux"], bg=C["panneau"], wraplength=440, justify="left").grid(
         row=1, column=1, sticky="w", pady=(6, 18))
+    if case:
+        Case(cadre, P, *case).grid(row=2, column=1, sticky="w", pady=(0, 18))
     boutons = tk.Frame(cadre, bg=C["panneau"])
-    boutons.grid(row=2, column=0, columnspan=2, sticky="e")
+    boutons.grid(row=3, column=0, columnspan=2, sticky="e")
 
     def fermer(valeur):
         choix["oui"] = valeur
         f.destroy()
     if non:
         Bouton(boutons, P, non, lambda: fermer(False)).pack(side="left", padx=(0, 8))
-    Bouton(boutons, P, oui, lambda: fermer(True), genre="primaire").pack(side="left")
+    b_oui = Bouton(boutons, P, oui, lambda: fermer(True), genre="primaire")
+    b_oui.pack(side="left")
+    if attente:
+        def compter(reste):
+            if f.winfo_exists():
+                b_oui.texte(f"{oui} ({reste})" if reste else oui)
+                b_oui.actif(not reste)
+                if reste:
+                    f.after(1000, compter, reste - 1)
+        compter(attente)
     f.protocol("WM_DELETE_WINDOW", lambda: fermer(False))
     f.bind("<Escape>", lambda _: fermer(False))
     f.update_idletasks()

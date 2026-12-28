@@ -15,7 +15,7 @@
 ## Why the Linux Edition?
 
 The shuffling comes from the [original project](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer), and its new versions are
-brought in here (now 0.9.14.4). The original is made for Windows first. This version is made for Linux first, and adds:
+brought in here (now 0.9.15). The original is made for Windows first. This version is made for Linux first, and adds:
 
 - **A simple install**: one script installs, updates and removes the app on the common Linux distros.
 - **Help with Steam and Proton**: Home shows whether the launch option the game needs is set, and the app warns you when a
@@ -157,7 +157,8 @@ Start it with a copy of your saves to keep your unlocked extras. If Steam brings
 saves by itself. You can also make your own backups and name them, such as “Before modding”.
 
 **In the game**, press **F1** (or **LB + RB + Start** on a controller) for a menu that sets what you see: the items left on the
-game's map, the keys and weapons you have found, and a small plan of the room. **T** hides or shows them. The game does not pause
+game's map, the keys and weapons you have found, and a small plan of the room. **T** hides or shows them, and you can choose
+other keys. The game does not pause
 behind the menu, so open it somewhere safe. It is on by default; turn it off in **Quality of Life**.
 
 **My seed** keeps your hints and ticks for each seed, even after you close the app.
@@ -203,33 +204,6 @@ into the game folder. In game, **F5** opens its menu, where you can jump to any 
 
 </details>
 
-<details><summary>Survey progress</summary>
-
-<!-- progression-en:debut -->
-
-<img src="images/progression_en.svg" alt="Survey progress" width="800">
-
-<details><summary>Details (text)</summary>
-
-| Character | Difficulty | Complete rooms | Visited (game in progress) | Items surveyed |
-|---|---|---|---|---|
-| Chris | Very Easy | 118/118 (100%) | 0 | 260 |
-| Chris | Easy | 118/118 (100%) | 0 | 260 |
-| Chris | Normal | 118/118 (100%) | 0 | 257 |
-| Chris | Hard | 118/118 (100%) | 0 | 255 |
-| Jill | Very Easy | 118/118 (100%) | 0 | 258 |
-| Jill | Easy | 118/118 (100%) | 0 | 258 |
-| Jill | Normal | 118/118 (100%) | 0 | 258 |
-| Jill | Hard | 118/118 (100%) | 0 | 263 |
-
-Bonus weapons: 2/2 identified. Updated 2026-12-23.
-
-</details>
-
-<!-- progression-en:fin -->
-
-</details>
-
 **Code**: see [For developers](docs/developers.md) to build the app and learn how it works.
 
 ## Recommended mod
@@ -256,6 +230,6 @@ files.
 
 ## License
 
-GPLv3, like the original project: see [LICENSE](LICENSE). This is a modified version of
+GPLv3, like the original project: see [LICENSE](LICENSE) and [NOTICE](NOTICE). This is a modified version of
 [Michiy0's Resident Evil HD Remaster Randomizer](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer), changed since
 24 December 2026: see [Changes](docs/changes.md).

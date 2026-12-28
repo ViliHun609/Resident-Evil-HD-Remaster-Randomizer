@@ -125,8 +125,11 @@ class Preferences:
 
 
 # ---------------------------------------------------------------- randomizer.ini (lu par la DLL au lancement)
-def lire_ini(dossier, cle):
-    ini = Path(dossier) / "randomizer.ini"
+INTERFACE = ("randomizer_interface.ini", "Interface")        # réglages du menu en jeu, écrits aussi par la DLL
+
+
+def lire_ini(dossier, cle, ou=("randomizer.ini", "Randomizer")):
+    ini, entete = Path(dossier) / ou[0], f"[{ou[1]}]"
     section = False
     try:
         lignes = ini.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -135,20 +138,20 @@ def lire_ini(dossier, cle):
     for ligne in lignes:
         l = ligne.strip()
         if l.startswith("["):
-            section = l.lower() == "[randomizer]"
+            section = l.lower() == entete.lower()
         elif section and not l.startswith(";") and "=" in l and l.split("=", 1)[0].strip().lower() == cle.lower():
             return l.split("=", 1)[1].strip()
     return None
 
 
-def ecrire_ini(dossier, cle, valeur):
-    """Règle (ou retire si None) une option de [Randomizer], le reste du fichier intact (fins de ligne CRLF)."""
+def ecrire_ini(dossier, cle, valeur, ou=("randomizer.ini", "Randomizer")):
+    """Règle (ou retire si None) une option de [Randomizer] (ou d'un autre fichier : « ou »), le reste du fichier intact (fins de ligne CRLF)."""
     if jeu_lance():
         raise JeuLance()
-    ini = Path(dossier) / "randomizer.ini"
+    ini, entete = Path(dossier) / ou[0], f"[{ou[1]}]"
     lignes = ini.read_text(encoding="utf-8", errors="replace").splitlines() if ini.exists() else []
-    if not any(l.strip().lower() == "[randomizer]" for l in lignes):
-        lignes = ["[Randomizer]"] + lignes
+    if not any(l.strip().lower() == entete.lower() for l in lignes):
+        lignes = [entete] + lignes
     sortie, section, fait = [], False, False
     for ligne in lignes:
         l = ligne.strip()
@@ -156,7 +159,7 @@ def ecrire_ini(dossier, cle, valeur):
             if section and not fait and valeur is not None:
                 sortie.append(f"{cle}={valeur}")
                 fait = True
-            section = l.lower() == "[randomizer]"
+            section = l.lower() == entete.lower()
         elif section and not l.startswith(";") and "=" in l and l.split("=", 1)[0].strip().lower() == cle.lower():
             if valeur is not None and not fait:
                 sortie.append(f"{cle}={valeur}")
@@ -213,25 +216,6 @@ def ecrire_interface(dossier, langue):
         import textes_interface
         if textes_interface.ecrire(dossier, langue):
             _interface_faite[str(dossier)] = langue
-
-
-def touches_menu(dossier):
-    """(touche, boutons de manette ou None, touche qui cache le tracker ou None) du menu en jeu, telles que le joueur les a
-    réglées dans ce menu (lecture seule) ; None si l'interface en jeu est coupée. Mêmes choix que DLL/menu_jeu.h."""
-    import configparser
-    if lire_ini(dossier, "MenuJeu") == "0":
-        return None
-    ini = configparser.ConfigParser(interpolation=None, strict=False)
-    try:
-        ini.read_string((Path(dossier) / "randomizer_interface.ini").read_text(encoding="utf-8", errors="replace"))
-    except (OSError, configparser.Error):
-        pass                                                   # pas encore lancé : réglages d'origine
-
-    def choix(cle, valeurs, defaut=0):
-        v = ini.get("Interface", cle, fallback="")
-        return valeurs[int(v)] if v.isascii() and v.isdigit() and int(v) < len(valeurs) else valeurs[defaut]
-    return (choix("ouvrir", ("F1", "F2", "F3", "F4", "F6")), choix("manette", ("LB + RB + Start", "Back + Start", None)),
-            choix("touche_t", (None, "T"), 1))
 
 
 class JeuLance(Exception):

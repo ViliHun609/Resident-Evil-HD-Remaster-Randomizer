@@ -23,7 +23,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "Randomizer"))
 from appli.version import VERSION  # noqa: E402  (nouvelle appli, 0.9.10 : lancer.pyw + paquet appli/)
-import progression  # noqa: E402
 
 ICI = Path(__file__).resolve().parent
 SORTIE = ICI / "publication"
@@ -32,6 +31,7 @@ DEPOT = SORTIE / "depot"
 # source (dans ce dossier)  ->  destination (dans le dépôt)
 FICHIERS = {
     "README.md": "README.md",
+    "NOTICE": "NOTICE",                                  # mention d'auteur à garder (GPLv3, article 7(b))
     "TODO.md": "TODO.md",
     "LICENSE": "LICENSE",
     ".gitignore": ".gitignore",
@@ -97,7 +97,6 @@ FICHIERS = {
     "Randomizer/appli/pages/seed.py": "Randomizer/appli/pages/seed.py",
     "Randomizer/generateur_seed.py": "Randomizer/generateur_seed.py",
     "Randomizer/importer_journal.py": "Randomizer/importer_journal.py",
-    "Randomizer/progression.py": "Randomizer/progression.py",
     "Randomizer/textes.py": "Randomizer/textes.py",
     "Randomizer/noms_objets.py": "Randomizer/noms_objets.py",
     "Randomizer/logique_cles.py": "Randomizer/logique_cles.py",
@@ -127,7 +126,6 @@ FICHIERS = {
     "Randomizer/fichiers_ennemis.json": "Randomizer/fichiers_ennemis.json",  # liste (noms + MD5, aucun fichier Capcom)
     "Randomizer/re_hd_remaster.apworld": "Randomizer/re_hd_remaster.apworld",  # monde Archipelago (bouton d'installation)
     "Randomizer/noms_jeu.py": "Randomizer/noms_jeu.py",
-    "images/progression_en.svg": "images/progression_en.svg",
     "images/appli_accueil_en.png": "images/appli_accueil_en.png",
     "images/appli_chaos_en.png": "images/appli_chaos_en.png",
     "images/appli_generer_en.png": "images/appli_generer_en.png",
@@ -195,6 +193,7 @@ FICHIERS = {
     "Randomizer/deck/ecrans/dossier.py": "Randomizer/deck/ecrans/dossier.py",
     "Randomizer/deck/ecrans/generer.py": "Randomizer/deck/ecrans/generer.py",
     "Randomizer/deck/ecrans/liste.py": "Randomizer/deck/ecrans/liste.py",
+    "Randomizer/deck/ecrans/pieces.py": "Randomizer/deck/ecrans/pieces.py",
     "Randomizer/deck/ecrans/qualite.py": "Randomizer/deck/ecrans/qualite.py",
     "Randomizer/deck/ecrans/seed.py": "Randomizer/deck/ecrans/seed.py",
     "Randomizer/icone.ico": "Randomizer/icone.ico",
@@ -309,10 +308,6 @@ def verifier_liste():
 
 def main():
     verifier_liste()
-    # Barres d'avancement (images/progression_en.svg et section du README) à jour avant la copie
-    progression.mettre_a_jour(ICI / "donnees_randomizer_RE1.xlsx", [ICI / "README.md"],
-                              ICI / "images" / "progression_en.svg")
-    print("Barres d'avancement mises à jour.")
 
     # On vide le dépôt sauf son historique git (.git), pour que les fichiers retirés de la liste
     # disparaissent aussi du dépôt.

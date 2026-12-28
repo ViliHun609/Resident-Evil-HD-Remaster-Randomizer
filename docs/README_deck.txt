@@ -4,7 +4,7 @@ RESIDENT EVIL HD REMASTER RANDOMIZER – LINUX EDITION — Steam Deck app
 Linux-first fork of Michiy0's randomizer:
 https://github.com/ViliHun609/Resident-Evil-HD-Remaster-Randomizer
 
-This app is recent and has been tried on few Steam Decks. If something does not work, use the Linux app (…-linux.tar.gz archive, in Desktop
+ALPHA: this app has been tried on few Steam Decks, and its new features on none so far. If something does not work, use the Linux app (…-linux.tar.gz archive, in Desktop
 mode) and report the problem on the project's GitHub page.
 (Français : voir LISEZ-MOI.txt)
 
@@ -28,6 +28,15 @@ FIRST TIME IN THE APP
    Resident Evil HD > Properties > Launch options (only once).
 3. Generate page: pick your options, then X to generate and install the seed.
 4. Start the game: NEW GAME, with the seed's character and difficulty.
+5. Lost in a seed with random doors? My seed page, Rooms and doors view: pick the room you are in and
+   the one you want to reach, the app lists the doors to take.
+
+IN GAME: TRACKER AND SETTINGS MENU
+On by default (Quality of life page to turn it off: nothing is shown any more, Archipelago messages included).
+- LB + RB + Start opens a settings menu over the game, d-pad to move and change. The game is not paused behind it.
+- On the game's own map: a mark where items are left, in the rooms you have already visited.
+- While playing: a grid of keys, puzzle items and weapons, and a small plan of the room you are in.
+- In the menu: what is shown, its size, place and transparency, the messages and the room name.
 
 UPDATES
 The Home page tells you when a new version exists: "Update" downloads it and restarts the app. Your
