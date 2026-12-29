@@ -28,15 +28,14 @@ What is planned for the Linux Edition, in order. Finished changes are listed in
   reason (code 104), so this test does not block a release
 - [x] First release published: 2026.12.25. `install.sh` downloads it, and the README's install section is up to date
 
-## Now: the original's 0.9.15.1 (branch `merge-0.9.15`)
+## Now: the original's 0.9.15.1 (merged into `main`)
 
 - [x] Merged: random door fixes, item box anywhere at the start, tracker and item fixes
-- [ ] Publish 2026.12.29 as a test version
-- [ ] In the game, with a new random doors seed: the item box opens with B and with L3 + R3, then stops at the first real one
+- [x] In the game (2026-12-29), with a new random doors seed: the item box opens anywhere, then stops at the first real one
 - [ ] In the game, same seed: a door in the middle of a room leads to the other side
-- [ ] In the game: ordinary play still works
+- [ ] Publish 2026.12.29.2 as a stable release
 
-## Now: the original's 0.9.15 (branch `merge-0.9.15`)
+## Now: the original's 0.9.15 (merged into `main`)
 
 - [x] Random door fixes, tracker additions, Archipelago world 0.7.9
 - [x] The keys of the in-game menu can be chosen, also in Quality of Life; “How to play” follows them
@@ -47,9 +46,8 @@ What is planned for the Linux Edition, in order. Finished changes are listed in
 - [ ] In the game: random doors can still leave you stuck (2026-12-28, ViliHun609 is looking into where). They stay in ALPHA. To check, above all the laboratory (room 508 to X-Ray Room A) and the elevators
 - [ ] In the game: keys in the tracker show how many locks are left
 - [x] The project folder and the installed app each called the other's DLL outdated: they now compare the code (after the next build)
-- [ ] Retake the README picture of Quality of Life (it now has the two keys)
+- [x] Retake the README picture of Quality of Life (it now has the two keys)
 - [x] Published 2026.12.28 as a test version (2026-12-28)
-- [ ] Merge the branch into `main` and make it stable
 
 ## Done: the original's 0.9.14.4 (merged into `main`)
 
