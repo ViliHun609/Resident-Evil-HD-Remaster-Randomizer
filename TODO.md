@@ -28,6 +28,14 @@ What is planned for the Linux Edition, in order. Finished changes are listed in
   reason (code 104), so this test does not block a release
 - [x] First release published: 2026.12.25. `install.sh` downloads it, and the README's install section is up to date
 
+## Now: the original's 0.9.15.1 (branch `merge-0.9.15`)
+
+- [x] Merged: random door fixes, item box anywhere at the start, tracker and item fixes
+- [ ] Publish 2026.12.29 as a test version
+- [ ] In the game, with a new random doors seed: the item box opens with B and with L3 + R3, then stops at the first real one
+- [ ] In the game, same seed: a door in the middle of a room leads to the other side
+- [ ] In the game: ordinary play still works
+
 ## Now: the original's 0.9.15 (branch `merge-0.9.15`)
 
 - [x] Random door fixes, tracker additions, Archipelago world 0.7.9

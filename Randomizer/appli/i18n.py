@@ -1516,6 +1516,10 @@ NOUVEAUX = {
         "The items you choose become guns with a single bullet.",
         "選んだアイテムが、弾が1発だけの護身用の銃になります。",
         "你选择的物品会变成只有一发子弹的防身手枪。"),
+    "court_portes_malle": trois(
+        "Open the item box from any room, until you find a real one.",
+        "本物を見つけるまで、どの部屋でもアイテムボックスを開けます。",
+        "找到真正的道具箱之前，可在任何房间打开道具箱。"),
     "court_portes_digicode": trois(
         "The keypad door in the residence is open: no code to find.",
         "寄宿舎のキーパッドの扉が開いています。コードは不要です。",

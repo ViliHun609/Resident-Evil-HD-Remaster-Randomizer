@@ -1,22 +1,21 @@
 **Test version** of the Linux Edition: new features early, but less tested. Back up your saves first (Saves page, “Back up now”).
-Based on version 0.9.15 of [Michiy0's Resident Evil HD Remaster Randomizer](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer).
+Based on version 0.9.15.1 of [Michiy0's Resident Evil HD Remaster Randomizer](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer).
 
-## New
+## New since 2026.12.28
 
-- **Random doors** (alpha): many fixes for places where you could get stuck, such as the laboratory's electronic locks, crank walls, boulders, water, the fountain and elevators. **Generate a new seed** to get them.
-- **Choose your keys** for the in-game menu (F1) and the tracker (T), in the menu itself or in Quality of Life.
-- **Tracker**: keys show how many locks they can still open, there are two smaller text sizes, and items you already have can fade.
-- **A warning** before the Enemies and Doors tabs: both are still alpha.
-- **Archipelago**: world 0.7.9. Reinstall the world from the app; games already generated remain playable.
-- Fixed: with random keys, the hexagonal crank could be behind the wall it opens.
+- **Item box anywhere at the start**, with random doors: press **B**, or **L3 + R3** on a controller, to open the item box from any room, until you find a real one. You can turn it off in the Doors tab.
+- **Random doors** (alpha): fixes for the Plant 42 Room, Room 003, the Large Gallery and the Sliding Trap Room, where you could get stuck. Doors in the middle of a room now take you to the other side. **Generate a new seed** to get all of this.
+- **Tracker and items**: the Dining Room's fireplace item disappears once taken, and two items sunk in a crate are visible again.
+- The app no longer calls the DLL outdated when it is the same code built on another computer.
 
-The full list is in [Changes](https://github.com/ViliHun609/Resident-Evil-HD-Remaster-Randomizer/blob/merge-0.9.15/docs/changes.md).
+The full list, with what 2026.12.28 brought, is in [Changes](https://github.com/ViliHun609/Resident-Evil-HD-Remaster-Randomizer/blob/merge-0.9.15/docs/changes.md).
 
 ## Tested or not
 
-- Checked outside the game: every page of the app, and that ordinary seeds keep the same items as before.
-- **Not tried in the game yet**: the chosen keys, the random door fixes, the new tracker details, Archipelago with this version.
-- The same seed number with random doors gives a different game than before. With random keys, it sometimes does too.
+- Tried in the game with 2026.12.28: choosing the keys of the in-game menu.
+- Checked outside the game: the app's pages, random door seeds, and that ordinary seeds keep the same items as before.
+- **Not tried in the game yet**: everything listed above, and Archipelago with this version. With random doors, keep several saves.
+- The same seed number with random doors gives a different game than before.
 
 ## Install
 

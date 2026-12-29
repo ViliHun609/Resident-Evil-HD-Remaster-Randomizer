@@ -15,7 +15,7 @@
 ## Why the Linux Edition?
 
 The shuffling comes from the [original project](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer), and its new versions are
-brought in here (now 0.9.15). The original is made for Windows first. This version is made for Linux first, and adds:
+brought in here (now 0.9.15.1). The original is made for Windows first. This version is made for Linux first, and adds:
 
 - **A simple install**: one script installs, updates and removes the app on the common Linux distros.
 - **Help with Steam and Proton**: Home shows whether the launch option the game needs is set, and the app warns you when a

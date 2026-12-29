@@ -8,6 +8,24 @@ For a short overview, see [Why the Linux Edition?](../README.md#why-the-linux-ed
 - **Small changes**: details and fixes
 - **Removed**: left out on purpose
 
+## 2026.12.29 (test version, 29 December 2026)
+
+**New**
+
+- **Item box anywhere at the start**, with random doors: open it with B or L3 + R3 until you find a real one (original's
+  0.9.15.1)
+
+**Improved**
+
+- **Random doors**: you can no longer be locked in the Plant 42 Room, Room 003, the Large Gallery or behind the Sliding
+  Trap Room; doors in the middle of a room take you to the other side (original's 0.9.15.1)
+
+**Small changes**
+
+- The app no longer calls the DLL outdated when it is the same code built on another computer
+- Tracker: the Dining Room's fireplace item disappears once taken
+- Two items sunk in a crate in the Underground Storage Room are visible
+
 ## 2026.12.28 (test version, 28 December 2026)
 
 **New**
@@ -26,7 +44,6 @@ For a short overview, see [Why the Linux Edition?](../README.md#why-the-linux-ed
 **Small changes**
 
 - Random keys: you could get stuck with the hexagonal crank behind the wall it opens
-- The app no longer calls the DLL outdated when it is the same code built on another computer
 - The original's `NOTICE` file comes with the app: it names the author and the original project
 - Steam Deck app, from source only: random doors and enemies, and a path search
 
