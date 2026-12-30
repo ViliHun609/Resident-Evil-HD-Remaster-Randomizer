@@ -59,6 +59,7 @@ FICHIERS = {
     "DLL/interface_jeu.h": "DLL/interface_jeu.h",
     "DLL/menu_jeu.h": "DLL/menu_jeu.h",                  # menu de réglages en jeu
     "DLL/lieux_carte.h": "DLL/lieux_carte.h",            # tracker : points des objets sur la carte
+    "DLL/images_seconde.h": "DLL/images_seconde.h",      # plus de 120 images par seconde
     "DLL/xinput1_4.def": "DLL/xinput1_4.def",
     "DLL/compiler.bat": "DLL/compiler.bat",
     "DLL/compiler.sh": "DLL/compiler.sh",

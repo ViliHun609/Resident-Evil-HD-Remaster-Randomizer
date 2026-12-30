@@ -44,8 +44,7 @@ class Qualite(Page):
             Selecteur(lambda: t("qdv_mode"), lambda: [("ON", t("qdv_plein_ecran")), ("OFF", t("qdv_fenetre")),
                                                       ("SANS", t("qdv_sans_bordure"))],
                       lambda: self.v["mode"], self._mode, si=charge),
-            Selecteur(lambda: t("qdv_images"), lambda: [("30FPS", t("qdv_30")), ("60FPS", t("qdv_60"))] +
-                      ([] if self.v["mode"] == "ON" else [("90FPS", t("qdv_90")), ("VARIABLE", t("qdv_variable"))]),
+            Selecteur(lambda: t("qdv_images"), self._images,
                       lambda: self.v["images"], lambda i: self.v.update(images=i),
                       note=lambda: t("qdv_note_images"), si=charge),
             Interrupteur(lambda: t("qdv_vsync"), lambda: self.v["vsync"], lambda b: self.v.update(vsync=b), si=charge),
@@ -97,6 +96,11 @@ class Qualite(Page):
                                                     systeme.lire_ini(dossier, "LimiteImages") if dossier else None),
                   "vsync": v.get("VSYNC", "ON").upper() != "OFF"}
 
+    def _images(self):
+        import qualite_vie as q
+        return [(c, self.appli.t("qdv_60").replace("60", str(q.images_nombre(c))))
+                for c in q.images_possibles(self.v["mode"] == "ON", self.v["images"])]
+
     def _resolution(self, r):
         self.v["res"] = r
         f = self.modes.get(r, ["60.00Hz"])
@@ -107,7 +111,7 @@ class Qualite(Page):
         self.v["mode"] = m
         if m == "SANS" and self.bureau in self.modes:
             self._resolution(self.bureau)
-        if m == "ON" and self.v["images"] in ("90FPS", "VARIABLE"):
+        if m == "ON" and self.v["images"] not in ("30FPS", "60FPS"):
             self.v["images"] = "60FPS"
 
     def appliquer(self):

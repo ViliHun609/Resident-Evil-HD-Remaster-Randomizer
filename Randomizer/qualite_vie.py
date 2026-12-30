@@ -19,21 +19,35 @@ DOSSIER_CAPCOM = "Resident Evil - biohazard@HD REMASTER"
 SECTION = "DISPLAY"
 FREQUENCES_IMAGES = ("60FPS", "30FPS", "VARIABLE")
 # 90 images/s (Jojo, 22/12/2026 : écran 90 Hz du Steam Deck OLED) : le jeu ne le connaît pas. config.ini est mis en
-# VARIABLE et la DLL limite (LimiteImages=90 dans randomizer.ini)
-LIMITE_90 = "90FPS"
+# VARIABLE (120 au plus) et la DLL limite (LimiteImages=90 dans randomizer.ini). De même pour les autres valeurs ; au-delà de
+# 120, la DLL lève aussi la limite du jeu (DLL/images_seconde.h ; ViliHun609, 30/12/2026)
+IMAGES = ("30FPS", "40FPS", "60FPS", "72FPS", "75FPS", "90FPS", "100FPS", "VARIABLE", "144FPS", "165FPS")
+IMAGES_PLEIN_ECRAN = ("30FPS", "60FPS")          # en plein écran, le jeu reste à 60 au plus
+
+
+def images_nombre(choix):
+    """« 90FPS » -> 90 ; VARIABLE -> 120."""
+    return 120 if choix == "VARIABLE" else int(choix[:-3])
+
+
+def images_possibles(plein_ecran, choix=None):
+    """Choix à proposer, avec la valeur actuelle même si elle a été écrite à la main dans randomizer.ini."""
+    if plein_ecran:
+        return IMAGES_PLEIN_ECRAN
+    return tuple(sorted({*IMAGES, *([choix] if choix else [])}, key=images_nombre))
 
 
 def images_lues(frame_rate, limite):
     """Choix à montrer d'après FrameRate (config.ini) et LimiteImages (randomizer.ini)."""
     f = (frame_rate or "60FPS").upper()
-    if f == "VARIABLE" and limite == "90":
-        return LIMITE_90
+    if f == "VARIABLE" and (limite or "").isdecimal() and 20 <= int(limite) <= 500 and int(limite) != 120:   # comme la DLL
+        return f"{int(limite)}FPS"
     return f if f in FREQUENCES_IMAGES else "60FPS"
 
 
 def images_a_ecrire(choix):
     """(FrameRate pour config.ini, LimiteImages pour randomizer.ini ou None pour la retirer)."""
-    return ("VARIABLE", "90") if choix == LIMITE_90 else (choix, None)
+    return (choix, None) if choix in FREQUENCES_IMAGES else ("VARIABLE", str(images_nombre(choix)))
 
 
 RESOLUTIONS_COURANTES = ("3840x2160", "2560x1440", "1920x1200", "1920x1080", "1680x1050", "1600x900", "1366x768",

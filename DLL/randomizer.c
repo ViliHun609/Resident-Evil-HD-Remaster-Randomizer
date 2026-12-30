@@ -194,7 +194,7 @@ static const char *texte_jeu(const char *cle, const char *defaut)
     return defaut;
 }
 static int g_messages_jeu;               /* MessagesJeu=1 dans randomizer.ini */
-static int g_limite_images;              /* LimiteImages=90 : images par seconde au plus (0 = pas de limite) */
+static int g_limite_images;              /* LimiteImages=90 : images par seconde au plus (0 = pas de limite) ; plus de 120 : debloquer_images */
 
 /* ------------------------------------------------------------------ journal */
 
@@ -4926,6 +4926,7 @@ typedef struct {
     BYTE  zone, etage, case1, case2, scenarios;
 } LieuCarte;
 #include "lieux_carte.h"
+#include "images_seconde.h"
 #define NB_LIEUX_CARTE ((int)(sizeof g_lieux_carte / sizeof *g_lieux_carte))
 #define DRAPEAUX_RAMASSES 0xE4u
 #define DRAPEAUX_VISITES  0x144u
@@ -6901,6 +6902,36 @@ static void ouverture_tot(void)
     poser_int3(ADR_LOGOS, g_logos_attendu, sizeof g_logos_attendu, &g_logos_pose, 1, "bhd.exe+4661A0");
 }
 
+/* Plus de 120 images par seconde (images_seconde.h). Une fois, quand le jeu dessine depuis quelques secondes : son code est
+ * déchiffré, et un mod qui change le même endroit (FusionFix) l'a déjà fait. Code absent ou inattendu : rien n'est changé. */
+static void debloquer_images(void)
+{
+    static int fait;
+    LONG p, pc, fs;
+    BYTE *adr, *fin, *a, *endroit;
+    const MotifIps *motif = NULL;
+    IMAGE_SECTION_HEADER *texte;
+    int trouves = 0;
+    if (fait || g_coupe) return;
+    messages_bilan(&p, &pc, &fs);
+    if (p < 60) return;
+    fait = 1;
+    texte = IMAGE_FIRST_SECTION((IMAGE_NT_HEADERS *)(BASE_JEU + ((IMAGE_DOS_HEADER *)BASE_JEU)->e_lfanew));
+    adr = (BYTE *)BASE_JEU + texte->VirtualAddress;
+    fin = adr + texte->Misc.VirtualSize;
+    for (a = adr; a < fin; a += 0x1000)
+        if (!lisible(a, 1, 0)) {
+            journal("Plus de 120 images par seconde : code du jeu illisible, rien n'est change.");
+            return;
+        }
+    endroit = ips_chercher(adr, fin - adr, &motif, &trouves);
+    if (!endroit)
+        journal("Plus de 120 images par seconde : code trouve %d fois, rien n'est change (deja fait par FusionFix ?).", trouves);
+    else
+        journal("Plus de 120 images par seconde : limite du jeu %s (bhd.exe+%lX).",
+                ips_poser(endroit, motif) ? "levee" : "NON modifiable", (unsigned long)(endroit - (BYTE *)BASE_JEU));
+}
+
 static DWORD WINAPI surveillance(LPVOID inutile)
 {
     int fenetre = 0;
@@ -7281,6 +7312,7 @@ static DWORD WINAPI surveillance(LPVOID inutile)
             messages_lire_fichier();
             if (g_nom_piece || g_interface) afficher_nom_piece();
             if (g_interface && !g_coupe) { tracker_tour(); grille_tour(); annoncer_interface(); annoncer_malle(); }
+            if (g_limite_images > 120 && tour % 40 == 39) debloquer_images();
             static int mesures_fps;
             if (tour % 40 == 0 && mesures_fps < 8) {   /* ~10 s : images par seconde, première minute seulement */
                 static LONG avant_p = -1;

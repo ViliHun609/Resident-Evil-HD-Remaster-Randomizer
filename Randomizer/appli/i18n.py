@@ -517,9 +517,26 @@ NOUVEAUX = {
         "高いほど滑らかですが、パソコンの負荷も増えます。",
         "数值越高越流畅，但对电脑要求也越高。"),
     "qdv_court_images_plein": trois(
-        "90 and 120 FPS are not available in full screen.",
-        "90 / 120 FPS はフルスクリーンでは使えません。",
-        "全屏时无法使用 90 / 120 帧。"),
+        "Full screen only has 30 and 60 FPS.",
+        "フルスクリーンでは 30 / 60 FPS のみ使えます。",
+        "全屏时只能使用 30 / 60 帧。"),
+    "qdv_court_images_essai": trois(
+        "Above 120 FPS is still being tested: the game may have bugs.",
+        "120 FPS 超はテスト中です。不具合が起きることがあります。",
+        "超过 120 帧仍在测试中，游戏可能出现问题。"),
+    "info_fusionfix": trois(
+        "FusionFix (ThirteenAG and contributors): the way to go above 120 FPS.",
+        "FusionFix（ThirteenAG と協力者）：120 FPS を超える方法。",
+        "FusionFix（ThirteenAG 及贡献者）：突破 120 帧的方法。"),
+    "qdv_detail_images": trois(
+        "The game itself has 30, 60 and 120 FPS. The randomizer adds the others, so they need its DLL.\n\n"
+        "Vertical sync keeps the game at or below your screen's refresh rate. A value that fits this rate looks the most even: "
+        "for example 72 or 144 on a 144 Hz screen, or 90 on the Steam Deck OLED.",
+        "ゲーム本来の設定は 30・60・120 FPS です。ほかの値はランダマイザーが追加するため、DLL が必要です。\n\n"
+        "垂直同期がオンのときは、画面のリフレッシュレートを超えません。リフレッシュレートに合う値がいちばん滑らかです。"
+        "例：144 Hz の画面なら 72 か 144、Steam Deck OLED なら 90。",
+        "游戏本身只有 30、60 和 120 帧。其他数值由随机器添加，需要安装 DLL。\n\n"
+        "开启垂直同步时，帧数不会超过屏幕刷新率。与刷新率相配的数值最均匀，例如 144 Hz 屏幕用 72 或 144，Steam Deck OLED 用 90。"),
     "qdv_court_vsync": trois(
         "Prevents tearing. Limits FPS to your screen's refresh rate.",
         "画面のずれを防ぎます。FPS は画面のリフレッシュレートまでになります。",

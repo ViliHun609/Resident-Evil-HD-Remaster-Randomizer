@@ -28,12 +28,20 @@ What is planned for the Linux Edition, in order. Finished changes are listed in
   reason (code 104), so this test does not block a release
 - [x] First release published: 2026.12.25. `install.sh` downloads it, and the README's install section is up to date
 
+## Now: more frame rates (branch `fps-choices`)
+
+- [x] A list in Quality of Life: 30, 40, 60, 72, 75, 90, 100, 120, 144 and 165 FPS
+- [x] The DLL lifts the game's 120 FPS limit when a higher value is chosen
+- [x] In the game (2026-12-30), with FusionFix's `UnlockFPS` at 0: 144 FPS is reached
+- [ ] In the game, above 120 FPS: videos, doors and enemies behave normally during a longer session
+- [ ] In the game: 72 FPS holds steady
+
 ## Now: the original's 0.9.15.1 (merged into `main`)
 
 - [x] Merged: random door fixes, item box anywhere at the start, tracker and item fixes
 - [x] In the game (2026-12-29), with a new random doors seed: the item box opens anywhere, then stops at the first real one
 - [ ] In the game, same seed: a door in the middle of a room leads to the other side
-- [ ] Publish 2026.12.29.2 as a stable release
+- [x] Published 2026.12.29.2 as a stable release (2026-12-29)
 
 ## Now: the original's 0.9.15 (merged into `main`)
 

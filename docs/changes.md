@@ -8,6 +8,13 @@ For a short overview, see [Why the Linux Edition?](../README.md#why-the-linux-ed
 - **Small changes**: details and fixes
 - **Removed**: left out on purpose
 
+## Next version (not released yet)
+
+**New**
+
+- **More frame rates**: 40, 72, 75, 100, 144 and 165 FPS. Above 120 is still being tested; the way to lift the game's limit
+  comes from [FusionFix](https://github.com/ThirteenAG/WidescreenFixesPack) (ThirteenAG, GPLv3)
+
 ## 2026.12.29.2 (29 December 2026; also includes the test version 2026.12.28)
 
 **New**

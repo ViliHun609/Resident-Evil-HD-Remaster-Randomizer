@@ -20,6 +20,7 @@ REMERCIEMENTS = [("info_bhdtool", "https://github.com/eleval/BhdTool"), ("info_f
                  # lien vers le jeu de Benn Powell, pour le remercier (Jojo, 16/12/2026)
                  ("info_inspiration", "https://store.steampowered.com/app/1590850/DeadOS/"),
                  ("info_rehdsm", "https://github.com/wwlckr/rehdsm"),
+                 ("info_fusionfix", "https://github.com/ThirteenAG/WidescreenFixesPack"),
                  ("info_icones", ("https://lucide.dev", "https://www.jetbrains.com/lp/mono"))]
 # petit poing dessiné après la citation (PNG 18 px) : pareil sous Windows et Linux, sans police d'emojis
 POINGS = {"Nico"}

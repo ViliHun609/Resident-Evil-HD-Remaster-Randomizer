@@ -24,7 +24,7 @@ class Qualite(Page):
         self.ecran, self.reproposer = None, False    # écran à rendre principal ; résolution à proposer de nouveau
         self.depart = None                       # valeurs montrées au départ (résolution proposée comprise)
         self.enregistre = None                   # valeurs du fichier du jeu, pour savoir ce qui a changé
-        self.images_avant = None                 # 90 ou 120 images/s choisi avant de passer en plein écran
+        self.images_avant = None                 # choix que le plein écran n'a pas, fait avant de passer en plein écran
         self.verrou, self._guet = False, None    # jeu en marche : rien ne se change
         self._chargement = True
         self.resolution, self.frequence = tk.StringVar(self), tk.StringVar(self)
@@ -78,13 +78,12 @@ class Qualite(Page):
         l.pack(fill="x")
         self.affichage["frequence"] = l
         self.choix_freq = liste(l, self.frequence)
-        l = Reglage(corps, self, "qdv_images", "qdv_court_images", t("qdv_note_images"), dessous=True)
+        l = Reglage(corps, self, "qdv_images", "qdv_court_images", t("qdv_detail_images"))
         self.affichage["images"] = l
         l.pack(fill="x")
-        self.onglets_images = Onglets(l.controle, P, (("30FPS", t("qdv_30")), ("60FPS", t("qdv_60")),
-                                                      ("90FPS", t("qdv_90")), ("VARIABLE", t("qdv_variable"))),
-                                      self.images, self._images_choisies)
-        self.onglets_images.pack()
+        self.images_texte = tk.StringVar(self)                   # ce que montre la liste ; self.images garde le code
+        self.choix_images = liste(l, self.images_texte, self._images_choisies)
+        self.gris_images = l.court["fg"]
         l = Reglage(corps, self, "qdv_vsync", "qdv_court_vsync")
         l.pack(fill="x")
         self.affichage["vsync"] = l
@@ -93,6 +92,7 @@ class Qualite(Page):
         l.titre.configure(cursor="hand2")
         l.titre.bind("<ButtonRelease-1>", lambda _: self.inter_vsync.basculer())
 
+        self.images.trace_add("write", lambda *_: self.images_texte.set(self._texte_images(self.images.get())))
         for v in (self.resolution, self.frequence, self.mode, self.images, self.vsync):
             v.trace_add("write", lambda *_: self._chargement or self._peindre_etat())
 
@@ -308,7 +308,7 @@ class Qualite(Page):
         mode = ("SANS" if sans_bordure else "OFF") if v.get("FullScreen", "ON").upper() == "OFF" else "ON"
         images = qualite_vie.images_lues(v.get("FrameRate"), systeme.lire_ini(dossier, "LimiteImages") if dossier
                                          else None)
-        if mode == "ON" and images in ("90FPS", "VARIABLE"):
+        if mode == "ON" and images not in qualite_vie.IMAGES_PLEIN_ECRAN:
             images = "60FPS"                                 # ce que le jeu fait vraiment en plein écran
         self.enregistre = {"resolution": res, "frequence": freq, "mode": mode, "images": images,
                            "vsync": v.get("VSYNC", "ON").upper() != "OFF"}
@@ -352,22 +352,21 @@ class Qualite(Page):
     def _peindre_affichage(self):
         """Contrôles disponibles selon le mode d'affichage, le verrou et la présence du fichier."""
         libre, plein = bool(self.chemin) and not self.verrou, self.mode.get() == "ON"
-        for w in (self.choix_res, self.choix_freq):
+        for w in (self.choix_res, self.choix_freq, self.choix_images):
             w.state(["!disabled", "readonly"] if libre else ["disabled"])
         self.onglets_mode.bloquer(() if libre else tuple(self.onglets_mode.boutons))
-        self.onglets_images.bloquer((("90FPS", "VARIABLE") if plein else ()) if libre
-                                    else tuple(self.onglets_images.boutons))
         self.inter_vsync.verrouiller(not libre)
-        self.affichage["images"].court.configure(text=self.t("qdv_court_images_plein" if plein else "qdv_court_images"))
+        self._peindre_images()
         self.pli_freq.ouvrir(plein and bool(self.chemin))
         self.ou.configure(text=self.t("qdv_ou_enregistre", chemin=self.chemin or "").strip())
         self._peindre_etat()
 
     def _montrer(self, nom, valeur):
         """Valeur d'un réglage telle que la page l'affiche."""
-        onglets = {"mode": self.onglets_mode, "images": self.onglets_images}.get(nom)
-        if onglets:
-            return onglets.boutons[valeur]["text"]
+        if nom == "mode":
+            return self.onglets_mode.boutons[valeur]["text"]
+        if nom == "images":
+            return self._texte_images(valeur)
         if nom == "resolution" and "x" not in valeur:
             return self.t("qdv_inconnue")
         return valeur if nom != "vsync" else self.t("qdv_etait_oui" if valeur else "qdv_etait_non")
@@ -401,15 +400,33 @@ class Qualite(Page):
         if self.frequence.get() not in f:
             self.frequence.set("60.00Hz" if "60.00Hz" in f else f[0])
 
+    def _texte_images(self, choix):
+        from qualite_vie import images_nombre
+        return self.t("qdv_60").replace("60", str(images_nombre(choix)))
+
+    def _peindre_images(self):
+        """Liste des images par seconde selon le mode d'affichage, et la phrase qui va avec le choix."""
+        from qualite_vie import images_nombre, images_possibles
+        plein, choix = self.mode.get() == "ON", self.images.get()
+        self.codes_images = images_possibles(plein, choix)
+        self.choix_images.configure(values=[self._texte_images(c) for c in self.codes_images])
+        essai = images_nombre(choix) > 120
+        self.affichage["images"].court.configure(
+            text=self.t("qdv_court_images_plein" if plein else "qdv_court_images_essai" if essai else "qdv_court_images"),
+            fg=C["ambre"] if essai and not plein else self.gris_images)
+
     def _images_choisies(self):
         self.images_avant = None
+        self.images.set(self.codes_images[self.choix_images.current()])
+        self._peindre_images()
 
     def mode_change(self):
+        from qualite_vie import IMAGES_PLEIN_ECRAN
         plein = self.mode.get() == "ON"
         if self.mode.get() == "SANS" and self.bureau in self.modes:
             self.resolution.set(self.bureau)
             self.frequences()
-        if plein and self.images.get() in ("90FPS", "VARIABLE"):
+        if plein and self.images.get() not in IMAGES_PLEIN_ECRAN:
             self.images_avant = self.images.get()            # repris si on quitte le plein écran
             self.images.set("60FPS")
         elif not plein and self.images_avant:
