@@ -10,6 +10,9 @@ players' games (and the other way round), each on their own game, at the same ti
 <table>
 <tr>
 <td align="center"><img src="../images/appli_archipelago_en.png" alt="Archipelago page, Set up tab: four numbered steps" width="280"><br><sub>Set up, step by step</sub></td>
+<td align="center"><img src="../images/appli_archipelago_options_en.png" alt="Archipelago options window: player name, quick starts and options" width="280"><br><sub>Your options, in their own window</sub></td>
+</tr>
+<tr>
 <td align="center"><img src="../images/appli_archipelago_jouer_en.png" alt="Archipelago page, Play tab: progress, players and latest items" width="280"><br><sub>Follow your game</sub></td>
 <td align="center"><img src="../images/appli_archipelago_jeu_en.png" alt="Archipelago page, In game tab: the remote item box and its keys" width="280"><br><sub>The remote item box and its keys</sub></td>
 </tr>
@@ -23,10 +26,12 @@ randomizer app.
 1. **Install the world** (`re_hd_remaster.apworld`): only for the host, the person who creates the game. In the app's
    *Archipelago* page, *Set up* tab, click **Install the world into Archipelago**. You can also do it by hand: the file
    is in the app's folder and on the release page; put it in Archipelago's `custom_worlds` folder.
-2. **Create your `.yaml`** (the file with your options): choose them in **Generate a seed**, enter your player name in
-   *Set up*, then click **Create my file**. Send it to the host, who generates the multiworld as for any other game.
-   The app tells you if your options changed since you created the file.
-3. **Connect**: still in *Set up*, enter the server (address:port) and the password if there is one, then click **Enable**.
+2. **Create your `.yaml`** (the file with your options): click **Create my file**. A window opens with your player name,
+   character, difficulty and the options that exist in Archipelago. A quick start (Discovery, Classic, Chaos) or **Copy my
+   solo options** fills them in. These choices are kept apart from solo mode. Send the file to the host, who generates the
+   multiworld as for any other game.
+3. **Connect**: still in *Set up*, enter the server (address:port) and the password if there is one (your player name is
+   already there), then click **Enable**.
    This puts the Archipelago seed in the game, in place of your solo seed. The client then starts by itself **with the
    game**: no window to keep open.
 4. **Steam launch option** (Linux and Steam Deck): copy the line from *Set up* into Steam, in place of the one from
@@ -49,6 +54,10 @@ randomizer app.
 - **Remote item box keys**: change them in the app's *Archipelago* tab, *In game* sub-tab (applied the next time the game starts).
 - **Defense items** you receive (dagger, flash grenade, Jill's lithium battery) go straight into the **tactical arsenal**, like when you
   pick them up.
+- **Server address changed?** Open the in-game menu (**F1**), *Archipelago* page: disconnect, change the address, name or
+  password, and connect again. On Linux this needs the launch option of step 4 (not tested in the game yet).
+- **Random enemies** (alpha): every player who turns this on extracts the enemy files first, with the button in the options
+  window. Without them, the original enemies stay. Some rooms can still have missing enemies.
 - **Goal**: reaching the ending tells the server your game is finished.
 - **Keys and puzzle items** follow the same logic as solo mode, so the game always stays finishable.
 - **Ammo and ink ribbons** you receive stack on the item box slot that already holds them (up to 255 per slot, like the game), instead of making many small piles.

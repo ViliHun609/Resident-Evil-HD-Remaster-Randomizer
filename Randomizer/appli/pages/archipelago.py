@@ -3,7 +3,8 @@ direct) / En jeu (malle à distance, explications) / Journal. Page refaite pour 
 Le client est celui de l'appli (client_archipelago.Client), dans un fil ; ses messages passent par la file de
 l'appli (jamais d'appel à Tk depuis le fil). Le client invisible est cette appli lancée avec --archipelago
 (fenetre.lancer), avec les mêmes réglages (fichier de préférences commun) ; il résume la partie dans un fichier que
-l'onglet Jouer relit (suivi_archipelago)."""
+l'onglet Jouer relit (suivi_archipelago). Le .yaml se règle dans sa propre fenêtre (yaml_archipelago.py, version
+0.9.15.2 de l'original), et la connexion peut aussi changer dans le menu en jeu (_relire_reglages)."""
 import json
 import re
 import time
@@ -197,7 +198,7 @@ class Archipelago(Page):
         self.lancement = None                              # option de lancement en place ? None : on ne sait pas
         self.partie = {}                                   # résumé de la partie (suivi_archipelago)
         self._boucle, self._tours = None, 0
-        self._journal_lu = None
+        self._journal_lu = self._actif_vu = None
 
         # bandeau d'état, sur une seule ligne et à la hauteur du bouton (Jojo, 12/12/2026 : tuile trop grande)
         b = tk.Frame(self, bg=C["panneau"], highlightthickness=1, highlightbackground=C["bord"])
@@ -245,40 +246,33 @@ class Archipelago(Page):
         # version installée dans Archipelago comparée à celle de l'appli (16/12/2026, demande de Jojo)
         self.etat_monde = Texte(corps, P, "", fg=C["discret"], taille=9)
         self.etat_monde.pack(side="left", fill="x", expand=True, padx=(14, 0))
-        # 2. .yaml : le nom du joueur, demandé une seule fois
+        # 2. .yaml : tout se choisit dans sa fenêtre, à part du solo
         corps = etape("yaml", "apn_yaml", "apn_yaml_court", "apn_yaml_detail")
-        self.champs = {}
-        g = tk.Frame(corps, bg=C["panneau"])
-        g.pack(fill="x")
-        n = self.champs["joueur"] = Champ(g, P, t("apn_nom"), self.ap["joueur"], exemple=t("ap_ex_joueur"))
-        n.pack(side="left", anchor="n")
-        dl = tk.Frame(g, bg=C["panneau"])
-        dl.pack(side="left", anchor="n", fill="x", expand=True, padx=(28, 0))
-        h = tk.Frame(dl, bg=C["panneau"])
-        h.pack(fill="x")
-        inter = Interrupteur(h, self.ap["deathlink"])
-        inter.pack(side="left")
-        l = tk.Label(h, text="DeathLink", font=P(10, "bold"), fg=C["texte"], bg=C["panneau"], cursor="hand2")
-        l.pack(side="left", padx=10)
-        l.bind("<ButtonRelease-1>", lambda _: inter.basculer())
-        Texte(dl, P, t("apn_deathlink"), taille=9).pack(fill="x", pady=(4, 0))
-        # ce que le .yaml va reprendre (et, si Archipelago ne l'accepte pas, pourquoi le bouton est bloqué)
         self.yaml_choix = Texte(corps, P, "", taille=9)
-        self.yaml_choix.pack(fill="x", pady=(12, 0))
+        self.yaml_choix.pack(fill="x", pady=(0, 10))
         bs = Flux(corps, 8)                                # le dernier passe à la ligne si la fenêtre est étroite
-        bs.pack(fill="x", pady=(10, 0))
-        self.b_creer_yaml = Bouton(bs, P, t("apn_yaml_creer"), self.creer_yaml, genre="primaire")
+        bs.pack(fill="x")
+        self.b_creer_yaml = Bouton(bs, P, t("apn_yaml_creer"), self.ouvrir_yaml, genre="primaire")
         self.b_yaml = Bouton(bs, P, t("apn_yaml_montrer"), self.montrer_yaml, icone_="dossier")
-        self.b_options = Bouton(bs, P, t("apn_yaml_options"), lambda: self.app.afficher("generer"), genre="fantome")
         self.b_yaml_rang = bs
         # 3. connexion : installe la seed Archipelago et active le client
         corps = etape("connexion", "apn_connexion", "apn_connexion_court", "apn_connexion_detail")
+        self.champs = {}
         g = tk.Frame(corps, bg=C["panneau"])
         g.pack(anchor="w", fill="x")
         for i, (nom, cle, cache, exemple) in enumerate((("serveur", "ap_serveur", False, "archipelago.gg:38281"),
+                                                        ("joueur", "apn_nom", False, t("ap_ex_joueur")),
                                                         ("mdp", "ap_mot_de_passe", True, t("ap_ex_mdp")))):
-            f = self.champs[nom] = Champ(g, P, t(cle), self.ap[nom], cache, exemple)
-            f.pack(side="left", anchor="n", padx=(28 if i else 0, 0))
+            f = self.champs[nom] = Champ(g, P, t(cle), self.ap[nom], cache, exemple, 22)
+            f.pack(side="left", anchor="n", padx=(20 if i else 0, 0))
+        dl = tk.Frame(corps, bg=C["panneau"])
+        dl.pack(fill="x", pady=(14, 0))
+        inter = Interrupteur(dl, self.ap["deathlink"])
+        inter.pack(side="left")
+        l = tk.Label(dl, text="DeathLink", font=P(10, "bold"), fg=C["texte"], bg=C["panneau"], cursor="hand2")
+        l.pack(side="left", padx=10)
+        l.bind("<ButtonRelease-1>", lambda _: inter.basculer())
+        Texte(dl, P, t("apn_deathlink"), taille=9).pack(side="left", fill="x", expand=True)
         bs = tk.Frame(corps, bg=C["panneau"])
         bs.pack(fill="x", pady=(14, 0))
         self.bouton = Bouton(bs, P, t("ap_activer"), self.activer, genre="primaire")
@@ -287,8 +281,7 @@ class Archipelago(Page):
         self.note.pack(side="left", fill="x", expand=True, padx=(14, 0))
         for f in self.champs.values():
             f.e.bind("<KeyRelease>", lambda _: self._dire_note(), add="+")
-        self.champs["serveur"].e.bind("<Return>", lambda _: self.activer())
-        self.champs["mdp"].e.bind("<Return>", lambda _: self.activer())
+            f.e.bind("<Return>", lambda _: self.activer())
         # 4. option de lancement (Linux / Steam Deck) : remplace celle de l'Accueil, cochée quand Steam l'a
         if systeme.SOUS_LINUX:
             corps = etape("lancement", "apn_lancement", "apn_lancement_court", "apn_lancement_detail")
@@ -296,9 +289,6 @@ class Archipelago(Page):
             Bouton(corps, P, t("copier"), self.copier_linux, icone_="copier").pack(side="right", padx=(8, 0))
             ttk.Entry(corps, textvariable=self.option_linux, font=(P.mono, 9), state="readonly").pack(
                 side="left", fill="x", expand=True)
-        for v in (self.ap["joueur"], self.ap["deathlink"]):
-            trace = v.trace_add("write", lambda *_: self.after_idle(self.afficher_yaml))
-            self.bind("<Destroy>", lambda e, v=v, x=trace: e.widget is self and v.trace_remove("write", x), add="+")
 
     def installer_apworld(self):
         import client_archipelago
@@ -347,84 +337,41 @@ class Archipelago(Page):
         self.b_apworld.texte(self.t(bouton))
 
     # ---- .yaml
-    def dossier_yaml(self):
-        return systeme.DOSSIER_YAML
-
-    def _chemin_yaml(self):
-        joueur = self.ap["joueur"].get().strip()
-        return self.dossier_yaml() / (re.sub(r'[\\/:*?"<>|]', "_", joueur) + ".yaml") if joueur else None
-
-    def _probleme_texte(self):
-        """Explication si Archipelago n'accepte pas le personnage / la difficulté choisis, sinon None."""
-        modele = self.app.modele
-        probleme = modele and modele.probleme_archipelago()
-        if not probleme:
-            return None
-        perso, diff, acceptes = probleme
-        liste = " · ".join(f"{p} : {', '.join(self.t('diff_' + d) for d in ds)}" for p, ds in acceptes.items())
-        return self.t("ap_yaml_difficulte", perso=perso, diff=self.t("diff_" + diff), acceptes=liste)
-
-    def _texte_yaml(self):
-        return self.app.modele.yaml(self.ap["joueur"].get().strip(), self.ap["deathlink"].get(), systeme.VERSION)
-
     def afficher_yaml(self):
-        """Étape 2 : pas créé, créé, ou créé avant un changement d'options."""
-        if not self.winfo_exists():
-            return
-        modele, chemin = self.app.modele, self._chemin_yaml()
-        existe = bool(chemin and chemin.is_file())
-        self.b_yaml.actif(existe)
-        if modele is None:
-            return self.app.quand_metier_pret(self.afficher_yaml)
-        probleme = self._probleme_texte()
-        choix = (f"{modele.personnage.get()} · {self.t('diff_' + modele.difficulte)} · "
-                 f"{self.t('partie_ufp' if modele.ufp else 'partie_nouvelle')}")
-        self.yaml_choix.configure(text=probleme or self.t("apn_yaml_reprend", choix=choix),
-                                  fg=C["ambre"] if probleme else C["discret"])
-        self.b_creer_yaml.actif(probleme is None)
-        pareil = False
-        if existe and not probleme:
-            def utile(texte):                              # la version de l'appli, écrite dedans, ne compte pas
-                return [l for l in texte.splitlines() if not l.startswith("description:")]
-            try:
-                pareil = utile(chemin.read_text(encoding="utf-8")) == utile(self._texte_yaml())
-            except (OSError, UnicodeDecodeError):
-                pass
-        cle, ton = (("apn_yaml_ok", "ok") if pareil else ("apn_yaml_change", "alerte")) if existe else (
-            "apn_yaml_absent", "neutre")
-        self.etapes["yaml"].regler(existe and pareil, self.t(cle), ton)
-        self.b_creer_yaml.texte(self.t("apn_yaml_refaire" if existe else "apn_yaml_creer"))
-        self.b_creer_yaml.genre_("secondaire" if pareil else "primaire")
+        """Étape 2 : pas encore créé, ou créé (avec son nom)."""
+        fichier = systeme.dernier_yaml(self.app.prefs)
+        self.b_yaml.actif(fichier is not None)
+        self.yaml_choix.configure(text=self.t("ap2_e1_fait", fichier=fichier.name) if fichier else
+                                  self.t("apn_yaml_a_part"))
+        self.etapes["yaml"].regler(bool(fichier), self.t("apn_yaml_ok" if fichier else "apn_yaml_absent"),
+                                   "ok" if fichier else "neutre")
+        self.b_creer_yaml.texte(self.t("apn_yaml_modifier" if fichier else "apn_yaml_creer"))
+        self.b_creer_yaml.genre_("secondaire" if fichier else "primaire")
         self.b_yaml_rang.placer()
 
-    def creer_yaml(self):
-        chemin = self._chemin_yaml()
-        if not chemin:
-            return self._refuser("joueur", "apn_nom_vide")
-        if self.app.modele is None or self._probleme_texte():      # sécurité : jamais de .yaml qu'Archipelago refuserait
-            return self.afficher_yaml()
-        try:
-            chemin.parent.mkdir(parents=True, exist_ok=True)
-            chemin.write_text(self._texte_yaml(), encoding="utf-8")
-        except OSError as e:
-            return self.message(str(e), "alerte", True)
-        self.app.prefs.set("ap_yaml", str(chemin))
-        self.app.prefs.set("ap_joueur", self.ap["joueur"].get().strip())
+    def ouvrir_yaml(self):
+        def ouvrir():
+            from .yaml_archipelago import FenetreYaml
+            FenetreYaml(self.app, self.yaml_cree)
+        self.app.quand_metier_pret(ouvrir)
+
+    def yaml_cree(self, chemin, joueur):
+        """Fichier écrit par la fenêtre : son nom de joueur est repris à l'étape 3 (sauf si c'est déjà activé)."""
+        if not self.actif() and self.ap["client"] is None:
+            self.ap["joueur"].set(joueur)
+            self.app.prefs.set("ap_joueur", joueur)
         self.message(textes.Msg("ap_yaml_cree", chemin=str(chemin)), "ok")
         self.app.toast(self.t("apn_yaml_fait"), "ok")
         self.afficher_yaml()
 
     def montrer_yaml(self):
-        chemin = self._chemin_yaml()
-        if chemin and chemin.is_file():
-            systeme.montrer_fichier(chemin)
+        fichier = systeme.dernier_yaml(self.app.prefs)
+        if fichier:
+            systeme.montrer_fichier(fichier)
+        else:
+            self.afficher_yaml()                           # effacé entre-temps
 
     # ---- option de lancement
-    def commande_client(self):
-        import steam_raccourci
-        exe, _d, options = steam_raccourci.commande_appli(systeme.POINT_ENTREE)   # cette appli (exe ou script)
-        return " ".join(x for x in (f'"{exe}"', options, "--archipelago") if x)
-
     def copier_linux(self):
         systeme.copier_texte(self.app, self.option_linux.get())
         self.app.toast(self.t("copie_ok"), "ok")
@@ -440,7 +387,7 @@ class Archipelago(Page):
 
     def afficher_lancement(self):
         if systeme.SOUS_LINUX:
-            self.option_linux.set(f"{self.commande_client()} & " + (
+            self.option_linux.set(f"{systeme.commande_client()} & " + (
                 systeme.OPTION_PROTON_DINPUT8 if self.app.etat.dinput8 else systeme.OPTION_PROTON))
             cle, ton = {True: ("lancement_ok", "ok"), False: ("lancement_absent", "alerte"),
                         None: ("lancement_inconnu", "neutre")}[self.lancement]
@@ -712,6 +659,7 @@ class Archipelago(Page):
 
     def afficher_etat(self):
         en_cours, actif, t = self.ap["client"] is not None, self.actif(), self.t
+        self._actif_vu = actif
         self.afficher_lancement()                              # et le bandeau
         self.app.peindre_archipelago()                         # tuile de l'en-tête
         for f in self.champs.values():
@@ -741,7 +689,7 @@ class Archipelago(Page):
         self.aller("preparer")
         self.champs[champ].refuser(self.t(cle))
         plus_tard(self, 60, lambda: self.vues["preparer"].montrer(self.champs[champ], self.champs[champ]))
-        etape = self.etapes["yaml" if champ == "joueur" else "connexion"]
+        etape = self.etapes["connexion"]
         zone = self.vues["preparer"]
         zone.update_idletasks()
         if etape.winfo_rooty() < zone.winfo_rooty():           # case au-dessus de ce qui est affiché
@@ -753,6 +701,8 @@ class Archipelago(Page):
             return
         dossier = Path(self.app.dossier_jeu.get() or ".")
         self.app.prefs.set("ap_auto", "0")
+        if self.app.prefs.get("ap_yaml_nom"):                  # .yaml créé pendant que c'était activé : son nom, maintenant
+            self.ap["joueur"].set(self.app.prefs.get("ap_yaml_nom"))
         if systeme.SOUS_WINDOWS and (dossier / "randomizer.ini").exists() and not systeme.jeu_lance():
             systeme.ecrire_ini(dossier, "ClientArchipelago", None)
         self.message(textes.Msg("ap_desactive"), "ok")
@@ -857,11 +807,7 @@ class Archipelago(Page):
         prefs.set("ap_dossier", str(dossier))
         prefs.set("ap_auto", "1")
         try:
-            systeme.ecrire_ini(dossier, "MessagesJeu", "1")
-            import icones_jeu
-            icones_jeu.fabriquer(dossier)
-            if systeme.SOUS_WINDOWS:
-                systeme.ecrire_ini(dossier, "ClientArchipelago", self.commande_client())
+            systeme.finir_activation_archipelago(dossier)
         except Exception as e:                                 # la partie marche quand même : on le dit, sans bloquer
             self.message(f"{type(e).__name__}: {e}", "alerte")
         self.message(textes.Msg("ap_active_windows") if systeme.SOUS_WINDOWS else self.t("apn_active"), "ok")
@@ -881,8 +827,22 @@ class Archipelago(Page):
         self.afficher_lancement()
         self.afficher_touches()
 
+    def _relire_reglages(self):
+        """Le menu en jeu peut activer Archipelago, ou changer le serveur, le nom et le mot de passe : la page suit."""
+        if self.ap["client"] is None:
+            prefs = self.app.prefs.tout()
+            actif = prefs.get("ap_auto") == "1"
+            if actif:
+                for cle in ("serveur", "joueur", "mdp"):
+                    if self.ap[cle].get() != prefs.get("ap_" + cle, ""):
+                        self.ap[cle].set(prefs.get("ap_" + cle, ""))
+            if actif != self._actif_vu:
+                self.afficher_etat()
+            self.afficher_bandeau()
+
     def a_l_affichage(self):
-        self.afficher_yaml()                                   # le joueur a pu changer d'options entre-temps
+        self._relire_reglages()
+        self.afficher_yaml()                                   # fichier peut-être créé ou effacé entre-temps
         self.afficher_etat_apworld()                           # monde peut-être installé / changé entre-temps
         self.l_touche.erreur.pack_forget()
         self.l_manette.erreur.pack_forget()
@@ -905,8 +865,10 @@ class Archipelago(Page):
                 self.afficher_partie()
         if self.ap["vue"].get() == "journal":
             self.afficher_journal()
-        if self._tours % 5 == 0 and self.lancement is not True:
-            self.verifier_lancement()
+        if self._tours % 5 == 0:
+            self._relire_reglages()
+            if self.lancement is not True:
+                self.verifier_lancement()
         self._boucle = plus_tard(self, 2000, self._suivre)
 
     # ------------------------------------------------------------------ touches de la malle

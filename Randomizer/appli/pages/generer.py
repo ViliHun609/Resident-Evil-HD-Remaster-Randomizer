@@ -37,6 +37,7 @@ COLONNES_LISTES = 5                     # listes d'armes, de clés, d'objets d'�
 
 
 class Generer(Page):
+    fenetre = None                      # fenêtre à part (choix du .yaml Archipelago) : parent de ses dialogues
     sous = None                         # « Prêt… » est déjà sur la ligne d'état de la tuile : une ligne gagnée
 
     def construire(self):
@@ -137,7 +138,7 @@ class Generer(Page):
             if danger:                                     # pourquoi c'est dangereux (Jojo, 22/12/2026), en une phrase
                 Texte(carte.corps, P, t("chaos_intro"), fg=C["danger"], taille=10, gras=True).pack(
                     fill="x", padx=18, pady=(2, 0))
-            for i, o in enumerate(SECTIONS[cle]):
+            for i, o in enumerate(o for o in SECTIONS[cle] if self.montree(o)):
                 groupe = GROUPES_CHAOS.get(o.var)
                 if groupe:
                     tk.Label(carte.corps, text=t(groupe), font=P(11, "bold"), bg=C["panneau"], fg=C["doux"],
@@ -306,12 +307,15 @@ class Generer(Page):
             ligne.trait.pack(side="left", fill="y", padx=(0, 14))
         textes_ = tk.Frame(dedans, bg=C["panneau"])
         textes_.pack(side="left", fill="x", expand=True)
+        liste = o.liste if o and self.a_liste(o) else None
         libelle = t(texte or o.texte) + (f"  · {t('a_venir')}" if o and self.m.a_venir(o) else "")
         haut = tk.Frame(textes_, bg=C["panneau"])
         haut.pack(fill="x")
-        court = f"court_{cle}" if f"court_{cle}" in NOUVEAUX else None
-        n = note or (o.note if o else None)
-        if cle == "ennemis":                     # sa note dit « bouton ci-dessous » : remplacée par _peindre_besoin
+        n = note or (self.note_de(o) if o else None)
+        # note propre à la fenêtre du .yaml : elle remplace la phrase courte, écrite pour le solo
+        propre = bool(o and not note and n != o.note)
+        court = f"court_{cle}" if f"court_{cle}" in NOUVEAUX and not propre else None
+        if cle == "ennemis" and not propre:                     # sa note dit « bouton ci-dessous » : remplacée par _peindre_besoin
             n = None
         if court and n:                                # placé avant le titre : il garde sa place en fenêtre étroite
             ligne.bouton = FlecheDetails(haut, P, t("details"))
@@ -347,9 +351,20 @@ class Generer(Page):
         ligne.besoin = Texte(textes_, P, "", taille=9, fg=C["ambre"]) if o and not repete and (
             o.requiert or o.fichiers_ennemis) else None
         titre.bind("<ButtonRelease-1>", lambda _: inter.basculer())
-        sous = tk.Frame(textes_, bg=C["panneau"]) if o and o.liste else None
+        sous = tk.Frame(textes_, bg=C["panneau"]) if liste else None
         self.lignes[cle] = (ligne, titre, etiquette, inter, sous)
         return ligne
+
+    def montree(self, o):
+        """Option présente ? (la fenêtre du .yaml ne garde que celles qui existent dans Archipelago)"""
+        return True
+
+    def a_liste(self, o):
+        """Sous-liste montrée ? (la fenêtre du .yaml Archipelago n'en garde que quelques-unes)"""
+        return bool(o.liste)
+
+    def note_de(self, o):
+        return o.note
 
     @staticmethod
     def _peindre_note(note, ton, dispo):
@@ -723,7 +738,7 @@ class Generer(Page):
             acceptees = self.app.__dict__.setdefault("alpha_acceptees", set())
             if cle not in acceptees and self.app.prefs.get("alerte_alpha_" + cle) != "1":
                 plus = tk.BooleanVar(self, False)
-                if not dialogue(self.app, self.t("alerte_alpha_titre", nom=self.t(cle)), self.t("alerte_alpha"),
+                if not dialogue(self.fenetre or self.app, self.t("alerte_alpha_titre", nom=self.t(cle)), self.t("alerte_alpha"),
                                 self.t("alerte_alpha_oui"), self.t("alerte_alpha_non"), ton="danger",
                                 attente=ALERTE_SECONDES, case=(self.t("alerte_alpha_plus"), plus)):
                     return
@@ -743,25 +758,25 @@ class Generer(Page):
                 carte.pack(fill="x")
             else:
                 carte.pack_forget()
-        def peindre(x):
-            if self.section_vue != cle:                        # un autre onglet a été choisi entre-temps
-                return
-            for k, onglet in self.onglets_sections.items():
-                part = x if k == cle else 1 - x if k == avant else 0
-                bord = melange(C["bord"], C["accent"], part)
-                onglet.configure(bg=melange(C["carte"], C["accent_fond"], part), highlightbackground=bord,
-                                 highlightcolor=bord)
         self.zone.toile.yview_moveto(0)
         if not glisse:
-            return peindre(1)
+            return self._peindre_onglets(cle)
         carte, sens = self.sections[cle], 1 if ordre.index(cle) > ordre.index(avant) else -1
 
         def image(x):
-            peindre(x)
-            if self.section_vue == cle:                        # décalée d'un côté, rognée par la zone
-                d = round(36 * (1 - x))
+            if self.section_vue == cle:                        # sinon : un autre onglet a été choisi entre-temps
+                self._peindre_onglets(cle, avant, x)
+                d = round(36 * (1 - x))                        # décalée d'un côté, rognée par la zone
                 carte.pack_configure(padx=(d, 0) if sens > 0 else (0, d))
         animer(self, 190, image)
+
+    def _peindre_onglets(self, cle, avant=None, x=1):
+        """x : de 0 (l'onglet « avant » est encore allumé) à 1 (« cle » l'est)."""
+        for k, onglet in self.onglets_sections.items():
+            part = x if k == cle else 1 - x if k == avant else 0
+            bord = melange(C["bord"], C["accent"], part)
+            onglet.configure(bg=melange(C["carte"], C["accent_fond"], part), highlightbackground=bord,
+                             highlightcolor=bord)
 
     def _liste_presets(self):
         """Entrées du menu : aucun, les préréglages de l'appli, ceux du joueur (★), puis « + Enregistrer… »."""
@@ -813,8 +828,11 @@ class Generer(Page):
     def rafraichir(self):
         if self._fige or not hasattr(self, "b_generer"):
             return
-        P, t, m = self.P, self.t, self.m
-        perso = m.personnage.get()
+        self._rafraichir_options()
+        self._rafraichir_resume()
+
+    def _rafraichir_partie(self, perso):
+        t, m = self.t, self.m
         self.trait_perso.aller(perso, C["accent"])
         type_ = "ufp" if m.ufp else "nouvelle"
         if self.type_partie.get() != type_:                  # préréglage personnel : le sélecteur suit
@@ -828,6 +846,12 @@ class Generer(Page):
                 rangee.pack(fill="x")
         choix = m.choix_partie.get()
         self.traits_diff[type_].aller(choix, self._couleur_difficulte(choix))
+
+    def _rafraichir_options(self):
+        t, m = self.t, self.m
+        perso = m.personnage.get()
+        if "carte_partie" in self.sections:                  # pas dans la fenêtre du .yaml
+            self._rafraichir_partie(perso)
         for nom, (ligne, titre, note, inter, sous) in self.lignes.items():
             o = TOUTES.get(nom)
             if o is None:                                        # clé du placard
@@ -873,7 +897,10 @@ class Generer(Page):
                         sous.pack(fill="x")
                 else:
                     sous.pack_forget()
-        # résumé
+
+    def _rafraichir_resume(self):
+        t, m = self.t, self.m
+        perso = m.personnage.get()
         type_, diff = m.choix_partie.get().split(":", 1)
         self.res_titre.configure(text=perso)
         image = self.images_portraits.get((perso, "tuile"))

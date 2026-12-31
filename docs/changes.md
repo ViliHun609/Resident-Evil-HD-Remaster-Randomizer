@@ -8,12 +8,29 @@ For a short overview, see [Why the Linux Edition?](../README.md#why-the-linux-ed
 - **Small changes**: details and fixes
 - **Removed**: left out on purpose
 
-## Next version (not released yet)
+## 2026.12.31 (test version, 31 December 2026)
 
 **New**
 
+- **Save anywhere**, without an ink ribbon: in-game menu (F1), General, “Save now” (original's 0.9.15.2)
+- **Archipelago options in their own window**: three quick starts, or a copy of your solo options. Solo mode keeps its own
+  choices (original's 0.9.15.2)
+- **Archipelago from inside the game**: change the server, name or password in the in-game menu (original's 0.9.15.2)
+- **Random enemies in Archipelago** (alpha, original's 0.9.15.2)
 - **More frame rates**: 40, 72, 75, 100, 144 and 165 FPS. Above 120 is still being tested; the way to lift the game's limit
   comes from [FusionFix](https://github.com/ThirteenAG/WidescreenFixesPack) (ThirteenAG, GPLv3)
+
+**Improved**
+
+- **Tracker**: colours show which items you can reach, which are risky and which are still out of reach (original's 0.9.15.2)
+- **Random doors**: doors that the game closed again now stay open, such as the laboratory elevator and the Boulder Passage
+  (original's 0.9.15.3)
+
+**Small changes**
+
+- Archipelago world 0.7.11, item names in your game's language, DeathLink fixes (original's 0.9.15.2)
+- With random keys, an item in the graveyard's crypt could be needed before you could reach it (original's 0.9.15.2)
+- The Archipelago page follows what you change in the in-game menu
 
 ## 2026.12.29.2 (29 December 2026; also includes the test version 2026.12.28)
 

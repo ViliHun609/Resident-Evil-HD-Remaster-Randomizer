@@ -71,6 +71,8 @@ Importing survey logs: `python Randomizer/importer_journal.py journal.txt --pers
 
 `client_archipelago.py` (over the dependency-free `ws_mini.py`) is the client. `re_hd_remaster.apworld` (a zip containing the world's Python code) and `archipelago_donnees.json` are generated from the spreadsheet by `construire_apworld.py`, which is **not in this repository**. Changes to locations or logic here therefore don't reach Archipelago by themselves.
 
+- The `.yaml` options have their own window (`appli/pages/yaml_archipelago.py`, `deck/ecrans/yaml_archipelago.py`): a subclass of the Generate page with its own model (`modele.ModeleArchipelago`, preference `ap_yaml_choix`), so solo choices never change. Our Generate page must keep the hooks it redefines: `montree`, `a_liste`, `note_de`, `_peindre_onglets`, `_rafraichir_options`.
+- The in-game menu and the client talk through `randomizer_ap_ordre.txt` (orders) and `randomizer_ap_etat.txt` (state, never the password). On Linux the DLL can't start the client: the Steam launch option does, even when Archipelago is off, and it waits for an order.
 - The client runs in its own invisible process during a game. `appli/suivi_archipelago.py` makes it write a summary (players, progress, latest items; never the address or password) to `archipelago_etat.json` in the preferences folder, which the page's Play tab re-reads.
 
 ### DLL (`DLL/`)

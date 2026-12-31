@@ -28,7 +28,19 @@ What is planned for the Linux Edition, in order. Finished changes are listed in
   reason (code 104), so this test does not block a release
 - [x] First release published: 2026.12.25. `install.sh` downloads it, and the README's install section is up to date
 
-## Now: more frame rates (branch `fps-choices`)
+## Now: the original's 0.9.15.2 and 0.9.15.3 (branch `merge-0.9.15.3`)
+
+- [x] Merged: save anywhere, Archipelago options window, connection from the in-game menu, tracker colours, door fixes
+- [x] Seeds are the same as the original's 0.9.15.3 (12 compared); some with random keys differ from 2026.12.29.2
+- [x] Retake the pictures of the Archipelago page
+- [ ] In the game, after a backup: “Save now” in the in-game menu, then load that save
+- [ ] In the game: the tracker's colours (reachable, risky, out of reach)
+- [ ] In the game, with random doors: the laboratory elevator and the Boulder Passage stay open
+- [ ] In the game: change the Archipelago server in the in-game menu (needs the Archipelago launch option)
+- [ ] The Archipelago options screen on a real Steam Deck
+- [ ] Known by the original author: some rooms have missing enemies with random enemies in Archipelago
+
+## Now: more frame rates (merged into the branch above)
 
 - [x] A list in Quality of Life: 30, 40, 60, 72, 75, 90, 100, 120, 144 and 165 FPS
 - [x] The DLL lifts the game's 120 FPS limit when a higher value is chosen
